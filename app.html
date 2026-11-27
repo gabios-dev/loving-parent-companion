@@ -305,21 +305,81 @@
 
 <main class="wrap">
   <!-- ================================================================
-       TAB 1: THURSDAY 19:00 MEETING CHAIR
+       TAB 1: UNIVERSAL MULTI-GROUP MEETING CHAIR (ANY FELLOWSHIP / FORMAT)
        ================================================================ -->
   <section id="view-meeting" class="view active">
-    <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-      <div>
-        <span class="pill">פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00</span>
-        <p style="margin:6px 0 0;font-size:13.5px;color:var(--muted);">
-          אפשר להנחות מכאן או לעבור בלחיצה אחת ל<strong>מצב מצגת 16:9 מלאה לשיתוף מסך בזום</strong>, להוריד קובץ HTML5 עצמאי או לשתף בלינק.
-        </p>
+    <div class="card" style="padding:18px 20px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="pill" id="activeGroupPill">פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00</span>
+            <span style="font-size:12px;color:var(--muted);">לכל קבוצה יש פורמט משלה</span>
+          </div>
+          <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">
+            בחרי פורמט קיים או העלי את הפורמט של הקבוצה שלך (Word / PDF / הדבקה) — כולל פייבוקס מסורת 7 ולינק שיתוף אישי לקבוצה.
+          </p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn sm primary" onclick="openPresentation(0)">🎬 הפעל מצגת מלאה</button>
+          <button class="btn sm warm" onclick="copyShareLink()">🔗 לינק קבוע לקבוצה זו</button>
+          <button class="btn sm" onclick="exportStandaloneHtml5()">⬇ הורד HTML5</button>
+          <button class="btn sm" onclick="resetMeeting()">↺ התחל מחדש</button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn sm primary" onclick="openPresentation(0)">🎬 הפעל מצגת מלאה</button>
-        <button class="btn sm warm" onclick="copyShareLink()">🔗 שתף מלינק</button>
-        <button class="btn sm" onclick="exportStandaloneHtml5()">⬇ המר והורד HTML5</button>
-        <button class="btn sm" onclick="resetMeeting()">↺ פגישה חדשה</button>
+
+      <!-- MULTI-GROUP FORMAT SWITCHER BAR -->
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div id="groupFormatsChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn sm primary" onclick="openGroupFormatBuilder(null)">+ הוסף פורמט לקבוצה שלי</button>
+          <button class="btn sm" id="editActiveFormatBtn" style="display:none;" onclick="openGroupFormatBuilder(STATE.activeFormatId)">✏️ ערוך פורמט זה</button>
+          <button class="btn sm" id="deleteActiveFormatBtn" style="display:none;" onclick="deleteActiveGroupFormat()">🗑️ מחק</button>
+        </div>
+      </div>
+
+      <!-- INLINE MULTI-GROUP FORMAT BUILDER DRAWER -->
+      <div id="groupFormatBuilder" style="display:none;margin-top:14px;padding:16px;border-radius:16px;background:var(--soft);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <strong id="gfbHeading" style="font-size:15px;color:var(--accent);">✨ יצירת פורמט אישי לקבוצה שלך</strong>
+          <button class="btn sm" onclick="closeGroupFormatBuilder()">✕ סגור</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">התחל מתבנית חברותא מוכנה או העלה קובץ פורמט קיים (Word / PDF / TXT):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('AA')">AA · קלאסי</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('OA')">OA · אכלני יתר</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('NA')">NA · מכורים</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('Al-Anon')">Al-Anon · משפחות</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('CoDA')">CoDA · תלות שיתופית</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('ACA')">ACA · כללי</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('blank')">📝 פורמט ריק</button>
+            <label class="btn sm primary" style="cursor:pointer;">
+              📂 העלה קובץ פורמט (.docx / .pdf / .txt)
+              <input type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="loadFileIntoGroupBuilder(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <label class="fld">שם הקבוצה ויום/שעה:
+            <input type="text" id="gfbName" placeholder="למשל: קבוצת OA תל אביב · שלישי 20:00" />
+          </label>
+          <label class="fld">קישור Paybox / Bit למסורת 7 של קבוצה זו (אופציונלי — ריק = ללא QR):
+            <input type="url" id="gfbPaybox" placeholder="https://links.payboxapp.com/..." dir="ltr" />
+          </label>
+        </div>
+        <label class="fld" style="margin-top:4px;">קישור תיקיית ספרות / Google Drive של הקבוצה (אופציונלי):
+          <input type="url" id="gfbDrive" placeholder="https://drive.google.com/..." dir="ltr" />
+        </label>
+        <label class="fld" style="margin-top:4px;">טקסט הפורמט של הקבוצה (כל פסקה ריקה או <code>---</code> הופכת לתחנה ולשקופית במצגת; מילים כמו «רגע של שקט», «קריאה בספר», «שיתופים», «3 דקות», «מסורת 7» מפעילות אוטומטית טיימרים, כיבוי מיקרופון בשיתופים ו־QR!):
+          <textarea id="gfbSource" rows="9" placeholder="כותרת תחנה 1&#10;שורה ראשונה להקראה&#10;שורה שנייה&#10;&#10;---&#10;&#10;כותרת תחנה 2..."></textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn primary" onclick="saveGroupFormatFromBuilder(false)">💾 שמור פורמט לקבוצה זו</button>
+          <button class="btn warm" onclick="saveGroupFormatFromBuilder(true)">🎬 שמור והפעל מיד במצגת</button>
+          <button class="btn" onclick="closeGroupFormatBuilder()">ביטול</button>
+        </div>
       </div>
     </div>
 
@@ -781,6 +841,8 @@ const DEFAULT_STATE = {
   payboxUrl: 'https://links.payboxapp.com/LunpRMOgXVb',
   driveFolderUrl: '',
   customDeck: null,
+  activeFormatId: 'default-thursday',
+  groupFormats: [],
   audioSpeed: 1,
   ai: { mode: 'off', endpoint: 'http://localhost:11434', model: 'llama3.2', apiKey: '' },
   waTemplates: [
@@ -1314,37 +1376,469 @@ function buildDefaultThursdayDeck() {
   };
 }
 
-function getActiveDeck() { return STATE.customDeck || buildDefaultThursdayDeck(); }
+/* ======================== MULTI-GROUP FORMAT LIBRARY & STARTER TEMPLATES ======================== */
+const FELLOWSHIP_FORMAT_TEMPLATES = {
+  AA: {
+    name: 'קבוצת AA · פורמט פגישה קלאסי',
+    source: `פתיחה ורגע של שקט
+ברוכים הבאים לפגישת אלכוהוליסטים אנונימיים (AA). שמי _________ ואני אלכוהוליסט/ית ומנחה הפגישה היום.
+נצטרף לרגע של שקט, ולאחריו נאמר יחד את תפילת השלווה:
+״אלי תן בי את השלווה לקבל את הדברים שאין ביכולתי לשנותם, האומץ לשנות את אשר ביכולתי, והתבונה להבחין בין השניים.״
+
+---
+
+פתיח AA ואנונימיות
+אלכוהוליסטים אנונימיים היא חברותא של אנשים שחולקים יחד ניסיון, כוח ותקווה כדי לפתור את בעייתם המשותפת.
+כל מה שנאמר בפגישה — נשאר בפגישה. נא לשמור על מיקרופון כבוי כשלא משתפים.
+
+---
+
+קריאה בספר (ספרות הקבוצה)
+נקרא היום מספרות הקבוצה (טענו עותק PDF / Word מקומי או עקבו מהספר שבידכם).
+מי מוכן/ה לתת שירות ולקרוא 5 דקות?
+
+---
+
+שיתופים (3 דקות · ללא דיבור צולב)
+אנו פותחים עכשיו את חלק השיתופים. כל שיתוף עד 3 דקות בשפת «אני».
+ללא דיבור צולב, ללא עצות וללא שיפוט. בסיום השיתוף נאמר «תודה על ההקשבה».
+
+---
+
+מסורת 7 והודעות הקבוצה
+כל קבוצת AA חייבת לתמוך בעצמה לחלוטין ולסרב לתרומות מבחוץ. חדשים פטורים מתרומה.
+האם יש הודעות קבוצה, ציוני דרך (נקיון) או תפקידי שירות פתוחים?
+
+---
+
+סיום · תפילת השלווה
+תודה לכל נותני השירות ולכל מי שהגיע/ה היום.
+המשיכו לבוא — זה עובד אם עובדים את זה! 💛`
+  },
+  OA: {
+    name: 'קבוצת OA · אכלני יתר אנונימיים',
+    source: `פתיחה ורגע של שקט
+ברוכים הבאים לפגישת אכלני יתר אנונימיים (OA). שמי _________ ואני אכלן/ית יתר כפייתי/ת והמנחה היום.
+בבקשה הצטרפו אליי לרגע של שקט ולאחריו תפילת השלווה.
+
+---
+
+מהות OA ומוגנות
+אכלני יתר אנונימיים היא חברותא של אנשים שבעזרת ניסיון, כוח ותקווה משותפים מחלימים מאכילה כפייתית.
+אין תשלומי חברות או דמי הצטרפות — אנו תומכים בעצמנו באמצעות תרומותינו שלנו.
+נא לשמור על אנונימיות ומיקרופון כבוי בזמן הקשבה.
+
+---
+
+קריאה בספרות OA
+נקרא היום מתוך ספרות הקבוצה (אפשר לטעון כאן PDF / Word מהמחשב למעקב אוטומטי).
+מי מתנדב/ת לקרוא 5 דקות?
+
+---
+
+שיתופים (3 דקות · שפת אני)
+חלק השיתופים פתוח. משך שיתוף מומלץ 3 דקות, ללא דיבור צולב וללא אזכור מפורט של מאכלים ספציפיים במידת האפשר.
+בסיום נאמר «תודה על ההקשבה».
+
+---
+
+מסורת 7 והודעות
+לפי מסורת 7, כל קבוצת OA תומכת בעצמה לחלוטין.
+האם יש הודעות מהחברותא או חברים חדשים שרוצים להציג שם פרטי בלבד כדי שנברך אותם?
+
+---
+
+סיום · תפילת השלווה
+תודה לכולם על השירות והנוכחות. נסיים יחד בתפילת השלווה — המשיכו לבוא! 💛`
+  },
+  NA: {
+    name: 'קבוצת NA · מכורים אנונימיים',
+    source: `פתיחה ורגע של שקט
+שלום, שמי _________ ואני מכור/ה. ברוכים הבאים לפגישת מכורים אנונימיים (NA).
+נתחיל ברגע של שקט למען המכור שעדיין סובל, ולאחריו תפילת השלווה.
+
+---
+
+ברוכים הבאים וציוני דרך
+האם יש מישהו שזו פגישת ה־NA הראשונה שלו או שחזר אחרי תקופה? נשמח לברך אותך בשמך הפרטי בלבד.
+ציוני דרך וזמני ניקיון — כל יום נקי הוא נס.
+
+---
+
+קריאה בספרות NA
+נקרא יחד מספרות הקבוצה (אפשר לטעון PDF/Word מקומי בתחנה זו ולהפוך לשקופיות מעקב).
+מי מוכן/ה לקרוא 5 דקות?
+
+---
+
+שיתופים (3 דקות · מוגנות)
+נעבור לשיתופים בני 3 דקות. שפת «אני», ללא דיבור צולב וללא הפרעות.
+מה שנאמר כאן נשאר כאן.
+
+---
+
+מסורת 7 והודעות
+אין תשלומי חברות ב־NA — כל קבוצה תומכת בעצמה דרך מסורת 7.
+האם יש הודעות שירות או קבוצות?
+
+---
+
+סיום · תפילת השלווה
+נפתח מיקרופונים ונסיים יחד בתפילת השלווה. המשיכו לבוא — זה עובד! 💛`
+  },
+  'Al-Anon': {
+    name: 'קבוצת Al-Anon · משפחות וחברים',
+    source: `פתיחה ורגע של שקט
+ברוכים הבאים לפגישת Al-Anon. שמי _________ ואנחה את הפגישה היום.
+נצטרף לרגע של שקט ולאחריו נאמר את תפילת השלווה.
+
+---
+
+פתיח Al-Anon ואנונימיות
+קבוצות המשפחה של Al-Anon הן חברותא של קרובים וחברים של אלכוהוליסטים החולקים ניסיון, כוח ותקווה.
+אנו שומרים בקפדנות על אנונימיות — את מי שראית כאן ומה ששמעת כאן, השאר/י כאן.
+
+---
+
+קריאה בספר (ספרות יומית / פרק)
+נקרא היום מתוך הספרות של הקבוצה (אפשר לטעון קובץ מקומי ולהפוך לשקופיות קריאה עם מעקב דובר).
+מי רוצה לקרוא 5 דקות?
+
+---
+
+שיתופים (3 דקות · התמקדות בעצמנו)
+חלק השיתופים פתוח (עד 3 דקות). אנו מתמקדים בעצמנו ולא באחרים, בלי עצות ובלי דיבור צולב.
+
+---
+
+מסורת 7 והודעות
+לפי מסורת 7 אנו תומכים בעצמנו לחלוטין.
+האם יש הודעות מהקבוצה או צורך בתפקידי שירות?
+
+---
+
+סיום · תפילת השלווה
+תודה על השיתופים וההקשבה. נסיים בתפילת השלווה — המשיכו לבוא! 💛`
+  },
+  CoDA: {
+    name: 'קבוצת CoDA · תלות שיתופית אנונימיים',
+    source: `פתיחה ורגע של שקט
+ברוכים הבאים לפגישת CoDA (תלות שיתופית אנונימיים). שמי _________ ואנחה את הפגישה.
+ניקח רגע של שקט ונאמר יחד את תפילת השלווה.
+
+---
+
+פתיח CoDA וגבולות מוגנות
+אנו נפגשים כדי לפתח מערכות יחסים בריאות ואוהבות — קודם כל עם עצמנו.
+אנו מקשיבים בלי לתקן, בלי לייעץ ובלי דיבור צולב. שפת «אני» ואנונימיות מלאה.
+
+---
+
+קריאה בספרות CoDA
+נקרא מתוך ספרות הקבוצה (אפשר לטעון PDF / Word מקומי כאן ולהפעיל מעקב דובר).
+מי רוצה לתת שירות ולקרוא 5 דקות?
+
+---
+
+שיתופים (3 דקות · מרחב בטוח)
+השיתופים פתוחים למשך 3 דקות לכל משתתף/ת. בסיום נאמר «תודה על ההקשבה».
+
+---
+
+מסורת 7 והודעות
+כל קבוצת CoDA תומכת בעצמה לחלוטין באמצעות תרומות חבריה (חדשים פטורים).
+האם יש הודעות מהחברותא?
+
+---
+
+סיום · תפילת השלווה
+תודה לכל נותני השירות והמשתתפים. נסיים יחד בתפילת השלווה — המשיכו לבוא! 💛`
+  },
+  ACA: {
+    name: 'קבוצת ACA · פורמט אישי להתאמה',
+    source: `פתיחה ורגע של שקט
+שלום, שמי _________ ואני ילד/ה בוגר/ת והמנחה היום.
+נצטרף לרגע של שקט ולאחריו תפילת השלווה.
+
+---
+
+מהות ACA ומוגנות
+ב־ACA אנו נפגשים לשתף בחוויות מילדותנו ובדרך ההחלמה שלנו כהורה אוהב לעצמנו.
+מיקרופון כבוי בזמן הקשבה ואנונימיות מלאה.
+
+---
+
+קריאה בספר (15 דקות · 3×5)
+נקרא מתוך ספרות הקבוצה (אפשר לטעון PDF / Word מקומי כאן ולהפוך לשקופיות עם מעקב דובר).
+מי מתנדב/ת לקרוא 5 דקות?
+
+---
+
+שיתופים (3 דקות · ללא דיבור צולב)
+גבולות המוגנות: שפת «אני», ללא דיבור צולב (כולל אמוג׳ים/תגובות בזום), ללא עצות וללא ביקורת.
+
+---
+
+מסורת 7 והודעות
+לפי מסורת 7 כל קבוצת ACA תומכת בעצמה לחלוטין.
+האם יש הודעות ACA או צורך בנותני שירות לשבוע הבא?
+
+---
+
+סיום · תפילת השלווה
+תודה לכל נותני השירות. נסיים יחד בתפילת השלווה — המשיכו לבוא. זה עובד! 💛`
+  },
+  blank: {
+    name: 'קבוצת 12 צעדים · פורמט מותאם אישית',
+    source: `פתיחה ורגע של שקט
+כתבי כאן את נוסח הפתיחה של הקבוצה שלך...
+
+---
+
+קריאה בספר
+הקריאה של הקבוצה (כאן גם נטען קובץ הספר PDF/Word למצגת ולמעקב הדובר).
+
+---
+
+שיתופים (3 דקות)
+כללי השיתוף והמוגנות של הקבוצה שלכם...
+
+---
+
+מסורת 7 והודעות
+נוסח מסורת 7 והודעות הקבוצה...
+
+---
+
+סיום · תפילת השלווה
+נוסח הסיום של הקבוצה 💛`
+  }
+};
+
+function getActiveGroupFormatObj() {
+  if (!Array.isArray(STATE.groupFormats)) STATE.groupFormats = [];
+  if (!STATE.activeFormatId || STATE.activeFormatId === 'default-thursday') return null;
+  return STATE.groupFormats.find(f => f.id === STATE.activeFormatId) || null;
+}
+
+function getActiveDeck() {
+  const activeCustom = getActiveGroupFormatObj();
+  if (activeCustom) {
+    const deck = parseRawFormatToDeck(activeCustom.name, activeCustom.source, {
+      payboxUrl: activeCustom.payboxUrl || '',
+      driveFolderUrl: activeCustom.driveFolderUrl || ''
+    });
+    if (LIVE_BOOK_SLIDES.length) {
+      const bookIdx = deck.slides.findIndex(s => s.isBookIntro);
+      const insertAt = bookIdx >= 0 ? bookIdx + 1 : Math.min(2, deck.slides.length);
+      deck.slides.splice(insertAt, 0, ...LIVE_BOOK_SLIDES);
+    }
+    return deck;
+  }
+  return STATE.customDeck || buildDefaultThursdayDeck();
+}
 
 /* ======================== AUTO-CONVERTER FROM ANY FORMAT TEXT ======================== */
-function parseRawFormatToDeck(title, rawText) {
-  const blocks = rawText.split(/\n\s*---\s*\n|\n{2,}/).map(b => b.trim()).filter(Boolean);
+function parseRawFormatToDeck(title, rawText, opts = {}) {
+  const payboxUrl = opts.payboxUrl !== undefined ? opts.payboxUrl : (STATE.payboxUrl || '');
+  const driveFolderUrl = opts.driveFolderUrl !== undefined ? opts.driveFolderUrl : (STATE.driveFolderUrl || '');
+  const blocks = (rawText || '').split(/\n\s*---\s*\n|\n{2,}/).map(b => b.trim()).filter(Boolean);
   const slides = blocks.map((blk, i) => {
     const rawLines = blk.split('\n').map(l => l.trim()).filter(Boolean);
     const heading = rawLines[0] || `שקופית ${i + 1}`;
     const bodyLines = rawLines.length > 1 ? rawLines.slice(1) : [heading];
     let timerSec = 0, timerLabel = '';
-    if (/15\s*דקות|5\s*דקות/.test(blk)) { timerSec = 300; timerLabel = 'טיימר קריאה (5 דק׳)'; }
-    else if (/3\s*דקות|שיתופים/.test(blk)) { timerSec = 180; timerLabel = 'טיימר שיתוף (3 דק׳)'; }
+    const isSharing = /שיתופים|חלק השיתופים|גבולות המוגנות|3\s*דקות/.test(blk);
+    const isBookIntro = /קריאה בספר|קריאה בספרות|ספרות הקבוצה|המדריך להורה/.test(blk);
+    const isTrad7 = /מסורת\s*7|פייבוקס|paybox|ביט/i.test(blk);
+    const isSerenityEnd = i === blocks.length - 1 && /תפילת השלווה|סיום/.test(blk);
+    if (isBookIntro || /15\s*דקות|5\s*דקות/.test(blk)) { timerSec = 300; timerLabel = 'טיימר קריאה (5 דק׳)'; }
+    else if (isSharing) { timerSec = 180; timerLabel = 'טיימר שיתוף (3 דק׳)'; }
     else if (/רגע של שקט/.test(blk)) { timerSec = 30; timerLabel = 'רגע של שקט'; }
     return {
-      kicker: `שקופית ${i + 1} מתוך ${blocks.length}`,
-      title: heading.slice(0, 72),
+      kicker: `תחנה ${i + 1} מתוך ${blocks.length}`,
+      title: heading.slice(0, 76),
       lines: bodyLines,
       timerSec: timerSec || undefined,
       timerLabel: timerLabel || undefined,
+      isSharing,
+      isBookIntro,
+      qrUrl: (isTrad7 && payboxUrl) ? payboxUrl : undefined,
+      serenityHero: isSerenityEnd,
       popcorn: /פופקורן|הבטחות/.test(blk)
     };
   });
-  return { title: title || 'מצגת פגישה', payboxUrl: STATE.payboxUrl, driveFolderUrl: STATE.driveFolderUrl || '', slides };
+  return { title: title || 'מצגת פגישה', payboxUrl, driveFolderUrl, slides };
+}
+
+let EDITING_GROUP_FORMAT_ID = null;
+
+function renderGroupFormatSwitcher() {
+  if (!Array.isArray(STATE.groupFormats)) STATE.groupFormats = [];
+  const activeObj = getActiveGroupFormatObj();
+  const pill = document.getElementById('activeGroupPill');
+  if (pill) {
+    pill.textContent = activeObj
+      ? activeObj.name
+      : (STATE.customDeck ? STATE.customDeck.title : 'פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00');
+  }
+  const editBtn = document.getElementById('editActiveFormatBtn');
+  const delBtn = document.getElementById('deleteActiveFormatBtn');
+  if (editBtn) editBtn.style.display = activeObj ? 'inline-flex' : 'none';
+  if (delBtn) delBtn.style.display = activeObj ? 'inline-flex' : 'none';
+
+  const bar = document.getElementById('groupFormatsChips');
+  if (!bar) return;
+  const items = [
+    { id: 'default-thursday', label: 'ACA · חמישי 19:00 (ברירת מחדל)' },
+    ...STATE.groupFormats.map(f => ({ id: f.id, label: f.name }))
+  ];
+  bar.innerHTML = items.map(it => {
+    const on = (STATE.activeFormatId || 'default-thursday') === it.id;
+    return `<button type="button" class="step-chip ${on ? 'active' : ''}" style="padding:5px 12px;font-size:12px;" onclick="selectGroupFormat('${it.id}')">${it.label}</button>`;
+  }).join('');
+}
+
+function selectGroupFormat(id) {
+  STATE.activeFormatId = id;
+  STATE.stageIdx = 0;
+  if (id !== 'default-thursday') STATE.customDeck = null;
+  saveState();
+  renderMeeting();
+  renderConverterStatus();
+  updateShareLinkPreview();
+  const activeObj = getActiveGroupFormatObj();
+  toast(activeObj ? `עברנו לפורמט: ${activeObj.name}` : 'עברנו לפורמט חמישי 19:00');
+}
+
+function openGroupFormatBuilder(editId) {
+  EDITING_GROUP_FORMAT_ID = editId || null;
+  const box = document.getElementById('groupFormatBuilder');
+  const head = document.getElementById('gfbHeading');
+  if (!box) return;
+  if (editId) {
+    const f = (STATE.groupFormats || []).find(x => x.id === editId);
+    if (f) {
+      head.textContent = '✏️ עריכת פורמט הקבוצה: ' + f.name;
+      document.getElementById('gfbName').value = f.name;
+      document.getElementById('gfbPaybox').value = f.payboxUrl || '';
+      document.getElementById('gfbDrive').value = f.driveFolderUrl || '';
+      document.getElementById('gfbSource').value = f.source || '';
+    }
+  } else {
+    head.textContent = '✨ הוספת פורמט אישי לקבוצה שלך (ב־30 שניות)';
+    document.getElementById('gfbName').value = '';
+    document.getElementById('gfbPaybox').value = '';
+    document.getElementById('gfbDrive').value = '';
+    document.getElementById('gfbSource').value = '';
+  }
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeGroupFormatBuilder() {
+  const box = document.getElementById('groupFormatBuilder');
+  if (box) box.style.display = 'none';
+  EDITING_GROUP_FORMAT_ID = null;
+}
+
+function applyStarterTemplate(key) {
+  const tpl = FELLOWSHIP_FORMAT_TEMPLATES[key];
+  if (!tpl) return;
+  document.getElementById('gfbName').value = tpl.name;
+  document.getElementById('gfbSource').value = tpl.source;
+  toast(`נטענה תבנית ${key} — אפשר לערוך ולהתאים בדיוק לקבוצה שלכם!`);
+}
+
+async function loadFileIntoGroupBuilder(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  const baseName = f.name.replace(/\.[^.]+$/, '');
+  try {
+    let text = '';
+    if (ext === 'docx') {
+      toast('⏳ קורא קובץ Word (.docx) מקומית בדפדפן (₪0)…');
+      const mammoth = await ensureMammoth();
+      const res = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+      text = (res.value || '').trim();
+    } else if (ext === 'pdf') {
+      toast('⏳ מחלץ את הפורמט מקובץ PDF מקומית (₪0)…');
+      const pdfjs = await ensurePdfJs();
+      const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+      const pages = [];
+      for (let p = 1; p <= Math.min(doc.numPages, 12); p++) {
+        const pt = normalizeHebrewPdfText(await extractPdfPageText(doc, p), LIVE_BOOK_FLIP_HE);
+        if (pt.trim()) pages.push(pt.trim());
+      }
+      text = pages.join('\n\n---\n\n');
+    } else {
+      text = (await f.text()).trim();
+    }
+    if (!document.getElementById('gfbName').value.trim()) {
+      document.getElementById('gfbName').value = baseName;
+    }
+    document.getElementById('gfbSource').value = text;
+    toast(`📄 קובץ הפורמט «${f.name}» נטען! לחצי «שמור פורמט לקבוצה זו».`);
+  } catch (err) {
+    toast('שגיאה בקריאת הקובץ: ' + (err?.message || err));
+  }
+  ev.target.value = '';
+}
+
+function saveGroupFormatFromBuilder(launchPres) {
+  const name = document.getElementById('gfbName').value.trim();
+  const source = document.getElementById('gfbSource').value.trim();
+  const payboxUrl = document.getElementById('gfbPaybox').value.trim();
+  const driveFolderUrl = document.getElementById('gfbDrive').value.trim();
+  if (!name || !source) {
+    toast('נא למלא שם קבוצה ואת טקסט הפורמט (או לבחור תבנית מוכנה למעלה)');
+    return;
+  }
+  if (!Array.isArray(STATE.groupFormats)) STATE.groupFormats = [];
+  if (EDITING_GROUP_FORMAT_ID) {
+    const idx = STATE.groupFormats.findIndex(x => x.id === EDITING_GROUP_FORMAT_ID);
+    if (idx >= 0) {
+      STATE.groupFormats[idx] = { ...STATE.groupFormats[idx], name, source, payboxUrl, driveFolderUrl };
+      STATE.activeFormatId = EDITING_GROUP_FORMAT_ID;
+    }
+  } else {
+    const id = 'grp_' + Date.now();
+    STATE.groupFormats.push({ id, name, source, payboxUrl, driveFolderUrl });
+    STATE.activeFormatId = id;
+  }
+  STATE.customDeck = null;
+  STATE.stageIdx = 0;
+  saveState();
+  closeGroupFormatBuilder();
+  renderMeeting();
+  renderConverterStatus();
+  updateShareLinkPreview();
+  toast(`✅ פורמט הקבוצה «${name}» נשמר ומוכן להנחיה ולשיתוף בלינק!`);
+  if (launchPres) openPresentation(0);
+}
+
+function deleteActiveGroupFormat() {
+  const active = getActiveGroupFormatObj();
+  if (!active) return;
+  if (!confirm(`למחוק את הפורמט «${active.name}» מהמכשיר?`)) return;
+  STATE.groupFormats = STATE.groupFormats.filter(f => f.id !== active.id);
+  STATE.activeFormatId = 'default-thursday';
+  STATE.stageIdx = 0;
+  saveState();
+  renderMeeting();
+  renderConverterStatus();
+  updateShareLinkPreview();
+  toast('הפורמט נמחק');
 }
 
 function convertCustomFormatToDeck(launchNow) {
   const title = document.getElementById('convTitle').value.trim();
   const txt = document.getElementById('convSource').value.trim();
-  if (!txt) { STATE.customDeck = null; saveState(); renderConverterStatus(); if (launchNow) openPresentation(0); return; }
+  if (!txt) { STATE.customDeck = null; STATE.activeFormatId = 'default-thursday'; saveState(); renderMeeting(); renderConverterStatus(); if (launchNow) openPresentation(0); return; }
+  STATE.activeFormatId = 'default-thursday';
   STATE.customDeck = parseRawFormatToDeck(title, txt);
   saveState();
+  renderMeeting();
   renderConverterStatus();
   updateShareLinkPreview();
   toast(`הומר אוטומטית ל־${STATE.customDeck.slides.length} שקופיות מצגת! 🎬`);
@@ -1699,8 +2193,92 @@ function gentleChime() {
   } catch {}
 }
 
+function saveSharedDeckAsGroup() {
+  if (!STATE.customDeck) return;
+  if (!Array.isArray(STATE.groupFormats)) STATE.groupFormats = [];
+  const d = STATE.customDeck;
+  const id = 'grp_' + Date.now();
+  const source = d.slides.map(s => s.title + '\n' + (s.lines || []).join('\n')).join('\n\n---\n\n');
+  STATE.groupFormats.push({ id, name: d.title || 'קבוצה ששותפה בלינק', source, payboxUrl: d.payboxUrl || '', driveFolderUrl: d.driveFolderUrl || '' });
+  STATE.activeFormatId = id;
+  STATE.customDeck = null;
+  STATE.stageIdx = 0;
+  saveState();
+  renderMeeting();
+  toast('💾 הפורמט של הקבוצה נשמר אצלך במכשיר!');
+}
+
+function renderCustomGroupMeeting(deck, isUnsavedShared) {
+  const slides = deck.slides || [];
+  if (!slides.length) return;
+  if (STATE.stageIdx >= slides.length) STATE.stageIdx = 0;
+  document.getElementById('meetingStepper').innerHTML = slides.map((sl, idx) =>
+    `<button class="step-chip ${idx === STATE.stageIdx ? 'active' : idx < STATE.stageIdx ? 'done' : ''}" onclick="STATE.stageIdx=${idx};saveState();renderMeeting()">${idx + 1}. ${(sl.title || '').slice(0, 22)}</button>`
+  ).join('');
+  document.getElementById('prevStageBtn').disabled = STATE.stageIdx === 0;
+  document.getElementById('nextStageBtn').textContent = STATE.stageIdx === slides.length - 1 ? '✓ סיום פגישה' : 'תחנה הבאה ←';
+
+  const sl = slides[STATE.stageIdx];
+  const box = document.getElementById('meetingStage');
+  const timerHtml = sl.timerSec
+    ? `<div class="timer-box" id="customTimerBox">
+         <div><strong>${sl.timerLabel || 'טיימר'} (${Math.floor(sl.timerSec/60) > 0 ? Math.floor(sl.timerSec/60) + ' דק׳' : sl.timerSec + ' שנ׳'})</strong><div id="customTimerStatus" style="font-size:13px;color:var(--muted);"></div></div>
+         <div class="timer-digits" id="customTimerDigits">${String(Math.floor(sl.timerSec/60)).padStart(2,'0')}:${String(sl.timerSec%60).padStart(2,'0')}</div>
+         <div style="display:flex;gap:6px;">
+           <button class="btn primary" onclick="startTimer(${sl.timerSec},'customTimerBox','customTimerDigits','customTimerStatus','תם הזמן 💛')">▶ הפעל</button>
+           <button class="btn sm" onclick="stopTimer()">■</button>
+         </div>
+       </div>` : '';
+
+  const qrHtml = sl.qrUrl
+    ? `<div style="margin:12px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--soft);padding:12px 16px;border-radius:14px;">
+         <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(sl.qrUrl)}" width="130" height="130" style="border-radius:10px;background:#fff;padding:4px;"/>
+         <div><strong>תרומת מסורת 7 של הקבוצה:</strong><div style="margin-top:6px;"><button class="btn sm primary" onclick="navigator.clipboard.writeText('${sl.qrUrl.replace(/'/g,"\\'")}');toast('קישור מסורת 7 הועתק לצ׳אט הזום')">📋 העתק קישור לצ׳אט</button></div></div>
+       </div>` : '';
+
+  const bookLoaderHtml = sl.isBookIntro
+    ? `<div class="notice" style="background:var(--accent-soft);color:var(--ink);margin:12px 0;">
+         <strong>📖 טעינת ספר הקבוצה (PDF / Word / TXT) לשקופיות עם מעקב דובר (₪0):</strong>
+         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+           <label class="btn sm primary" style="cursor:pointer;">📂 העלה ספר (PDF / Word / TXT)<input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="handleMeetingBookFile(event)"/></label>
+           ${LIVE_BOOK_PDF ? `<span style="font-size:12.5px;font-weight:700;">נטען: ${LIVE_BOOK_NAME} (${LIVE_BOOK_TOTAL_PAGES} עמ׳) · מעמוד <input id="bookPageFrom" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${LIVE_BOOK_LAST_RANGE.from}" style="width:62px;padding:4px;"/> עד <input id="bookPageTo" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${LIVE_BOOK_LAST_RANGE.to}" style="width:62px;padding:4px;"/> <button class="btn sm warm" onclick="convertLoadedPdfPagesToSlides(true)">🎬 המר לשקופיות + מעקב</button></span>` : ''}
+         </div>
+       </div>` : '';
+
+  const saveSharedBanner = isUnsavedShared
+    ? `<div class="notice" style="background:#eef7f3;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+         <span>🔗 פתחת פורמט ששותף בלינק: <strong>${deck.title}</strong></span>
+         <button class="btn sm primary" onclick="saveSharedDeckAsGroup()">💾 שמור קבוצה זו אצלי</button>
+       </div>` : '';
+
+  const linesHtml = (sl.lines || []).map((l, i) =>
+    `<div class="reading-line ${i === 0 ? 'active' : ''}">${l}</div>`
+  ).join('');
+
+  const serenityHtml = sl.serenityHero
+    ? `<div style="margin-top:16px;background:var(--accent-soft);border:2px solid rgba(44,94,80,0.28);padding:18px;border-radius:16px;text-align:center;">
+         <blockquote style="margin:0 auto 10px;max-width:540px;background:#fff;border-right:4px solid var(--accent);padding:14px 18px;border-radius:12px;font-size:19px;font-weight:800;line-height:1.6;">
+           ״אלי תן בי את השלווה<br/>לקבל את הדברים שאין ביכולתי לשנותם,<br/>האומץ לשנות את אשר ביכולתי,<br/>והתבונה להבחין בין השניים.״
+         </blockquote>
+         <div style="font-weight:800;color:var(--accent);">המשיכו לבוא. זה עובד! 💛</div>
+       </div>` : '';
+
+  box.innerHTML = `${saveSharedBanner}
+    <span class="pill">${sl.kicker || ('תחנה ' + (STATE.stageIdx + 1))}</span>
+    <h2 style="margin:8px 0;">${sl.title}</h2>
+    ${timerHtml}${bookLoaderHtml}${linesHtml}${qrHtml}${serenityHtml}`;
+  applySpeedToAllAudio();
+}
+
 function renderMeeting() {
   stopTimer();
+  renderGroupFormatSwitcher();
+  const activeCustom = getActiveGroupFormatObj();
+  if (activeCustom || STATE.customDeck) {
+    renderCustomGroupMeeting(getActiveDeck(), Boolean(!activeCustom && STATE.customDeck));
+    return;
+  }
+  if (STATE.stageIdx >= STAGES.length) STATE.stageIdx = 0;
   document.getElementById('meetingStepper').innerHTML = STAGES.map((st, idx) =>
     `<button class="step-chip ${idx === STATE.stageIdx ? 'active' : idx < STATE.stageIdx ? 'done' : ''}" onclick="STATE.stageIdx=${idx};saveState();renderMeeting()">${st.label}</button>`
   ).join('');
@@ -1828,8 +2406,16 @@ function renderMeeting() {
   applySpeedToAllAudio();
 }
 function moveStage(d) {
+  const isCustom = Boolean(getActiveGroupFormatObj() || STATE.customDeck);
+  const total = isCustom ? (getActiveDeck().slides?.length || 1) : STAGES.length;
   const n = STATE.stageIdx + d;
-  if (n >= STAGES.length) { STATE.alternateMode = STATE.alternateMode === 'tonyA' ? 'problem' : 'tonyA'; STATE.promisesRead = []; STATE.stageIdx = 0; saveState(); toast('הפגישה נסגרה ונשמרה לשבוע הבא 💛'); renderMeeting(); return; }
+  if (n >= total) {
+    if (!isCustom) {
+      STATE.alternateMode = STATE.alternateMode === 'tonyA' ? 'problem' : 'tonyA';
+      STATE.promisesRead = [];
+    }
+    STATE.stageIdx = 0; saveState(); toast('הפגישה נסגרה ונשמרה לשבוע הבא 💛'); renderMeeting(); return;
+  }
   if (n >= 0) { STATE.stageIdx = n; saveState(); renderMeeting(); }
 }
 function resetMeeting() { STATE.stageIdx = 0; STATE.promisesRead = []; STATE.activeReader = 1; saveState(); renderMeeting(); }
