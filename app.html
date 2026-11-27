@@ -290,6 +290,7 @@
   <nav class="tabs">
     <button class="tab active" onclick="openTab('meeting', this)" data-i18n="tabMeeting">🤝 פגישה</button>
     <button class="tab" onclick="openTab('daily', this)" data-i18n="tabDaily">💛 בירור יומי</button>
+    <button class="tab" onclick="openTab('exercises', this)" data-i18n="tabExercises">🧭 תרגילי תהליך</button>
     <button class="tab" onclick="openTab('steps', this)" data-i18n="tabSteps">📚 12 הצעדים</button>
     <button class="tab" onclick="openTab('whatsapp', this)" data-i18n="tabWhatsapp">📱 ווטסאפ</button>
   </nav>
@@ -772,6 +773,61 @@
   </section>
 
   <!-- ================================================================
+       TAB: PROCESS REPARENTING EXERCISES (MULTI-STAGE · NOT DAILY)
+       ================================================================ -->
+  <section id="view-exercises" class="view">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div style="max-width:720px;">
+          <span class="pill" data-i18n="exPill">עבודה תהליכית בקצב שלך · 4 שלבי התפתחות · 100% פרטי במכשיר</span>
+          <h2 style="margin:6px 0 4px;" data-i18n="exH2">🧭 תרגילי תהליך — הורות מחדש ברוח ההורה האוהב</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);" data-i18n="exSub">
+            אלו אינם תרגילים יומיים — זו עבודת עומק שעוברים לאט לאורך שבועות וחודשים, וחוזרים אליה בסבבים עם תאריך כדי לראות איך ההורה האוהב מתחזק בך. ניתן גם להוסיף תרגילים מתוך העותק האישי שלך של הספר (שמור אצלך בלבד).
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="pill warm" id="exProgressPill">0 / 10</span>
+          <a id="exGuidedFolderBtn" class="btn sm" href="#" target="_blank" rel="noopener" style="display:none;" data-i18n="exGuidedBtn">🎧 תיקיית תרגולים מונחים</a>
+          <button class="btn sm primary" onclick="toggleCustomExerciseDrawer()" data-i18n="exAddCustomBtn">+ הוסף תרגיל מהספר שלי</button>
+        </div>
+      </div>
+
+      <!-- Phase filter chips -->
+      <div id="exPhaseBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);"></div>
+
+      <!-- Optional custom book exercise drawer (100% local, zero copyright leak) -->
+      <div id="customExDrawer" style="display:none;margin-top:14px;padding:16px;border-radius:16px;background:var(--soft);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <strong style="font-size:14.5px;color:var(--accent);" data-i18n="exCustHead">📖 הוספת תרגיל מתוך העותק האישי שלך של הספר (נשמר מקומית בלבד)</strong>
+          <button class="btn sm" onclick="toggleCustomExerciseDrawer(false)" data-i18n="btnClose">✕ סגור</button>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <label class="fld"><span data-i18n="exCustTitleLbl">שם התרגיל:</span>
+            <input type="text" id="custExTitle" data-i18n-ph="exCustTitlePh" placeholder="למשל: פרק 4 · שיחה עם הילד/ה הפנימי/ת" />
+          </label>
+          <label class="fld"><span data-i18n="exCustRefLbl">פרק / מספר עמוד בספר שלך (אופציונלי):</span>
+            <input type="text" id="custExRef" data-i18n-ph="exCustRefPh" placeholder="למשל: עמוד 84" />
+          </label>
+        </div>
+        <label class="fld"><span data-i18n="exCustQLbl">שאלות או שלבי התרגיל (שורה לכל שאלה / שלב):</span>
+          <textarea id="custExPrompts" rows="4" data-i18n-ph="exCustQPh" placeholder="שאלה 1 מהספר שלך...&#10;שאלה 2 מהספר שלך..."></textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary sm" onclick="saveCustomExercise()" data-i18n="exCustSave">💾 שמור תרגיל למחברת שלי</button>
+          <button class="btn sm" onclick="toggleCustomExerciseDrawer(false)" data-i18n="btnCancel">ביטול</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:minmax(260px,0.85fr) minmax(0,1.45fr);align-items:start;">
+      <div class="card" style="padding:16px;">
+        <div id="exListCol" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="card" id="exWorkCard"></div>
+    </div>
+  </section>
+
+  <!-- ================================================================
        TAB 6: PRIVACY & BACKUP
        ================================================================ -->
   <section id="view-privacy" class="view">
@@ -908,6 +964,7 @@ const APP_I18N_EN = {
   appTitle: 'Meeting & Recovery Companion',
   tabMeeting: '🤝 Meeting',
   tabDaily: '💛 Daily Check-In',
+  tabExercises: '🧭 Process Exercises',
   tabSteps: '📚 12 Steps',
   tabWhatsapp: '📱 Group Chat',
   moreBtn: '☰ More ▾',
@@ -1097,7 +1154,20 @@ const APP_I18N_EN = {
   gleConsciencePh: 'e.g. Nov 5, 2026 or First Thursday of the month',
   gleSave: '💾 Save Group Links',
   gleSaveShare: '🔗 Save & Copy Private Group Share Link',
-  glePrivacyNote: '🔒 Private Zoom/WhatsApp links stay solely on your device and are never published publicly.'
+  glePrivacyNote: '🔒 Private Zoom/WhatsApp links stay solely on your device and are never published publicly.',
+  exPill: 'Self-Paced Process Work · 4 Developmental Phases · 100% Private on Your Device',
+  exH2: '🧭 Process Exercises — Reparenting Journey in the Spirit of the Loving Parent',
+  exSub: 'These are not daily checkboxes—they are deep process exercises you move through gently over weeks and months, revisiting in dated rounds as your Loving Parent grows steadier. You can also add custom exercises from your own licensed copy of the book (stored strictly locally).',
+  exGuidedBtn: '🎧 Guided Exercises Folder',
+  exAddCustomBtn: '+ Add Exercise from My Book',
+  exCustHead: '📖 Add a Custom Exercise from Your Personal Copy of the Book (Stored Locally Only)',
+  exCustTitleLbl: 'Exercise Title:',
+  exCustTitlePh: 'e.g. Chapter 4 · Dialogue with My Inner Child',
+  exCustRefLbl: 'Chapter / Page Reference (optional):',
+  exCustRefPh: 'e.g. Page 84',
+  exCustQLbl: 'Prompts or Steps (one prompt per line):',
+  exCustQPh: 'Prompt 1 from your copy...\nPrompt 2 from your copy...',
+  exCustSave: '💾 Save Exercise to My Notebook'
 };
 
 const APP_I18N_HE = { docTitle: document.title };
@@ -1115,6 +1185,8 @@ const DEFAULT_STATE = {
   promisesRead: [],
   checkins: [],
   familyNotes: { child: [], teen: [], critical: [], loving: [] },
+  processExercises: {},
+  customExercises: [],
   stepAnswers: {},
   groups: [{ name: 'פגישת ACA · מדריך להורה האוהב — חמישי 19:00', zoom: '' }],
   anchors: [
@@ -3456,6 +3528,454 @@ function renderStepsWorkbench() {
 function saveStepAnswer() { const fel=document.getElementById('fellowshipSelect').value; STATE.stepAnswers[`${fel}-${activeStepNum}`]=document.getElementById('stepAnswerBox').value; saveState(); renderStepsWorkbench(); toast(T('התשובות נשמרו מקומית!', 'Step answers saved locally!')); }
 function copyStepForSponsor() { navigator.clipboard.writeText(`${T('עבודת ','Step work: ')}${document.getElementById('fellowshipSelect').value} — ${T('צעד ','Step ')}${activeStepNum}\n\n`+document.getElementById('stepAnswerBox').value); toast(T('הועתק לשיתוף עם ספונסר!', 'Copied to share with sponsor!')); }
 
+/* ======================== PROCESS REPARENTING EXERCISES (MULTI-STAGE · SELF-PACED) ======================== */
+const PROCESS_PHASES = [
+  { id: 'all', labelHe: 'כל התהליך', labelEn: 'Full Journey' },
+  { id: 'safety', labelHe: 'שלב א׳ · יסודות ומוגנות', labelEn: 'Phase 1 · Safety & Grounding' },
+  { id: 'family', labelHe: 'שלב ב׳ · המשפחה הפנימית', labelEn: 'Phase 2 · Inner Family' },
+  { id: 'boundaries', labelHe: 'שלב ג׳ · מבקר וגבולות', labelEn: 'Phase 3 · Critic & Boundaries' },
+  { id: 'vitality', labelHe: 'שלב ד׳ · משחק והמשכיות', labelEn: 'Phase 4 · Play & Integration' },
+  { id: 'custom', labelHe: '📖 מהספר שלי', labelEn: '📖 From My Book' }
+];
+
+const PROCESS_EXERCISES = [
+  {
+    id: 'ex_safe_space',
+    phase: 'safety',
+    num: '01',
+    timerSec: 120,
+    titleHe: 'בניית מרחב בטוח וגוף כעוגן',
+    titleEn: 'Building Inner Safety & Body Anchor',
+    purposeHe: 'לפני שנכנסים לעבודת עומק רגשית, מלמדים את הגוף לזהות איפה יש שקט, אחיזה וביטחון בהווה.',
+    purposeEn: 'Before deep emotional work, teach your nervous system where steadiness, support, and safety live in the present.',
+    promptsHe: [
+      'אילו 3 תחושות פיזיות (כפות רגליים על הרצפה, גב נשען, חמימות בידיים) מזכירות לגוף שלי שאני כאן ועכשיו?',
+      'איזה מקום אמיתי או מדומיין מרגיש עבורי מוגן, שקט ונטול שיפוט — מה רואים, שומעים ומריחים בו?',
+      'איזה משפט עוגן קצר אני יכול/ה ללחוש לעצמי כשאני מתחיל/ה תרגול עומק?'
+    ],
+    promptsEn: [
+      'Which 3 physical sensations (feet on floor, back supported, warmth in palms) remind my body I am here in the present?',
+      'What real or imagined place feels completely safe and free of judgment—what do I see, hear, and sense there?',
+      'What short grounding anchor can I whisper to myself before beginning deeper work?'
+    ]
+  },
+  {
+    id: 'ex_flashback_kit',
+    phase: 'safety',
+    num: '02',
+    titleHe: 'ארגז כלים לרגע של הצפה (Flashback Kit)',
+    titleEn: 'Overwhelm & Emotional Flashback Care Kit',
+    purposeHe: 'תוכנית מוכנה מראש שנכתבת בזמן רגיעה, כדי שברגע של הצפה רגשית לא צריך להמציא מחדש מה עוזר.',
+    purposeEn: 'A calm care plan written ahead of time so that during an emotional flashback you do not have to figure out what helps from scratch.',
+    promptsHe: [
+      '3 עובדות פשוטות שמזכירות לי את ההווה (הגיל שלי היום, המקום שאני גר/ה בו, הבחירות שיש לי כבוגר/ת):',
+      '2 פעולות גוף רכות שמורידות דופק אצלי (מים קרים על הידיים, הליכה איטית, שמיכה, נשיפה ארוכה):',
+      '2 אנשים בטוחים או עוגני חברותא שאפשר לפנות אליהם כשאני זקוק/ה לתזכורת שאני לא לבד:'
+    ],
+    promptsEn: [
+      '3 simple present-day facts (my adult age today, where I live now, real choices available to me today):',
+      '2 gentle physical actions that help settle my body (cool water on hands, slow walk, warm blanket, long exhale):',
+      '2 safe people or fellowship lifelines I can reach out to when I need reminding I am not alone:'
+    ]
+  },
+  {
+    id: 'ex_inner_family_map',
+    phase: 'family',
+    num: '03',
+    titleHe: 'מפת ארבעת הקולות במשפחה הפנימית',
+    titleEn: 'Mapping the Four Voices of My Inner Family',
+    purposeHe: 'להכיר בסקרנות ובלי בושה את החלקים הפנימיים שחיים בי — מה כל אחד מהם סוחב, וממה הוא מנסה להגן עליי.',
+    purposeEn: 'Meet each inner part with curiosity and zero shame—noticing what each carries and how it has tried to protect you.',
+    promptsHe: [
+      'הילד/ה הפנימי/ת — מה הוא/היא הכי מרגיש/ה, מבקש/ת או מפחד/ת ממנו היום?',
+      'הנער/ה הפנימי/ת — באילו דרכים הוא/היא מגן/ה עליי (התרחקות, כעס, ציניות, מרד) ועל איזה כאב הוא/היא שומר/ת?',
+      'המבקר הפנימי — אילו דאגות ישנות הוא מנסה למנוע כשהוא לוחץ לשלמות או לביקורת?',
+      'ההורה האוהב — איזו איכות רגועה, יציבה וחומלת כבר קיימת בי כשאני עוצר/ת לנשום?'
+    ],
+    promptsEn: [
+      'Inner Child — what do they most feel, long for, or fear right now?',
+      'Inner Teen — how do they try to shield me (pulling away, anger, humor, rebellion), and what tender hurt are they guarding?',
+      'Critical Parent — what old danger is this harsh voice trying to prevent when it pushes perfection or self-blame?',
+      'Loving Parent — what steady, warm, grounded quality is already alive inside me when I slow down?'
+    ]
+  },
+  {
+    id: 'ex_letter_to_child',
+    phase: 'family',
+    num: '04',
+    titleHe: 'מכתב מהורה אוהב לילד/ה הפנימי/ת',
+    titleEn: 'Letter from the Loving Parent to the Inner Child',
+    purposeHe: 'ליצור קשר ישיר, חם ולא תלוי בביצועים עם החלק הצעיר שבי — כתיבה איטית שאפשר לחזור אליה שוב לאורך התהליך.',
+    purposeEn: 'Build a warm, unconditional bond with the younger part of you—a slow letter you can revisit in new rounds over time.',
+    promptsHe: [
+      'הילד/ה הפנימי/ת כותב/ת (כמה שורות פשוטות וכנות — מה היה קשה או חסר, ומה בא לי להגיד היום):',
+      'ההורה האוהב משיב (בחמלה, הכרה והבטחת נוכחות: «אני כאן, שומע/ת אותך, ואני לא עוזב/ת אותך»):'
+    ],
+    promptsEn: [
+      'Inner Child speaks (a few simple, honest lines—what felt heavy or missing, and what I want you to know today):',
+      'Loving Parent replies (with warmth, validation, and steady presence: “I hear you, I am here, and I am not leaving you”):'
+    ]
+  },
+  {
+    id: 'ex_then_vs_now',
+    phase: 'family',
+    num: '05',
+    titleHe: '״אז מול היום״ — הפרדת עבר מהווה',
+    titleEn: '“Then vs. Now” — Separating Past from Present',
+    purposeHe: 'להבחין בין פחד ישן שנשאר מהילדות לבין המשאבים, הבגרות והחופש שכבר יש לי היום.',
+    purposeEn: 'Distinguish an old childhood fear from the real resources, voice, and choices available to your adult self today.',
+    promptsHe: [
+      'אז (בילדות) — מה קרה כשביטאתי צורך, טעות או רגש, ולמה נאלצתי לשרוד כך?',
+      'היום (כבוגר/ת עם הורה אוהב) — אילו כוחות, זכויות, גבולות ותמיכה יש לי שלא היו לי אז?',
+      'מה צעד אחד קטן ושונה שאני יכול/ה לבחור היום בסיטואציה שמזכירה את העבר?'
+    ],
+    promptsEn: [
+      'Then (in childhood) — what happened when I expressed a need, mistake, or feeling, and why did I adapt that way?',
+      'Now (as an adult with a Loving Parent) — what strengths, rights, boundaries, and support do I have that I did not have back then?',
+      'What is one small different choice I can practice today when a moment echoes the past?'
+    ]
+  },
+  {
+    id: 'ex_soften_critic',
+    phase: 'boundaries',
+    num: '06',
+    titleHe: 'הצבת גבול רך להורה הביקורתי',
+    titleEn: 'Setting a Gentle Boundary with the Critical Parent',
+    purposeHe: 'להפסיק להילחם בקול הביקורתי בכוח — לזהות מאיפה הוא הגיע ולהחזיר את ההגה להורה האוהב.',
+    purposeEn: 'Stop battling the inner critic with more harshness—recognize its origin and gently return the wheel to the Loving Parent.',
+    promptsHe: [
+      'אילו 2–3 משפטים ביקורתיים חוזרים אצלי שוב ושוב ברגעי טעות או עייפות?',
+      'של מי הקול הזה היה במקור, ואיזה פחד ישן מסתתר מאחורי הלחץ שלו?',
+      'איך ההורה האוהב עונה לו ברוך ובתקיפות שקטה («תודה שניסית לשמור עליי בעבר, מעכשיו אני לוקח/ת את ההגה»)?'
+    ],
+    promptsEn: [
+      'Which 2–3 harsh critical lines repeat most often when I make a mistake or feel tired?',
+      'Whose voice did those words originally belong to, and what old fear sits beneath them?',
+      'How does my Loving Parent answer with calm, firm kindness (“Thank you for trying to protect me once; I am taking the wheel now”)?'
+    ]
+  },
+  {
+    id: 'ex_four_pillars',
+    phase: 'boundaries',
+    num: '07',
+    titleHe: '4 עוגני ההורה האוהב במציאות',
+    titleEn: 'The 4 Loving Parent Anchors in Real Life',
+    purposeHe: 'תרגול מעשי על סיטואציה חיה בחיי דרך ארבע איכויות ההורה האוהב: אמפתיה, רכות, גבול ברור ונוכחות.',
+    purposeEn: 'Walk one real-life moment through four steady reparenting pillars: Empathy, Gentleness, Clear Boundary, and Presence.',
+    promptsHe: [
+      'הרגע או הדפוס החי שאני מביא/ה לתרגול השבוע:',
+      'אמפתיה ורכות — איך אני מכיר/ה בכאב או בעייפות שלי בלי לשפוט?',
+      'גבול ברור ואוהב — איזה גבול קטן שומר עליי ועל האנרגיה שלי כאן?',
+      'נוכחות והמשכיות — איך אני נשאר/ת לצד עצמי גם אם לא הכול ילך מושלם?'
+    ],
+    promptsEn: [
+      'The real-life moment or recurring pattern I am bringing into this exercise:',
+      'Empathy & Gentleness — how can I honor what hurts or feels tiring without judgment?',
+      'Clear Loving Boundary — what small, clear limit protects my energy and dignity here?',
+      'Steady Presence — how will I stay on my own side even if things unfold imperfectly?'
+    ]
+  },
+  {
+    id: 'ex_healthy_boundaries',
+    phase: 'boundaries',
+    num: '08',
+    titleHe: 'תרגול גבולות בריאים ללא אשמה',
+    titleEn: 'Practicing Healthy Boundaries Without Guilt',
+    purposeHe: 'לעבור מרצייה ושתיקה או התפרצות — לגבול פשוט, ברור ומכבד שמתחיל מהקשבה לגוף.',
+    purposeEn: 'Move from people-pleasing silence or sudden explosions toward simple, clear, respectful boundaries rooted in the body.',
+    promptsHe: [
+      'איפה בחיים שלי היום הגוף שלי מאותת «זה יותר מדי» (כיווץ, עייפות, טינה שקטה)?',
+      'מה הגבול הברור והפשוט שאני זקוק/ה לו (במשפט אחד בלי אלף התנצלויות)?',
+      'איך ההורה האוהב מחזיק אותי אם הצד השני יתאכזב או לא יאהב את הגבול שלי?'
+    ],
+    promptsEn: [
+      'Where in my life right now is my body signaling “this is too much” (tightness, exhaustion, quiet resentment)?',
+      'What is the clear, simple boundary I need in one sentence—without over-explaining or apologizing?',
+      'How will my Loving Parent comfort and steady me if the other person feels disappointed?'
+    ]
+  },
+  {
+    id: 'ex_free_child_play',
+    phase: 'vitality',
+    num: '09',
+    titleHe: 'החזרת הילד החופשי — משחק, סקרנות ושמחה',
+    titleEn: 'Welcoming the Free Child — Play, Curiosity & Joy',
+    purposeHe: 'החלמה היא לא רק ריפוי כאב — היא גם רשות מחודשת לשחק, להתנסות, לצחוק וליהנות בלי להצדיק זאת.',
+    purposeEn: 'Recovery is not only tending old wounds—it is reclaiming permission to play, explore, laugh, and enjoy life without earning it.',
+    promptsHe: [
+      'מה אהבתי לעשות כילד/ה (או תמיד חלמתי לנסות) פשוט בשביל הכיף ובלי ציון?',
+      'אילו 3 הנאות קטנות, זולות ופשוטות מביאות לי קלילות או חיוך השבוע?',
+      'איזה רגע קטן של משחק או יצירה אני קובע/ת לעצמי ביומן השבוע — כהורה אוהב שלוקח ילד לפארק?'
+    ],
+    promptsEn: [
+      'What did I love doing as a child (or always wanted to try) purely for joy with zero performance pressure?',
+      'Which 3 small, simple pleasures bring lightness or warmth to my body this week?',
+      'What small window of play or creativity will I schedule for myself this week—like a Loving Parent taking a child to the park?'
+    ]
+  },
+  {
+    id: 'ex_loving_charter',
+    phase: 'vitality',
+    num: '10',
+    titleHe: 'אמנת ההורה האוהב שלי (סיכום תהליך)',
+    titleEn: 'My Personal Loving Parent Charter',
+    purposeHe: 'לנסח במילים שלך את 5 ההבטחות השקטות שההורה האוהב שלך שומר איתך מכאן והלאה — ניתן להדפיס ולתלות.',
+    purposeEn: 'Write in your own words the 5 steady promises your Loving Parent keeps with you going forward—printable as a keepsake.',
+    promptsHe: [
+      'מה למדתי על עצמי ועל החלקים הפנימיים שלי לאורך התהליך עד עכשיו?',
+      '5 הבטחות שקטות ומעשיות שאני בוחר/ת לקיים עם עצמי כהורה אוהב:',
+      'איך אזכור לחזור לכאן בסקרנות וברכות בכל פעם שאשכח לרגע?'
+    ],
+    promptsEn: [
+      'What have I discovered about myself and my inner family through this process so far?',
+      '5 quiet, practical promises I choose to keep with myself as my own Loving Parent:',
+      'How will I gently return here with warmth whenever I temporarily slip back into old habits?'
+    ]
+  }
+];
+
+let activeExPhase = 'all';
+let activeExId = PROCESS_EXERCISES[0].id;
+
+function getAllProcessExercises() {
+  const custom = (Array.isArray(STATE.customExercises) ? STATE.customExercises : []).map((c, idx) => ({
+    id: c.id,
+    phase: 'custom',
+    num: '📖 ' + (c.ref || (idx + 1)),
+    isCustom: true,
+    ref: c.ref || '',
+    titleHe: c.title,
+    titleEn: c.title,
+    purposeHe: c.ref ? `תרגיל אישי מתוך העותק שלך של הספר (${c.ref}) · נשמר מקומית בלבד.` : 'תרגיל אישי שהוספת מהספר שלך · נשמר מקומית בלבד.',
+    purposeEn: c.ref ? `Personal exercise from your own copy of the book (${c.ref}) · stored locally only.` : 'Personal exercise added from your book · stored locally only.',
+    promptsHe: c.prompts && c.prompts.length ? c.prompts : ['הכתיבה והתבוננות האישית שלי בתרגיל זה:'],
+    promptsEn: c.prompts && c.prompts.length ? c.prompts : ['My personal reflections for this exercise:']
+  }));
+  return [...PROCESS_EXERCISES, ...custom];
+}
+
+function getExerciseRecord(exId) {
+  if (!STATE.processExercises || typeof STATE.processExercises !== 'object') STATE.processExercises = {};
+  return STATE.processExercises[exId] || { status: 'open', draft: {}, rounds: [] };
+}
+
+function toggleCustomExerciseDrawer(force) {
+  const el = document.getElementById('customExDrawer');
+  if (!el) return;
+  const open = force !== undefined ? force : (el.style.display === 'none');
+  el.style.display = open ? 'block' : 'none';
+  if (open) document.getElementById('custExTitle')?.focus();
+}
+
+function saveCustomExercise() {
+  const title = (document.getElementById('custExTitle')?.value || '').trim();
+  const ref = (document.getElementById('custExRef')?.value || '').trim();
+  const promptsRaw = (document.getElementById('custExPrompts')?.value || '').trim();
+  if (!title) { toast(T('נא להזין שם לתרגיל', 'Please enter an exercise title')); return; }
+  const prompts = promptsRaw.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!Array.isArray(STATE.customExercises)) STATE.customExercises = [];
+  const id = 'cex_' + Date.now();
+  STATE.customExercises.push({ id, title, ref, prompts });
+  saveState();
+  document.getElementById('custExTitle').value = '';
+  document.getElementById('custExRef').value = '';
+  document.getElementById('custExPrompts').value = '';
+  toggleCustomExerciseDrawer(false);
+  activeExPhase = 'all';
+  activeExId = id;
+  renderProcessExercises();
+  toast(T('📖 התרגיל מהספר שלך נשמר במחברת הפרטית!', '📖 Custom book exercise saved to your local notebook!'));
+}
+
+function deleteCustomExercise(exId) {
+  if (!confirm(T('למחוק תרגיל אישי זה והתשובות שלו מהמכשיר?', 'Delete this custom exercise and its entries from your device?'))) return;
+  STATE.customExercises = (STATE.customExercises || []).filter(c => c.id !== exId);
+  if (STATE.processExercises) delete STATE.processExercises[exId];
+  activeExId = PROCESS_EXERCISES[0].id;
+  saveState();
+  renderProcessExercises();
+  toast(T('התרגיל נמחק', 'Exercise deleted'));
+}
+
+function collectCurrentExerciseDraft(ex) {
+  const prompts = isEn() ? ex.promptsEn : ex.promptsHe;
+  const answers = prompts.map((_, i) => (document.getElementById('exPromptAns_' + i)?.value || '').trim());
+  return answers;
+}
+
+function autosaveExerciseDraft(exId) {
+  const ex = getAllProcessExercises().find(e => e.id === exId);
+  if (!ex) return;
+  if (!STATE.processExercises) STATE.processExercises = {};
+  const rec = getExerciseRecord(exId);
+  rec.draft = collectCurrentExerciseDraft(ex);
+  if (rec.status === 'open' && rec.draft.some(Boolean)) rec.status = 'in_progress';
+  STATE.processExercises[exId] = rec;
+  saveState();
+}
+
+function saveProcessExerciseRound(markDone) {
+  const ex = getAllProcessExercises().find(e => e.id === activeExId);
+  if (!ex) return;
+  const answers = collectCurrentExerciseDraft(ex);
+  if (!answers.some(Boolean)) { toast(T('כתבי קודם כמה מילים באחת השאלות לפני שמירת סבב', 'Write a few words in at least one prompt before saving a round')); return; }
+  if (!STATE.processExercises) STATE.processExercises = {};
+  const rec = getExerciseRecord(activeExId);
+  const prompts = isEn() ? ex.promptsEn : ex.promptsHe;
+  rec.rounds = [
+    {
+      date: formatHebrewToday(),
+      items: prompts.map((q, i) => ({ q, a: answers[i] || '' })).filter(x => x.a)
+    },
+    ...(rec.rounds || [])
+  ];
+  rec.draft = answers;
+  rec.status = markDone ? 'completed' : (rec.status === 'completed' ? 'completed' : 'in_progress');
+  STATE.processExercises[activeExId] = rec;
+  saveState();
+  renderProcessExercises();
+  toast(markDone ? T('💛 הסבב נשמר והתרגיל סומן כהושלם (תמיד פתוח לחזרה!)', '💛 Round saved & marked complete (always open to revisit!)') : T('💾 סבב התהליך נשמר עם תאריך!', '💾 Process round saved with date!'));
+}
+
+function toggleExerciseCompleted() {
+  if (!STATE.processExercises) STATE.processExercises = {};
+  const rec = getExerciseRecord(activeExId);
+  rec.status = rec.status === 'completed' ? 'in_progress' : 'completed';
+  STATE.processExercises[activeExId] = rec;
+  saveState();
+  renderProcessExercises();
+}
+
+function startNewExerciseRound() {
+  const ex = getAllProcessExercises().find(e => e.id === activeExId);
+  if (!ex) return;
+  const rec = getExerciseRecord(activeExId);
+  rec.draft = [];
+  STATE.processExercises[activeExId] = rec;
+  saveState();
+  renderProcessExercises();
+  toast(T('✨ דף נקי מוכן לסבב תהליך חדש (הסבבים הקודמים שמורים למטה)', '✨ Fresh page ready for a new round (previous dated rounds stay saved below)'));
+}
+
+function copyExerciseForSponsor() {
+  const ex = getAllProcessExercises().find(e => e.id === activeExId);
+  if (!ex) return;
+  const prompts = isEn() ? ex.promptsEn : ex.promptsHe;
+  const answers = collectCurrentExerciseDraft(ex);
+  const title = isEn() ? ex.titleEn : ex.titleHe;
+  const body = prompts.map((q, i) => `${i + 1}. ${q}\n${answers[i] || '—'}`).join('\n\n');
+  navigator.clipboard?.writeText(`🧭 ${title}\n${formatHebrewToday()}\n\n${body}`).catch(()=>{});
+  toast(T('📋 התרגיל הועתק לשיתוף עם ספונסר / שותפ/ת דרך!', '📋 Exercise copied for your sponsor or fellow traveler!'));
+}
+
+function renderProcessExercises() {
+  const all = getAllProcessExercises();
+  const guidedBtn = document.getElementById('exGuidedFolderBtn');
+  const gm = getActiveGroupMeta();
+  if (guidedBtn) {
+    if (gm.exercisesUrl) { guidedBtn.href = gm.exercisesUrl; guidedBtn.style.display = 'inline-flex'; }
+    else { guidedBtn.style.display = 'none'; }
+  }
+
+  const touchedCount = all.filter(e => {
+    const r = getExerciseRecord(e.id);
+    return r.status === 'completed' || (r.rounds && r.rounds.length > 0);
+  }).length;
+  const prog = document.getElementById('exProgressPill');
+  if (prog) prog.textContent = T(`🌱 ${touchedCount} / ${all.length} תרגילים שעבדת עליהם`, `🌱 ${touchedCount} / ${all.length} explored`);
+
+  const phaseBar = document.getElementById('exPhaseBar');
+  if (phaseBar) {
+    phaseBar.innerHTML = PROCESS_PHASES.map(p =>
+      `<button type="button" class="step-chip ${activeExPhase === p.id ? 'active' : ''}" style="padding:5px 12px;font-size:12px;" onclick="activeExPhase='${p.id}';renderProcessExercises()">${isEn() ? p.labelEn : p.labelHe}</button>`
+    ).join('');
+  }
+
+  const filtered = activeExPhase === 'all' ? all : all.filter(e => e.phase === activeExPhase);
+  if (filtered.length && !filtered.some(e => e.id === activeExId)) {
+    activeExId = filtered[0].id;
+  }
+  const listCol = document.getElementById('exListCol');
+  if (listCol) {
+    if (!filtered.length) {
+      listCol.innerHTML = `<div class="notice">${T('אין עדיין תרגילים אישיים מהספר שלך — לחצי למעלה «+ הוסף תרגיל מהספר שלי».', 'No personal book exercises added yet — click “+ Add Exercise from My Book” above.')}</div>`;
+    } else {
+      listCol.innerHTML = filtered.map(e => {
+        const rec = getExerciseRecord(e.id);
+        const isSel = e.id === activeExId;
+        const badge = rec.status === 'completed'
+          ? '✓'
+          : (rec.rounds?.length ? `● ${rec.rounds.length}` : (rec.draft && rec.draft.some(Boolean) ? '✎' : ''));
+        return `<button type="button" class="step-chip ${isSel ? 'active' : rec.status === 'completed' ? 'done' : ''}" style="text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;" onclick="activeExId='${e.id}';renderProcessExercises()">
+          <span><strong>${e.num}</strong> · ${isEn() ? e.titleEn : e.titleHe}</span>
+          ${badge ? `<span style="font-size:11px;opacity:0.85;">${badge}</span>` : ''}
+        </button>`;
+      }).join('');
+    }
+  }
+
+  const ex = all.find(e => e.id === activeExId) || all[0];
+  const card = document.getElementById('exWorkCard');
+  if (!ex || !card) return;
+
+  const rec = getExerciseRecord(ex.id);
+  const phaseObj = PROCESS_PHASES.find(p => p.id === ex.phase);
+  const prompts = isEn() ? ex.promptsEn : ex.promptsHe;
+  const draftArr = Array.isArray(rec.draft) ? rec.draft : [];
+  const rounds = Array.isArray(rec.rounds) ? rec.rounds : [];
+  const statusLabel = rec.status === 'completed'
+    ? T('✓ הושלם סבב · פתוח לחזרה בכל עת', '✓ Round Completed · Open to Revisit')
+    : (rounds.length || draftArr.some(Boolean) ? T('🌱 בתהליך עבודה', '🌱 In Process') : T('טרם התחלתי · בקצב שלי', 'Not started yet · At my own pace'));
+
+  const timerHtml = ex.timerSec
+    ? `<div class="timer-box" id="exTimerBox" style="margin:12px 0;">
+         <div><strong>${T('טיימר קרקוע שקט (2 דקות)', 'Calm Grounding Timer (2 min)')}</strong><div id="exTimerStatus" style="font-size:12.5px;color:var(--muted);"></div></div>
+         <div class="timer-digits" id="exTimerDigits" style="font-size:28px;">02:00</div>
+         <div style="display:flex;gap:6px;">
+           <button class="btn sm primary" onclick="startTimer(${ex.timerSec},'exTimerBox','exTimerDigits','exTimerStatus','${T('נשימה עמוקה — הגוף כאן ועכשיו 💛','Deep breath — your body is safe here and now 💛')}')">▶ ${T('התחל', 'Start')}</button>
+           <button class="btn sm" onclick="stopTimer()">■</button>
+         </div>
+       </div>` : '';
+
+  const fieldsHtml = prompts.map((q, i) => `
+    <label class="fld" style="margin-top:12px;">${i + 1}. ${q}
+      <textarea id="exPromptAns_${i}" rows="3" oninput="autosaveExerciseDraft('${ex.id}')" placeholder="${T('כתבי בנחת ובכנות, בלי שום לחץ לסיים היום...', 'Write slowly and honestly—zero pressure to finish in one sitting...')}">${escapeHtml(draftArr[i] || '').replace(/<br\/>/g, '\n')}</textarea>
+    </label>`).join('');
+
+  const roundsHtml = rounds.length
+    ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+           <strong style="font-size:13.5px;color:var(--accent);">🗓️ ${T(`סבבי תהליך קודמים בתרגיל זה (${rounds.length}):`, `Previous Dated Rounds (${rounds.length}):`)}</strong>
+           <button class="btn sm" onclick="startNewExerciseRound()">✨ ${T('פתח דף נקי לסבב חדש', 'Start Fresh Round')}</button>
+         </div>
+         ${rounds.slice(0, 6).map((r, ri) => `
+           <details class="notice" style="margin-bottom:8px;" ${ri === 0 ? 'open' : ''}>
+             <summary style="cursor:pointer;font-weight:700;color:var(--ink);">📅 ${escapeHtml(r.date)} · ${T(`סבב ${rounds.length - ri}`, `Round ${rounds.length - ri}`)}</summary>
+             <div style="margin-top:8px;">${(r.items || []).map(it => `<div style="margin-bottom:6px;"><strong style="font-size:12px;color:var(--accent);">${escapeHtml(it.q)}</strong><div style="font-size:13.5px;color:var(--ink);">${escapeHtml(it.a)}</div></div>`).join('')}</div>
+           </details>`).join('')}
+       </div>` : '';
+
+  card.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="pill">${phaseObj ? (isEn() ? phaseObj.labelEn : phaseObj.labelHe) : ''}</span>
+      <span class="pill warm" style="font-size:11.5px;">${statusLabel}</span>
+    </div>
+    <h2 style="margin:8px 0 4px;">${ex.num} · ${isEn() ? ex.titleEn : ex.titleHe}</h2>
+    <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">${isEn() ? ex.purposeEn : ex.purposeHe}</p>
+    ${timerHtml}
+    ${fieldsHtml}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn primary" onclick="saveProcessExerciseRound(false)">💾 ${T('שמור סבב עם תאריך', 'Save Dated Round')}</button>
+      <button class="btn warm sm" onclick="saveProcessExerciseRound(true)">✓ ${T('שמור וסמן כהושלם (פתוח לחזרה)', 'Save & Mark Complete')}</button>
+      <button class="btn sm" onclick="printWorkbookPdf('exercise')">🖨️ ${T('הורד דף תרגיל PDF', 'Export Exercise PDF')}</button>
+      <button class="btn sm" onclick="askAiReflection('exercise')">✨ ${T('שיקוף עדין (AI)', 'Gentle Reflection (AI)')}</button>
+      <button class="btn sm" onclick="copyExerciseForSponsor()">📋 ${T('העתק לספונסר', 'Copy for Sponsor')}</button>
+      ${ex.isCustom ? `<button class="btn sm" onclick="deleteCustomExercise('${ex.id}')">🗑️ ${T('מחק תרגיל', 'Delete')}</button>` : ''}
+    </div>
+    <div id="exerciseAiReply" class="notice" style="display:none;margin-top:10px;background:var(--accent-soft);color:var(--ink);"></div>
+    ${roundsHtml}`;
+}
+
 let activeWaId = null;
 let currentWaImageDataUrl = '';
 
@@ -3577,7 +4097,25 @@ function addGroup() { const n=document.getElementById('newGroupName').value.trim
 function addAnchor() { const a=document.getElementById('newAnchor').value.trim(); if(!a)return; STATE.anchors.push(a); saveState(); document.getElementById('newAnchor').value=''; renderGroupsAndAnchors(); }
 function exportBackupJson() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(STATE,null,2)],{type:'application/json'})); a.download='loving-parent-backup.json'; a.click(); }
 function importBackupJson(ev) { const f=ev.target.files?.[0]; if(!f)return; f.text().then(t=>{STATE={...structuredClone(DEFAULT_STATE),...JSON.parse(t)};saveState();bootAll();toast('שוחזר!');}); }
-function exportAllNotesMd() { let md='# יומן החלמה אישי\n'; STATE.checkins.forEach(c=>md+=`\n## ${c.date}\n${c.care}\n`); Object.entries(STATE.stepAnswers).forEach(([k,v])=>{if(v.trim())md+=`\n## ${k}\n${v}\n`;}); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'})); a.download='recovery-journal.md'; a.click(); }
+function exportAllNotesMd() {
+  let md = T('# יומן החלמה אישי\n', '# Personal Recovery Journal\n');
+  STATE.checkins.forEach(c => md += `\n## ${c.date}\n${c.care}\n`);
+  const allEx = getAllProcessExercises();
+  allEx.forEach(ex => {
+    const rec = getExerciseRecord(ex.id);
+    if (rec.rounds?.length) {
+      md += `\n## 🧭 ${isEn() ? ex.titleEn : ex.titleHe}\n`;
+      rec.rounds.forEach(r => {
+        md += `\n### ${r.date}\n` + (r.items || []).map(it => `**${it.q}**\n${it.a}`).join('\n\n') + '\n';
+      });
+    }
+  });
+  Object.entries(STATE.stepAnswers).forEach(([k,v]) => { if (v.trim()) md += `\n## ${k}\n${v}\n`; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+  a.download = 'recovery-journal.md';
+  a.click();
+}
 
 /* ======================== DROPDOWNS, UNIVERSAL LINE CLICK, SPEED CYCLE & VOICE FOLLOW ======================== */
 function toggleDropdown(id) {
@@ -3839,16 +4377,26 @@ async function testLocalSlm() {
 
 async function askAiReflection(kind) {
   const cfg = STATE.ai || { mode: 'off' };
-  const replyEl = document.getElementById(kind === 'family' ? 'familyAiReply' : 'stepAiReply');
+  const replyEl = document.getElementById(kind === 'family' ? 'familyAiReply' : kind === 'exercise' ? 'exerciseAiReply' : 'stepAiReply');
   if (!cfg.mode || cfg.mode === 'off') {
     replyEl.style.display = 'block';
-    replyEl.innerHTML = 'מלווה ה־AI כבוי כברירת מחדל לשמירה על פרטיות מלאה. אם תרצי להפעיל <strong>Local SLM (Ollama אופליין)</strong> או <strong>BYOK</strong>, עברי לטאב <strong>🧠 AI (SLM/BYOK) ופרטיות</strong>.';
+    replyEl.innerHTML = T('מלווה ה־AI כבוי כברירת מחדל לשמירה על פרטיות מלאה. אם תרצי להפעיל <strong>Local SLM (Ollama אופליין)</strong> או <strong>BYOK</strong>, עברי לתפריט <strong>☰ עוד ← 🧠 AI (SLM/BYOK)</strong>.', 'AI Companion is OFF by default for full privacy. To opt in to <strong>offline Local SLM (Ollama)</strong> or <strong>BYOK</strong>, open <strong>☰ More → 🧠 AI (SLM / BYOK)</strong>.');
     return;
   }
-  const userText = kind === 'family'
-    ? document.getElementById('familyText').value.trim()
-    : document.getElementById('stepAnswerBox').value.trim();
-  if (!userText) { toast('כתבי קודם כמה שורות כדי לקבל שיקוף עדין'); return; }
+  let userText = '';
+  if (kind === 'family') {
+    userText = document.getElementById('familyText').value.trim();
+  } else if (kind === 'exercise') {
+    const ex = getAllProcessExercises().find(e => e.id === activeExId);
+    if (ex) {
+      const prompts = isEn() ? ex.promptsEn : ex.promptsHe;
+      const ans = collectCurrentExerciseDraft(ex);
+      userText = prompts.map((q, i) => ans[i] ? `${q}\n${ans[i]}` : '').filter(Boolean).join('\n\n');
+    }
+  } else {
+    userText = document.getElementById('stepAnswerBox').value.trim();
+  }
+  if (!userText) { toast(T('כתבי קודם כמה שורות כדי לקבל שיקוף עדין', 'Write a few lines first for a gentle reflection')); return; }
 
   const sysPrompt = kind === 'family'
     ? (isEn()
@@ -3948,6 +4496,21 @@ function printWorkbookPdf(mode) {
     sectionsHtml = `<div class="prompt-box">${escapeHtml(room.prompt)}</div>` +
       (list.length ? list : [{ date: today, text: '' }]).map(n => `
         <div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans tall">${escapeHtml(n.text)}</div></div>`).join('');
+  } else if (mode === 'exercise') {
+    const ex = getAllProcessExercises().find(e => e.id === activeExId) || PROCESS_EXERCISES[0];
+    const rec = getExerciseRecord(ex.id);
+    const prompts = en ? ex.promptsEn : ex.promptsHe;
+    const draft = collectCurrentExerciseDraft(ex);
+    docTitle = `${T('תרגיל תהליך · ', 'Process Exercise · ')}${ex.num} · ${en ? ex.titleEn : ex.titleHe}`;
+    sectionsHtml = `<div class="prompt-box">${escapeHtml(en ? ex.purposeEn : ex.purposeHe)}</div>` +
+      `<div class="sheet-card"><div class="sheet-meta">📅 ${today} · ${T('טיוטה / סבב נוכחי', 'Current Round')}</div>` +
+      prompts.map((q, i) => `<div class="q-row"><strong>${i + 1}. ${escapeHtml(q)}</strong><div class="ans tall">${escapeHtml(draft[i] || '')}</div></div>`).join('') +
+      `</div>` +
+      (rec.rounds || []).map((r, ri) =>
+        `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(r.date)} · ${T(`סבב קודם ${rec.rounds.length - ri}`, `Previous Round ${rec.rounds.length - ri}`)}</div>` +
+        (r.items || []).map(it => `<div class="q-row"><strong>${escapeHtml(it.q)}</strong><div class="ans">${escapeHtml(it.a)}</div></div>`).join('') +
+        `</div>`
+      ).join('');
   } else if (mode === 'step') {
     const fel = document.getElementById('fellowshipSelect').value;
     const cur = (en ? STEP_GUIDES_EN : STEP_GUIDES)[activeStepNum - 1];
@@ -3969,6 +4532,22 @@ function printWorkbookPdf(mode) {
         sectionsHtml += `<h3>${room.label}</h3>` + notes.map(n => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans">${escapeHtml(n.text)}</div></div>`).join('');
       }
     }
+    sectionsHtml += `<h2>🧭 ${T('תרגילי תהליך — הורות מחדש', 'Process Reparenting Exercises')}</h2>`;
+    const exWithWork = getAllProcessExercises().filter(e => {
+      const r = getExerciseRecord(e.id);
+      return (r.rounds && r.rounds.length) || (Array.isArray(r.draft) && r.draft.some(Boolean));
+    });
+    sectionsHtml += exWithWork.length
+      ? exWithWork.map(e => {
+          const r = getExerciseRecord(e.id);
+          const list = r.rounds?.length ? r.rounds : [{ date: today, items: (en ? e.promptsEn : e.promptsHe).map((q, i) => ({ q, a: (r.draft || [])[i] || '' })).filter(x => x.a) }];
+          return `<h3>${e.num} · ${escapeHtml(en ? e.titleEn : e.titleHe)}</h3>` + list.map(rd =>
+            `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(rd.date)}</div>` +
+            (rd.items || []).map(it => `<div class="q-row"><strong>${escapeHtml(it.q)}</strong><div class="ans">${escapeHtml(it.a)}</div></div>`).join('') +
+            `</div>`
+          ).join('');
+        }).join('')
+      : `<p class="muted">${T('טרם נשמרו סבבים בתרגילי התהליך.', 'No process exercise rounds saved yet.')}</p>`;
     sectionsHtml += `<h2>📚 ${T('עבודת 12 הצעדים', '12-Step Study')}</h2>`;
     const stepEntries = Object.entries(STATE.stepAnswers).filter(([,v]) => (v||'').trim());
     sectionsHtml += stepEntries.length
@@ -4069,6 +4648,7 @@ function applyAppLanguage(lang, rerender = true) {
     renderMeeting();
     renderEmotions();
     renderFamily();
+    renderProcessExercises();
     initTranslator();
     renderStepsWorkbench();
     renderConverterStatus();
@@ -4096,7 +4676,7 @@ function bootAll() {
       }
     } catch {}
   }
-  renderMeeting(); renderEmotions(); renderCheckinHistory(); renderFamily(); initTranslator();
+  renderMeeting(); renderEmotions(); renderCheckinHistory(); renderFamily(); renderProcessExercises(); initTranslator();
   renderStepsWorkbench(); loadWaTemplate('daily-promise'); renderGroupsAndAnchors(); hydrateAiUi(); applySpeedToAllAudio();
   const d = getActiveDeck();
   document.getElementById('convTitle').value = d.title;
