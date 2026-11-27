@@ -357,8 +357,8 @@
             <button class="btn primary" onclick="convertCustomFormatToDeck(true)">✨ המר אוטומטית למצגת והצג דמו</button>
             <button class="btn sm" onclick="loadDefaultThursdayIntoConverter()">↺ טען את פורמט חמישי 19:00</button>
             <label class="btn sm" style="cursor:pointer;">
-              📂 טען קובץ טקסט (.txt/.md)
-              <input type="file" accept=".txt,.md" style="display:none;" onchange="loadTxtIntoConverter(event)" />
+              📂 טען קובץ (.docx / .pdf / .txt / .md)
+              <input type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="loadTxtIntoConverter(event)" />
             </label>
           </div>
         </div>
@@ -873,6 +873,334 @@ const PROMISES_12 = [
   '12. בהדרגה, עם עזרת הכוח העליון שלנו, אנו נלמד לצפות לטוב ביותר ולקבל את הטוב ביותר.'
 ];
 
+/* ======================== ZERO-COST CLIENT-SIDE BOOK-TO-SLIDES ENGINE (₪0 FOREVER) ======================== */
+let LIVE_BOOK_PDF = null;        // PDF.js document in RAM only (never uploaded or stored permanently)
+let LIVE_BOOK_NAME = '';
+let LIVE_BOOK_TOTAL_PAGES = 0;
+let LIVE_BOOK_SLIDES = [];       // Generated 16:9 slides spliced into Stage 5 of presentation
+let LIVE_BOOK_LAST_RANGE = { from: 15, to: 20 };
+let LIVE_BOOK_FLIP_HE = false;   // Optional manual RTL character-order flip for unusual Hebrew PDFs
+let LIVE_BOOK_RAW_PAGES = [];    // [{ pageNum, text }] for instant flip / re-chunk
+
+function loadExternalScriptOnce(src, globalCheck) {
+  return new Promise((resolve, reject) => {
+    if (globalCheck()) return resolve();
+    const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+    if (existing) {
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', reject);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.dataset.lazySrc = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Failed to load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensurePdfJs() {
+  await loadExternalScriptOnce(
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    () => Boolean(window.pdfjsLib)
+  );
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return window.pdfjsLib;
+}
+
+async function ensureMammoth() {
+  await loadExternalScriptOnce(
+    'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js',
+    () => Boolean(window.mammoth)
+  );
+  return window.mammoth;
+}
+
+/** Detect visually-reversed Hebrew PDF text and normalize to logical RTL reading order */
+function reverseHebrewTokensInLine(line) {
+  return line
+    .split(/\s+/)
+    .reverse()
+    .map(tok => (/[\u0590-\u05FF]/.test(tok) ? [...tok].reverse().join('') : tok))
+    .join(' ');
+}
+
+function scoreLogicalHebrew(text) {
+  const words = text.replace(/[^\u0590-\u05FF\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const commonNormal = new Set(['של','את','על','לא','עם','אני','הוא','היא','אנו','שלנו','הורה','אוהב','הילד','רגש','כדי','אבל','גם','זה','מה','כאשר','בתוך','לעצמנו','חיים']);
+  const commonRev = new Set(['לש','תא','לע','אל','םע','ינא','אוה','איה','ונא','ונלש','הרוה','בהוא','דליה','שגר','ידכ','לבא','םג','הז','המ','רשאכ','ךותב','ונמצעל','םייח']);
+  let normal = 0, rev = 0;
+  for (const w of words) {
+    if (commonNormal.has(w)) normal += 3;
+    if (commonRev.has(w)) rev += 3;
+    if (w.length >= 2) {
+      if (/[ךםןףץ]$/.test(w)) normal += 2;
+      if (/^[ךםןףץ]/.test(w)) rev += 3;
+    }
+  }
+  return { normal, rev };
+}
+
+function normalizeHebrewPdfText(text, forceFlip = false) {
+  const { normal, rev } = scoreLogicalHebrew(text);
+  const shouldFlip = forceFlip ? (normal >= rev) : (rev > normal + 2);
+  if (!shouldFlip) return text;
+  return text.split('\n').map(l => reverseHebrewTokensInLine(l)).join('\n');
+}
+
+async function extractPdfPageText(pdfDoc, pageNum) {
+  const page = await pdfDoc.getPage(pageNum);
+  const tc = await page.getTextContent();
+  const rows = new Map();
+  for (const it of tc.items) {
+    if (!it.str || !it.str.trim()) continue;
+    const y = Math.round(it.transform[5] / 5) * 5;
+    const x = it.transform[4];
+    if (!rows.has(y)) rows.set(y, []);
+    rows.get(y).push({ x, str: it.str });
+  }
+  const sortedYs = [...rows.keys()].sort((a, b) => b - a);
+  const lines = sortedYs.map(y => {
+    const items = rows.get(y).sort((a, b) => b.x - a.x); // Right-to-left for Hebrew
+    return items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+  }).filter(Boolean);
+  return lines.join('\n');
+}
+
+/** Split raw book text cleanly into 16:9 Zoom-readable slides (3–4 calm lines per slide) */
+function chunkTextIntoBookSlides(pageEntries, bookLabel) {
+  const slides = [];
+  const MAX_LINE_CHARS = 165;
+  const LINES_PER_SLIDE = 4;
+
+  for (const entry of pageEntries) {
+    const raw = normalizeHebrewPdfText(entry.text || '', LIVE_BOOK_FLIP_HE)
+      .replace(/\r/g, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!raw) continue;
+
+    // Rejoin broken PDF line-wraps into sentences, preserving paragraph breaks
+    const paragraphs = raw.split(/\n\s*\n/).map(p => p.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const sentences = [];
+    for (const para of paragraphs) {
+      const parts = para.split(/(?<=[.?!׃:;])\s+/).filter(Boolean);
+      let buf = '';
+      for (const part of parts) {
+        if (!buf) {
+          buf = part;
+        } else if ((buf + ' ' + part).length <= MAX_LINE_CHARS) {
+          buf += ' ' + part;
+        } else {
+          sentences.push(buf);
+          buf = part;
+        }
+      }
+      if (buf) sentences.push(buf);
+    }
+
+    // If any single sentence is still super long, wrap softly on words
+    const cleanLines = [];
+    for (const s of sentences) {
+      if (s.length <= MAX_LINE_CHARS + 45) {
+        cleanLines.push(s);
+      } else {
+        const words = s.split(/\s+/);
+        let cur = '';
+        for (const w of words) {
+          if ((cur + ' ' + w).length > MAX_LINE_CHARS && cur) { cleanLines.push(cur.trim()); cur = w; }
+          else cur += (cur ? ' ' : '') + w;
+        }
+        if (cur.trim()) cleanLines.push(cur.trim());
+      }
+    }
+
+    const totalParts = Math.max(1, Math.ceil(cleanLines.length / LINES_PER_SLIDE));
+    for (let p = 0; p < cleanLines.length; p += LINES_PER_SLIDE) {
+      const partIdx = Math.floor(p / LINES_PER_SLIDE) + 1;
+      const pageTag = entry.pageNum
+        ? `עמוד ${entry.pageNum}${LIVE_BOOK_TOTAL_PAGES ? ' מתוך ' + LIVE_BOOK_TOTAL_PAGES : ''}${totalParts > 1 ? ` · חלק ${partIdx}/${totalParts}` : ''}`
+        : `חלק ${slides.length + 1}`;
+      slides.push({
+        kicker: `📖 קריאה משותפת · ${pageTag}`,
+        title: `${bookLabel || 'המדריך להורה האוהב'}${entry.pageNum ? ' · עמוד ' + entry.pageNum : ''}`,
+        timerSec: 300,
+        timerLabel: 'מקריא/ה (5 דק׳)',
+        isBookReading: true,
+        bookPage: entry.pageNum || null,
+        lines: cleanLines.slice(p, p + LINES_PER_SLIDE)
+      });
+    }
+  }
+  return slides;
+}
+
+function guessBookmarkPageNum() {
+  const m = (STATE.bookBookmark || '').match(/(\d{1,3})/);
+  return m ? Math.max(1, parseInt(m[1], 10)) : 15;
+}
+
+async function handleMeetingBookFile(ev) {
+  const f = ev.target.files?.[0];
+  if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  LIVE_BOOK_NAME = f.name.replace(/\.[^.]+$/, '');
+  LIVE_BOOK_PDF = null;
+  LIVE_BOOK_TOTAL_PAGES = 0;
+
+  try {
+    if (ext === 'pdf') {
+      const frame = document.getElementById('meetingPdfFrame');
+      if (frame) { frame.src = URL.createObjectURL(f); frame.style.display = 'block'; }
+      toast('⏳ טוען את הספר בדפדפן (מקומי לחלוטין, ₪0)…');
+      const pdfjs = await ensurePdfJs();
+      const buf = await f.arrayBuffer();
+      LIVE_BOOK_PDF = await pdfjs.getDocument({ data: buf }).promise;
+      LIVE_BOOK_TOTAL_PAGES = LIVE_BOOK_PDF.numPages;
+      const startP = Math.min(guessBookmarkPageNum(), LIVE_BOOK_TOTAL_PAGES);
+      const endP = Math.min(startP + 4, LIVE_BOOK_TOTAL_PAGES);
+      LIVE_BOOK_LAST_RANGE = { from: startP, to: endP };
+      renderMeeting();
+      toast(`📖 נטען מקומית: ${LIVE_BOOK_NAME} (${LIVE_BOOK_TOTAL_PAGES} עמודים) — בחרי עמודים ולחצי להמרה למצגת!`);
+    } else if (ext === 'docx') {
+      toast('⏳ קורא קובץ Word (.docx) מקומית בדפדפן (₪0)…');
+      const mammoth = await ensureMammoth();
+      const buf = await f.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      const text = (res.value || '').trim();
+      if (!text) { toast('לא נמצא טקסט בקובץ Word'); return; }
+      LIVE_BOOK_RAW_PAGES = [{ pageNum: null, text }];
+      LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+      renderMeeting();
+      toast(`✨ נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מ־${f.name}! לחצי להפעלת המצגת והמעקב.`);
+    } else {
+      const text = (await f.text()).replace(/<[^>]+>/g, ' ').trim();
+      if (!text) { toast('הקובץ ריק'); return; }
+      LIVE_BOOK_RAW_PAGES = [{ pageNum: null, text }];
+      LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+      renderMeeting();
+      toast(`✨ נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מ־${f.name}!`);
+    }
+  } catch (err) {
+    toast('שגיאה בקריאת הקובץ: ' + (err?.message || err));
+  }
+}
+
+async function convertLoadedPdfPagesToSlides(openNow = true, customFrom = null, customTo = null) {
+  if (!LIVE_BOOK_PDF) {
+    toast('טעני קודם קובץ PDF, Word או הדביקי טקסט מהספר');
+    return;
+  }
+  const fromEl = document.getElementById('bookPageFrom');
+  const toEl = document.getElementById('bookPageTo');
+  const from = Math.max(1, Math.min(LIVE_BOOK_TOTAL_PAGES, customFrom ?? (parseInt(fromEl?.value, 10) || LIVE_BOOK_LAST_RANGE.from)));
+  const to = Math.max(from, Math.min(LIVE_BOOK_TOTAL_PAGES, customTo ?? (parseInt(toEl?.value, 10) || from + 4)));
+  if (to - from > 25) {
+    toast('לנוחות הפגישה מומלץ להמיר עד 25 עמודים בכל פעם (אפשר לטעון +5 עמודים נוספים בלחיצה מתוך המצגת)');
+    return;
+  }
+  LIVE_BOOK_LAST_RANGE = { from, to };
+  toast(`⏳ מחלץ טקסט עברי מעמודים ${from}–${to} בדפדפן (₪0)…`);
+  try {
+    const pages = [];
+    for (let p = from; p <= to; p++) {
+      const txt = await extractPdfPageText(LIVE_BOOK_PDF, p);
+      if (txt.trim()) pages.push({ pageNum: p, text: txt });
+    }
+    if (!pages.length) {
+      toast('העמודים שנבחרו נראים סרוקים כתמונה (ללא שכבת טקסט). נסי עמוד אחר או הדביקי טקסט מ־Google Docs / Word.');
+      return;
+    }
+    LIVE_BOOK_RAW_PAGES = pages;
+    LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(pages, LIVE_BOOK_NAME || 'המדריך להורה האוהב');
+    STATE.bookBookmark = `עמוד ${from} · ${LIVE_BOOK_NAME || 'המדריך להורה האוהב'}`;
+    saveState();
+    renderMeeting();
+    renderConverterStatus();
+    toast(`🎬 נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה (עמודים ${from}–${to}) — מוכן למעקב חי אחרי הדובר!`);
+    if (openNow) openPresentation(7); // Jump straight to first book slide inside Thursday deck!
+  } catch (err) {
+    toast('שגיאה בחילוץ עמודי ה־PDF: ' + (err?.message || err));
+  }
+}
+
+async function loadNextBookPagesInPres() {
+  if (!LIVE_BOOK_PDF) return;
+  const nextFrom = Math.min(LIVE_BOOK_TOTAL_PAGES, LIVE_BOOK_LAST_RANGE.to + 1);
+  if (nextFrom > LIVE_BOOK_TOTAL_PAGES) { toast('הגענו לסוף הספר! 💛'); return; }
+  const nextTo = Math.min(LIVE_BOOK_TOTAL_PAGES, nextFrom + 4);
+  await convertLoadedPdfPagesToSlides(true, nextFrom, nextTo);
+}
+
+function flipHebrewBookOrder() {
+  LIVE_BOOK_FLIP_HE = !LIVE_BOOK_FLIP_HE;
+  if (LIVE_BOOK_RAW_PAGES.length) {
+    LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME || 'המדריך להורה האוהב');
+    renderMeeting();
+    if (document.getElementById('presOverlay')?.classList.contains('open')) renderPresentationSlide();
+    toast('⇄ סדר האותיות בעברית הוחלף בכל שקופיות הספר');
+  }
+}
+
+function convertPastedBookTextToSlides(openNow = true) {
+  const ta = document.getElementById('meetingBookPasteBox');
+  const txt = (ta?.value || '').trim();
+  if (!txt) { toast('הדביקי קודם טקסט מפרק הספר או מ־Google Docs'); return; }
+  LIVE_BOOK_NAME = 'קריאה משותפת · המדריך להורה האוהב';
+  LIVE_BOOK_RAW_PAGES = [{ pageNum: guessBookmarkPageNum(), text: txt }];
+  LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+  renderMeeting();
+  renderConverterStatus();
+  toast(`🎬 נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מהטקסט שהודבק!`);
+  if (openNow) openPresentation(7);
+}
+
+async function openMeetingDriveBookLink() {
+  const inp = document.getElementById('meetingDriveBookInp');
+  const url = (inp?.value || '').trim();
+  if (!url) { toast('הדביקי קישור לקובץ ב־Google Drive או Google Docs'); return; }
+  STATE.driveFolderUrl = url; saveState();
+
+  const docMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+  const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  const frame = document.getElementById('meetingPdfFrame');
+
+  if (docMatch) {
+    const docId = docMatch[1];
+    if (frame) { frame.src = `https://docs.google.com/document/d/${docId}/preview`; frame.style.display = 'block'; }
+    toast('⏳ מנסה לייבא טקסט ישירות מ־Google Docs (₪0)…');
+    try {
+      const resp = await fetch(`https://docs.google.com/document/d/${docId}/export?format=txt`);
+      if (resp.ok) {
+        const txt = (await resp.text()).trim();
+        if (txt && txt.length > 30) {
+          LIVE_BOOK_NAME = 'Google Docs · המדריך להורה האוהב';
+          LIVE_BOOK_RAW_PAGES = [{ pageNum: null, text: txt }];
+          LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+          renderMeeting();
+          toast(`✨ המסמך יובא מ־Google Docs והפך ל־${LIVE_BOOK_SLIDES.length} שקופיות קריאה!`);
+          return;
+        }
+      }
+    } catch {}
+    toast('☁️ המסמך נפתח בתצוגת Drive! להפיכה לשקופיות מעקב: העתיקי את פרק היום והדביקי בתיבת ההדבקה למטה (או הורידי כ־DOCX/PDF).');
+  } else if (fileMatch) {
+    const fid = fileMatch[1];
+    if (frame) { frame.src = `https://drive.google.com/file/d/${fid}/preview`; frame.style.display = 'block'; }
+    toast('☁️ הספר נפתח מ־Google Drive! להפיכה אוטומטית לשקופיות עם מעקב דובר — טעני עותק PDF/DOCX מקומי או הדביקי את הפרק למטה.');
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+function clearLiveBookSlides() {
+  LIVE_BOOK_SLIDES = []; LIVE_BOOK_RAW_PAGES = []; LIVE_BOOK_PDF = null; LIVE_BOOK_TOTAL_PAGES = 0;
+  renderMeeting(); renderConverterStatus();
+  toast('שקופיות הספר נוקו מהזיכרון');
+}
+
 /* ======================== BUILD AUTOMATIC PRESENTATION DECK ======================== */
 function buildDefaultThursdayDeck() {
   const isTony = STATE.alternateMode === 'tonyA';
@@ -927,13 +1255,17 @@ function buildDefaultThursdayDeck() {
         kicker: 'שקופית 7 · קריאה בספר (15 דק׳ · 3×5)',
         title: 'קריאה בספר «המדריך להורה האוהב»',
         timerSec: 300, timerLabel: 'מקריא/ה (5 דק׳)',
+        isBookIntro: true,
         lines: [
           'נקרא מתוך הספר «המדריך להורה האוהב» למשך 15 דקות (3 מקריאים × 5 דקות לכל אחד).',
           'אין צורך להציג את עצמכם לפני ההקראה.',
           '🔖 סימנייה פעילה: ' + STATE.bookBookmark,
-          'מי רוצה לתת שירות ולקרוא? ומי מוכן/ה למדוד זמן?'
+          LIVE_BOOK_SLIDES.length
+            ? `📖 טעונות ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מהספר — עברו שמאלה (←) והפעילו «🎙️ מעקב» כדי שיעקוב אחרי כל דובר.`
+            : 'מי רוצה לתת שירות ולקרוא? ומי מוכן/ה למדוד זמן?'
         ]
       },
+      ...LIVE_BOOK_SLIDES,
       {
         kicker: 'שקופית 8 · גבולות המוגנות לפני שיתופים',
         title: 'חלק השיתופים · שומר/ת זמן רוחני/ת (3 דקות)',
@@ -1026,9 +1358,38 @@ function loadDefaultThursdayIntoConverter() {
   renderConverterStatus(); updateShareLinkPreview();
   toast('פורמט חמישי 19:00 נטען למחולל המצגות');
 }
-function loadTxtIntoConverter(ev) {
+async function loadTxtIntoConverter(ev) {
   const f = ev.target.files?.[0]; if (!f) return;
-  f.text().then(t => { document.getElementById('convSource').value = t; document.getElementById('convTitle').value = f.name.replace(/\.[^.]+$/,''); convertCustomFormatToDeck(false); });
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  const title = f.name.replace(/\.[^.]+$/, '');
+  try {
+    let text = '';
+    if (ext === 'docx') {
+      toast('⏳ קורא קובץ Word (.docx) בדפדפן (₪0)…');
+      const mammoth = await ensureMammoth();
+      const res = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+      text = (res.value || '').trim();
+    } else if (ext === 'pdf') {
+      toast('⏳ מחלץ טקסט מ־PDF בדפדפן (₪0)…');
+      const pdfjs = await ensurePdfJs();
+      const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+      const limit = Math.min(doc.numPages, 15);
+      const chunks = [];
+      for (let p = 1; p <= limit; p++) {
+        const pt = normalizeHebrewPdfText(await extractPdfPageText(doc, p), LIVE_BOOK_FLIP_HE);
+        if (pt.trim()) chunks.push(`עמוד ${p}\n${pt}`);
+      }
+      text = chunks.join('\n\n---\n\n');
+      if (doc.numPages > 15) toast(`חולצו 15 העמודים הראשונים (מתוך ${doc.numPages}). לספר שלם עדיף לטעון בתחנה 5 «קריאה בספר» ולבחור טווח עמודים.`);
+    } else {
+      text = await f.text();
+    }
+    document.getElementById('convSource').value = text;
+    document.getElementById('convTitle').value = title;
+    convertCustomFormatToDeck(false);
+  } catch (err) {
+    toast('שגיאה בטעינת הקובץ: ' + (err?.message || err));
+  }
 }
 function renderConverterStatus() {
   const deck = getActiveDeck();
@@ -1201,6 +1562,12 @@ function renderPresentationSlide() {
   const auWrap = document.getElementById('presAudioWrap');
   if (s.audio) { auWrap.style.display = 'inline-flex'; au.src = s.audio; }
   else { au.pause(); auWrap.style.display = 'none'; }
+  // Auto-save weekly bookmark page while advancing through book reading slides
+  if (s.isBookReading && s.bookPage) {
+    STATE.bookBookmark = `עמוד ${s.bookPage} · ${LIVE_BOOK_NAME || 'המדריך להורה האוהב'}`;
+    saveState();
+  }
+
   // Auto-pause voice follower during Sharing slide (12-Step anonymity!)
   if (s.isSharing && VOICE_FOLLOW_ON) {
     stopVoiceFollow();
@@ -1213,11 +1580,23 @@ function renderPresentationSlide() {
          <div style="font-size:15px;">סריקה מהמסך לתרומת מסורת 7 (Paybox)<br/><a href="${s.qrUrl}" target="_blank" style="color:#e5c473;">${s.qrUrl}</a></div>
        </div>` : '';
 
-  const driveHtml = (presIdx === 6 && deck.driveFolderUrl)
-    ? `<div style="margin-top:14px;"><a href="${deck.driveFolderUrl}" target="_blank" class="pres-btn gold" style="text-decoration:none;display:inline-block;">☁️ פתח את הספר מ־Google Drive</a></div>` : '';
+  const nextSlide = deck.slides[presIdx + 1];
+  const isLastBookSlide = Boolean(s.isBookReading && (!nextSlide || !nextSlide.isBookReading));
+  const bookToolsHtml = s.isBookIntro
+    ? `<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+         <button class="pres-btn" onclick="closePresentation();openTab('meeting');STATE.stageIdx=4;saveState();renderMeeting()">📖 טען עמודי ספר למצגת (PDF / Word / דרייב)</button>
+         ${deck.driveFolderUrl ? `<a href="${deck.driveFolderUrl}" target="_blank" class="pres-btn" style="text-decoration:none;">☁️ פתח ב־Google Drive</a>` : ''}
+       </div>`
+    : s.isBookReading
+      ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;opacity:0.78;">
+           ${isLastBookSlide && LIVE_BOOK_PDF && LIVE_BOOK_LAST_RANGE.to < LIVE_BOOK_TOTAL_PAGES
+             ? `<button class="pres-btn" onclick="loadNextBookPagesInPres()">📖 טען +5 עמודים הבאים (${LIVE_BOOK_LAST_RANGE.to + 1}–${Math.min(LIVE_BOOK_TOTAL_PAGES, LIVE_BOOK_LAST_RANGE.to + 5)})</button>` : ''}
+           <button class="pres-btn" onclick="flipHebrewBookOrder()" title="אם האותיות ב-PDF יצאו הפוכות">⇄ הפוך עברית</button>
+         </div>`
+      : '';
 
-  const useGrid = s.lines.length >= 6;
-  const denseGrid = s.lines.length >= 10;
+  const useGrid = !s.isBookReading && s.lines.length >= 6;
+  const denseGrid = !s.isBookReading && s.lines.length >= 10;
   const bodyHtml = s.serenityHero
     ? `<blockquote style="background:rgba(229,196,115,0.14);border:1.5px solid rgba(229,196,115,0.45);border-radius:20px;padding:clamp(18px,3vh,32px);margin:8px 0 18px;text-align:center;font-size:clamp(22px,3.6vh,40px);font-weight:800;line-height:1.55;color:#fff;">
          ״אלי תן בי את השלווה<br/>
@@ -1238,7 +1617,7 @@ function renderPresentationSlide() {
   document.getElementById('presSlideCard').innerHTML = `
     <div class="pres-kicker">${s.kicker || ''}</div>
     <h2 class="pres-title">${s.title}</h2>
-    <div class="pres-body-wrap" id="presBodyWrap">${bodyHtml}${qrHtml}${driveHtml}</div>`;
+    <div class="pres-body-wrap" id="presBodyWrap">${bodyHtml}${qrHtml}${bookToolsHtml}</div>`;
   requestAnimationFrame(() => {
     const card = document.getElementById('presSlideCard');
     const wrap = document.getElementById('presBodyWrap');
@@ -1346,10 +1725,76 @@ function renderMeeting() {
     const isTony = STATE.alternateMode === 'tonyA';
     box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><span class="pill">תחנה 4 · לסירוגין</span><h2 style="margin:6px 0;">${isTony ? '12 הצעדים של טוני A' : 'רשימת המאפיינים – הבעיה'}</h2></div><button class="btn sm warm" onclick="STATE.alternateMode=STATE.alternateMode==='tonyA'?'problem':'tonyA';saveState();renderMeeting()">⇄ החלף שבוע</button></div>` + (isTony?TONY_A_STEPS:LAUNDRY_LIST).map((t,i)=>`<div class="reading-line ${i===0?'active':''}">${t}</div>`).join('');
   } else if (id === 'reading') {
-    box.innerHTML = `<span class="pill">תחנה 5 · קריאה בספר (15 דק׳ · 3×5)</span><h2 style="margin:8px 0;">«המדריך להורה האוהב»</h2>
+    const hasPdf = Boolean(LIVE_BOOK_PDF);
+    const hasSlides = LIVE_BOOK_SLIDES.length > 0;
+    const fromP = LIVE_BOOK_LAST_RANGE.from || guessBookmarkPageNum();
+    const toP = LIVE_BOOK_LAST_RANGE.to || (fromP + 4);
+    box.innerHTML = `<span class="pill">תחנה 5 · קריאה בספר (15 דק׳ · 3×5) · ₪0 בדפדפן</span><h2 style="margin:8px 0;">«המדריך להורה האוהב» — הפיכה למצגת עם מעקב חי אחרי הדובר</h2>
       <div class="timer-box" id="readBox"><div><strong>מקריא/ה <span id="readerNum">${STATE.activeReader}</span> מתוך 3 (5 דקות)</strong><div id="readStatus" style="font-size:13px;color:var(--muted);"></div></div><div class="timer-digits" id="readDigits">05:00</div><div style="display:flex;gap:6px;"><button class="btn primary" onclick="startTimer(300,'readBox','readDigits','readStatus','תמו 5 הדקות — עוברים למקריא הבא 💛')">▶ 5 דק׳</button><button class="btn" onclick="STATE.activeReader=STATE.activeReader>=3?1:STATE.activeReader+1;saveState();renderMeeting()">מקריא הבא ←</button></div></div>
-      <div class="grid-2"><label class="fld">🔖 סימנייה שבועית:<input type="text" value="${STATE.bookBookmark.replace(/"/g,'&quot;')}" oninput="STATE.bookBookmark=this.value;saveState();"/></label><div style="display:flex;align-items:flex-end;gap:8px;padding-bottom:10px;"><label class="btn primary" style="cursor:pointer;">📂 טען PDF מקומי<input type="file" accept="application/pdf" style="display:none;" onchange="loadLocalPdf(event,'meetingPdfFrame')"/></label></div></div>
-      <iframe id="meetingPdfFrame" class="pdf-frame"></iframe>`;
+
+      <div class="notice" style="background:var(--accent-soft);color:var(--ink);margin-bottom:12px;">
+        <strong>✨ איך הופכים את הספר למצגת שעוקבת אחרי כל מקריא (ללא שום עלות — ₪0):</strong><br/>
+        1. בחרי את קובץ הספר מהמחשב (<strong>PDF / Word .docx / TXT</strong>) או פתחי קישור מ־<strong>Google Drive / Docs</strong>.<br/>
+        2. בחרי טווח עמודים (או הדביקי פרק) ולחצי <strong>«הפוך למצגת עם מעקב דובר»</strong> — הספר מתפצל לשקופיות 16:9 גדולות וברורות בתוך המצגת.<br/>
+        3. בשיתוף מסך בזום לחצי <strong>«🎙️ מעקב»</strong> — המערכת מאזינה למקריא בדפדפן (בחינם), מאירה שורה־שורה ומעבירה שקופיות אוטומטית.
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <label class="fld">🔖 סימנייה שבועית (נשמרת אוטומטית מהמצגת):
+          <input type="text" value="${STATE.bookBookmark.replace(/"/g,'&quot;')}" oninput="STATE.bookBookmark=this.value;saveState();"/>
+        </label>
+        <div style="display:flex;align-items:flex-end;gap:8px;padding-bottom:10px;flex-wrap:wrap;">
+          <label class="btn primary" style="cursor:pointer;">
+            📂 העלה ספר (PDF / Word / TXT)
+            <input type="file" accept=".pdf,.docx,.txt,.md,.html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="handleMeetingBookFile(event)"/>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <input type="url" id="meetingDriveBookInp" value="${(STATE.driveFolderUrl || '').replace(/"/g,'&quot;')}" placeholder="☁️ או הדביקי קישור מ־Google Drive / Google Docs לספר «המדריך להורה האוהב»..." dir="ltr" style="flex:1;min-width:240px;" />
+        <button class="btn primary" onclick="openMeetingDriveBookLink()">☁️ טען מדרייב / דוקס</button>
+      </div>
+
+      ${hasPdf ? `
+      <div class="card" style="background:var(--soft);padding:14px 16px;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong>📄 נטען מקומית: ${LIVE_BOOK_NAME}</strong>
+            <span class="pill" style="margin-right:6px;">${LIVE_BOOK_TOTAL_PAGES} עמודים</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label style="font-size:13px;font-weight:700;">מעמוד <input id="bookPageFrom" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${fromP}" style="width:72px;padding:6px 8px;display:inline-block;"/></label>
+            <label style="font-size:13px;font-weight:700;">עד עמוד <input id="bookPageTo" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${toP}" style="width:72px;padding:6px 8px;display:inline-block;"/></label>
+            <button class="btn primary" onclick="convertLoadedPdfPagesToSlides(true)">🎬 הפוך עמודים אלה למצגת + מעקב דובר</button>
+          </div>
+        </div>
+      </div>` : ''}
+
+      ${hasSlides ? `
+      <div class="card" style="background:#eef7f3;border-color:rgba(44,94,80,0.3);padding:14px 16px;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <strong style="color:var(--accent);">✅ ${LIVE_BOOK_SLIDES.length} שקופיות קריאה משולבות במצגת הזום!</strong>
+            <div style="font-size:12.5px;color:var(--muted);">תצוגה מקדימה של שורה ראשונה: «${(LIVE_BOOK_SLIDES[0]?.lines?.[0] || '').slice(0,90)}…»</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn primary sm" onclick="openPresentation(7)">🎬 פתח במצגת (עם 🎙️ מעקב)</button>
+            <button class="btn sm" onclick="flipHebrewBookOrder()" title="אם אותיות העברית ב-PDF יצאו הפוכות">⇄ הפוך סדר אותיות</button>
+            <button class="btn sm" onclick="clearLiveBookSlides()">🗑️ נקה</button>
+          </div>
+        </div>
+      </div>` : ''}
+
+      <details style="margin-bottom:12px;border:1px solid var(--border);border-radius:14px;padding:10px 14px;background:#fff;">
+        <summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent);">📋 או הדביקי פרק ישירות מגוגל דוקס / וורד / קובץ והפכי לשקופיות קריאה</summary>
+        <textarea id="meetingBookPasteBox" rows="5" placeholder="הדביקי כאן את עמודי הקריאה של היום (למשל מתוך Google Docs או Word)..." style="margin-top:8px;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn primary sm" onclick="convertPastedBookTextToSlides(true)">🎬 הפוך טקסט זה לשקופיות ופתח מצגת</button>
+        </div>
+      </details>
+
+      <iframe id="meetingPdfFrame" class="pdf-frame" style="display:${hasPdf || STATE.driveFolderUrl ? 'block' : 'none'};"></iframe>`;
   } else if (id === 'sharing') {
     box.innerHTML = `<span class="pill warm">תחנה 6 · שיתופים</span><h2 style="margin:8px 0;">גבולות מוגנות + שומר/ת זמן רוחני/ת</h2>
       <div class="audio-bar"><strong>🔊 הקראת גבולות המוגנות:</strong><audio controls src="audio/02-safety-boundaries.mp3"></audio><button class="speed-cycle-btn" onclick="cycleAudioSpeed()">1×</button></div>
@@ -1663,27 +2108,38 @@ function toggleVoiceFollow() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('זיהוי קול חי זמין ב־Chrome / Edge / Safari (אפשר לנסות «הדגמת הרצה אוטומטית» ב־⋮ עוד)'); return; }
 
+  const heStemWords = (txt) => (txt || '')
+    .replace(/[\u0591-\u05C7]/g, '') // strip nikud if present
+    .replace(/[^\u0590-\u05FF\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 3)
+    .map(w => (w.length >= 4 && /^[והבלכמש]/.test(w)) ? w.slice(1) : w);
+
+  let recentSpoken = [];
   VOICE_SR = new SR();
   VOICE_SR.lang = 'he-IL';
   VOICE_SR.continuous = true;
   VOICE_SR.interimResults = true;
   VOICE_SR.onresult = (ev) => {
     if (AUTO_ADV_LOCK) return;
-    const chunk = ev.results[ev.results.length - 1][0].transcript.replace(/[^\u0590-\u05FF\s]/g, ' ');
-    const spokenWords = chunk.split(/\s+/).filter(w => w.length >= 3);
-    if (spokenWords.length < 2) return;
+    const chunk = ev.results[ev.results.length - 1][0].transcript;
+    const spokenStems = heStemWords(chunk);
+    if (!spokenStems.length) return;
+    recentSpoken = [...recentSpoken.slice(-6), ...spokenStems].slice(-14);
+    if (recentSpoken.length < 2) return;
+
     const deck = getActiveDeck();
     const slide = deck.slides[presIdx];
     if (!slide || slide.isSharing || !slide.lines?.length) return;
 
-    const tailSpoken = spokenWords.slice(-10);
-    // 1. Check current + next lines on THIS slide
+    const tailSpoken = recentSpoken.slice(-10);
+    // 1. Check current + next lines on THIS slide using Hebrew stems
     let bestIdx = presLineIdx, bestScore = 0;
     const end = Math.min(slide.lines.length - 1, presLineIdx + 3);
     for (let i = presLineIdx; i <= end; i++) {
-      const cleanLine = slide.lines[i].replace(/[^\u0590-\u05FF\s]/g, ' ');
+      const lineSet = new Set(heStemWords(slide.lines[i]));
       let hits = 0;
-      for (const w of tailSpoken) if (cleanLine.includes(w)) hits++;
+      for (const w of tailSpoken) if (lineSet.has(w)) hits++;
       if (hits >= 2 && hits > bestScore) { bestScore = hits; bestIdx = i; }
     }
     if (bestIdx > presLineIdx) {
@@ -1693,20 +2149,24 @@ function toggleVoiceFollow() {
     // 2. Auto-advance to NEXT slide when finishing last line OR when speaker starts reading next slide!
     const onLastLine = presLineIdx >= slide.lines.length - 1;
     if (onLastLine && presIdx < deck.slides.length - 1) {
-      const lastWords = slide.lines[slide.lines.length - 1].replace(/[^\u0590-\u05FF\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
-      const endHalf = lastWords.slice(Math.floor(lastWords.length / 2));
+      const lastWords = heStemWords(slide.lines[slide.lines.length - 1]);
+      const endHalf = new Set(lastWords.slice(Math.floor(lastWords.length * 0.55)));
       let endHits = 0;
-      for (const w of tailSpoken) if (endHalf.includes(w)) endHits++;
+      for (const w of tailSpoken.slice(-6)) if (endHalf.has(w)) endHits++;
       if (endHits >= 2) {
+        recentSpoken = [];
         triggerAutoAdvanceSlide('סיום שקופית — מעבר אוטומטי לשקופית הבאה');
         return;
       }
       const nextSlide = deck.slides[presIdx + 1];
       if (nextSlide && !nextSlide.isSharing && nextSlide.lines?.[0]) {
-        const nextLine0 = nextSlide.lines[0].replace(/[^\u0590-\u05FF\s]/g, ' ');
+        const nextSet = new Set(heStemWords(nextSlide.lines[0]));
         let nextHits = 0;
-        for (const w of tailSpoken) if (nextLine0.includes(w)) nextHits++;
-        if (nextHits >= 2) triggerAutoAdvanceSlide('זוהה מעבר לשקופית הבאה');
+        for (const w of tailSpoken.slice(-8)) if (nextSet.has(w)) nextHits++;
+        if (nextHits >= 2) {
+          recentSpoken = [];
+          triggerAutoAdvanceSlide('זוהה מעבר לשקופית הבאה');
+        }
       }
     }
   };
