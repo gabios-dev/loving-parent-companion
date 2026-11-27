@@ -72,9 +72,10 @@
     border: 1px solid rgba(30,45,41,0.1); border-radius: 16px; padding: 6px;
     box-shadow: 0 20px 50px rgba(20,30,27,0.16); display: none; flex-direction: column; gap: 2px;
   }
+  html[dir="ltr"] .dropdown-menu { left: auto; right: 0; }
   .dropdown-menu.open { display: flex; }
   .dropdown-item {
-    text-align: right; border: 0; background: transparent; color: var(--ink);
+    text-align: start; border: 0; background: transparent; color: var(--ink);
     padding: 9px 12px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .dropdown-item:hover { background: var(--soft); }
@@ -198,7 +199,7 @@
   .pres-body-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; width: 100%; }
   .pres-line {
     padding: clamp(10px, 1.6vh, 16px) 18px; border-radius: 12px; margin: clamp(4px, 0.7vh, 8px) 0; cursor: pointer;
-    background: transparent; border: 1px solid transparent; border-right: 3px solid transparent;
+    background: transparent; border: 1px solid transparent; border-inline-start: 3px solid transparent;
     color: rgba(247,243,235,0.74);
     font-size: clamp(18px, 2.7vh, 29px); line-height: 1.48; transition: all 0.2s ease;
   }
@@ -206,7 +207,7 @@
   .pres-line.read-past { opacity: 0.42; }
   .pres-line.active {
     background: rgba(255,255,255,0.11);
-    border-right: 3px solid #e5c473;
+    border-inline-start: 3px solid #e5c473;
     color: #ffffff; font-weight: 700;
   }
   .pres-slide.auto-advancing { box-shadow: 0 0 0 2px rgba(110,231,183,0.75), 0 32px 90px rgba(0,0,0,0.45); }
@@ -246,6 +247,9 @@
   .pres-nav-arrow.disabled { opacity: 0.14; pointer-events: none; }
   .pres-nav-arrow.prev { right: 12px; }
   .pres-nav-arrow.next { left: 12px; }
+  html[dir="ltr"] .pres-nav-arrow.prev { right: auto; left: 12px; }
+  html[dir="ltr"] .pres-nav-arrow.next { left: auto; right: 12px; }
+  html[dir="ltr"] .toast { left: auto; right: 20px; }
   .pres-btn {
     border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: rgba(247,243,235,0.88);
     padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -275,31 +279,32 @@
 <body>
 
 <header class="topbar">
-  <a href="./" class="brand" style="text-decoration:none;color:inherit;" title="חזרה לדף המידע של המערכת">
+  <a href="./" class="brand" id="topHomeLink" style="text-decoration:none;color:inherit;" title="חזרה לדף המידע של המערכת">
     <div class="logo">💛</div>
     <div>
-      <h1>מרחב פגישה והחלמה</h1>
+      <h1 data-i18n="appTitle">מרחב פגישה והחלמה</h1>
       <span><strong id="topDateLabel" style="color:var(--accent);"></strong></span>
     </div>
   </a>
 
   <nav class="tabs">
-    <button class="tab active" onclick="openTab('meeting', this)">🤝 פגישה</button>
-    <button class="tab" onclick="openTab('daily', this)">💛 בירור יומי</button>
-    <button class="tab" onclick="openTab('steps', this)">📚 12 הצעדים</button>
-    <button class="tab" onclick="openTab('whatsapp', this)">📱 ווטסאפ</button>
+    <button class="tab active" onclick="openTab('meeting', this)" data-i18n="tabMeeting">🤝 פגישה</button>
+    <button class="tab" onclick="openTab('daily', this)" data-i18n="tabDaily">💛 בירור יומי</button>
+    <button class="tab" onclick="openTab('steps', this)" data-i18n="tabSteps">📚 12 הצעדים</button>
+    <button class="tab" onclick="openTab('whatsapp', this)" data-i18n="tabWhatsapp">📱 ווטסאפ</button>
   </nav>
 
   <div style="display:flex;align-items:center;gap:6px;">
+    <button class="ghost-menu-btn" id="appLangToggleBtn" onclick="toggleAppLang()" title="Switch Language">🌐 EN</button>
     <div class="dropdown-wrap">
-      <button class="ghost-menu-btn" onclick="toggleDropdown('mainMoreMenu')">☰ עוד ▾</button>
+      <button class="ghost-menu-btn" onclick="toggleDropdown('mainMoreMenu')" data-i18n="moreBtn">☰ עוד ▾</button>
       <div class="dropdown-menu" id="mainMoreMenu">
-        <button class="dropdown-item" onclick="openTab('converter');closeDropdowns()">🎬 מחולל מצגות HTML5 ולינק</button>
-        <button class="dropdown-item" onclick="openTab('privacy');closeDropdowns()">🧠 AI (SLM / BYOK) · PDF · גיבוי</button>
-        <a class="dropdown-item" href="./" style="text-decoration:none;display:block;">🌿 דף הבית והסבר לקבוצות</a>
+        <button class="dropdown-item" onclick="openTab('converter');closeDropdowns()" data-i18n="menuConverter">🎬 מחולל מצגות HTML5 ולינק</button>
+        <button class="dropdown-item" onclick="openTab('privacy');closeDropdowns()" data-i18n="menuPrivacy">🧠 AI (SLM / BYOK) · PDF · גיבוי</button>
+        <a class="dropdown-item" id="menuHomeLink" href="./" style="text-decoration:none;display:block;" data-i18n="menuHome">🌿 דף הבית והסבר לקבוצות</a>
       </div>
     </div>
-    <button class="present-launch-btn" onclick="openPresentation(0)">🎬 מצגת</button>
+    <button class="present-launch-btn" onclick="openPresentation(0)" data-i18n="presBtn">🎬 מצגת</button>
   </div>
 </header>
 
@@ -313,17 +318,17 @@
         <div style="min-width:0;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="pill" id="activeGroupPill">פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00</span>
-            <span style="font-size:12px;color:var(--muted);">לכל קבוצה יש פורמט משלה</span>
+            <span style="font-size:12px;color:var(--muted);" data-i18n="everyGroupSub">לכל קבוצה יש פורמט משלה</span>
           </div>
-          <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">
+          <p style="margin:6px 0 0;font-size:13px;color:var(--muted);" data-i18n="meetingIntro">
             בחרי פורמט קיים או העלי את הפורמט של הקבוצה שלך (Word / PDF / הדבקה) — כולל פייבוקס מסורת 7 ולינק שיתוף אישי לקבוצה.
           </p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn sm primary" onclick="openPresentation(0)">🎬 הפעל מצגת מלאה</button>
-          <button class="btn sm warm" onclick="copyShareLink()">🔗 לינק קבוע לקבוצה זו</button>
-          <button class="btn sm" onclick="exportStandaloneHtml5()">⬇ הורד HTML5</button>
-          <button class="btn sm" onclick="resetMeeting()">↺ התחל מחדש</button>
+          <button class="btn sm primary" onclick="openPresentation(0)" data-i18n="btnFullPres">🎬 הפעל מצגת מלאה</button>
+          <button class="btn sm warm" onclick="copyShareLink()" data-i18n="btnShareLink">🔗 לינק קבוע לקבוצה זו</button>
+          <button class="btn sm" onclick="exportStandaloneHtml5()" data-i18n="btnDlHtml5">⬇ הורד HTML5</button>
+          <button class="btn sm" onclick="resetMeeting()" data-i18n="btnRestart">↺ התחל מחדש</button>
         </div>
       </div>
 
@@ -331,9 +336,75 @@
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <div id="groupFormatsChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn sm primary" onclick="openGroupFormatBuilder(null)">+ הוסף פורמט לקבוצה שלי</button>
-          <button class="btn sm" id="editActiveFormatBtn" style="display:none;" onclick="openGroupFormatBuilder(STATE.activeFormatId)">✏️ ערוך פורמט זה</button>
-          <button class="btn sm" id="deleteActiveFormatBtn" style="display:none;" onclick="deleteActiveGroupFormat()">🗑️ מחק</button>
+          <button class="btn sm primary" onclick="openGroupFormatBuilder(null)" data-i18n="btnAddGroup">+ הוסף פורמט לקבוצה שלי</button>
+          <button class="btn sm" id="editActiveFormatBtn" style="display:none;" onclick="openGroupFormatBuilder(STATE.activeFormatId)" data-i18n="btnEditGroup">✏️ ערוך פורמט זה</button>
+          <button class="btn sm" id="deleteActiveFormatBtn" style="display:none;" onclick="deleteActiveGroupFormat()" data-i18n="btnDelGroup">🗑️ מחק</button>
+        </div>
+      </div>
+
+      <!-- GROUP QUICK HUB: ZOOM · RECURRING CALENDAR · CHAIR SIGNUP · SERVICE · CONSCIENCE -->
+      <div id="groupQuickHub" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);"></div>
+
+      <!-- INLINE GROUP LINKS & CALENDAR EDITOR (LOCAL ONLY — NEVER ON SERVER!) -->
+      <div id="groupLinksEditor" style="display:none;margin-top:12px;padding:16px;border-radius:16px;background:#f4f9f7;border:1px solid rgba(44,94,80,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <strong style="font-size:14.5px;color:var(--accent);" data-i18n="gleHeading">🔗 קישורי הקבוצה — זום, יומן שבועי ורישום להנחיה (נשמר מקומית + בלינק הפרטי של הקבוצה)</strong>
+          <button class="btn sm" onclick="toggleGroupLinksEditor(false)" data-i18n="btnClose">✕ סגור</button>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <label class="fld"><span data-i18n="gleZoomUrl">🎥 קישור לזום:</span>
+            <input type="url" id="gleZoomUrl" placeholder="https://zoom.us/j/... / https://tinyurl.com/..." dir="ltr" />
+          </label>
+          <div class="grid-2" style="gap:8px;">
+            <label class="fld"><span data-i18n="gleZoomId">מספר פגישה (ID):</span>
+              <input type="text" id="gleZoomId" placeholder="891 5131 4739" dir="ltr" />
+            </label>
+            <label class="fld"><span data-i18n="gleZoomPass">סיסמה (Passcode):</span>
+              <input type="text" id="gleZoomPass" placeholder="1" dir="ltr" />
+            </label>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <label class="fld"><span data-i18n="gleDay">📅 יום הפגישה (ליומן שבועי):</span>
+              <select id="gleDay">
+                <option value="0" data-i18n="day0">ראשון (Sunday)</option>
+                <option value="1" data-i18n="day1">שני (Monday)</option>
+                <option value="2" data-i18n="day2">שלישי (Tuesday)</option>
+                <option value="3" data-i18n="day3">רביעי (Wednesday)</option>
+                <option value="4" selected data-i18n="day4">חמישי (Thursday)</option>
+                <option value="5" data-i18n="day5">שישי (Friday)</option>
+                <option value="6" data-i18n="day6">שבת (Saturday)</option>
+              </select>
+            </label>
+            <label class="fld"><span data-i18n="gleTime">שעת התחלה:</span>
+              <input type="time" id="gleTime" value="19:00" />
+            </label>
+          </div>
+          <label class="fld"><span data-i18n="gleChairUrl">✋ טופס רישום להנחיה / שירות (Google Docs / Forms):</span>
+            <input type="url" id="gleChairUrl" placeholder="https://docs.google.com/..." dir="ltr" />
+          </label>
+          <label class="fld"><span data-i18n="gleWaGroup">💬 קישור לקבוצת הווטסאפ של הפגישה:</span>
+            <input type="url" id="gleWaGroup" placeholder="https://chat.whatsapp.com/..." dir="ltr" />
+          </label>
+          <label class="fld"><span data-i18n="gleWaService">🤝 קישור לקבוצת השירות של הפגישה:</span>
+            <input type="url" id="gleWaService" placeholder="https://chat.whatsapp.com/..." dir="ltr" />
+          </label>
+          <label class="fld"><span data-i18n="gleDrive">📖 קישור לספר / ספרות הקבוצה (Google Drive):</span>
+            <input type="url" id="gleDrive" placeholder="https://drive.google.com/..." dir="ltr" />
+          </label>
+          <label class="fld"><span data-i18n="gleExercises">🎧 קישור לתיקיית תרגולים מונחים / הקלטות:</span>
+            <input type="url" id="gleExercises" placeholder="https://drive.google.com/drive/folders/..." dir="ltr" />
+          </label>
+          <label class="fld"><span data-i18n="glePaybox">🙏 קישור מסורת 7 (Paybox / Bit / Venmo / PayPal):</span>
+            <input type="url" id="glePaybox" placeholder="https://links.payboxapp.com/..." dir="ltr" />
+          </label>
+          <label class="fld"><span data-i18n="gleConscience">🗳️ מועד מצפון הקבוצה הבא (טקסט חופשי / תאריך):</span>
+            <input type="text" id="gleConscience" data-i18n-ph="gleConsciencePh" placeholder="למשל: 05/11/2026 או יום חמישי הראשון בחודש" />
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+          <button class="btn primary sm" onclick="saveGroupLinksEditor()" data-i18n="gleSave">💾 שמור קישורי קבוצה זו</button>
+          <button class="btn warm sm" onclick="saveGroupLinksEditor();copyShareLink();" data-i18n="gleSaveShare">🔗 שמור והעתק לינק פרטי לשיתוף בקבוצה</button>
+          <span style="font-size:11.5px;color:var(--muted);" data-i18n="glePrivacyNote">🔒 קישורי הזום והווטסאפ נשמרים מקומית אצלך בלבד ואינם מפורסמים באתר הציבורי.</span>
         </div>
       </div>
 
@@ -341,44 +412,44 @@
       <div id="groupFormatBuilder" style="display:none;margin-top:14px;padding:16px;border-radius:16px;background:var(--soft);border:1px solid var(--border);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <strong id="gfbHeading" style="font-size:15px;color:var(--accent);">✨ יצירת פורמט אישי לקבוצה שלך</strong>
-          <button class="btn sm" onclick="closeGroupFormatBuilder()">✕ סגור</button>
+          <button class="btn sm" onclick="closeGroupFormatBuilder()" data-i18n="btnClose">✕ סגור</button>
         </div>
 
         <div style="margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">התחל מתבנית חברותא מוכנה או העלה קובץ פורמט קיים (Word / PDF / TXT):</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" data-i18n="gfbStarterHint">התחל מתבנית חברותא מוכנה או העלה קובץ פורמט קיים (Word / PDF / TXT):</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('AA')">AA · קלאסי</button>
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('OA')">OA · אכלני יתר</button>
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('NA')">NA · מכורים</button>
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('Al-Anon')">Al-Anon · משפחות</button>
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('CoDA')">CoDA · תלות שיתופית</button>
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('ACA')">ACA · כללי</button>
-            <button type="button" class="btn sm" onclick="applyStarterTemplate('blank')">📝 פורמט ריק</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('AA')" data-i18n="tplAA">AA · קלאסי</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('OA')" data-i18n="tplOA">OA · אכלני יתר</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('NA')" data-i18n="tplNA">NA · מכורים</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('Al-Anon')" data-i18n="tplAlAnon">Al-Anon · משפחות</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('CoDA')" data-i18n="tplCoDA">CoDA · תלות שיתופית</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('ACA')" data-i18n="tplACA">ACA · כללי</button>
+            <button type="button" class="btn sm" onclick="applyStarterTemplate('blank')" data-i18n="tplBlank">📝 פורמט ריק</button>
             <label class="btn sm primary" style="cursor:pointer;">
-              📂 העלה קובץ פורמט (.docx / .pdf / .txt)
+              <span data-i18n="gfbUploadLbl">📂 העלה קובץ פורמט (.docx / .pdf / .txt)</span>
               <input type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="loadFileIntoGroupBuilder(event)" />
             </label>
           </div>
         </div>
 
         <div class="grid-2" style="gap:10px;">
-          <label class="fld">שם הקבוצה ויום/שעה:
-            <input type="text" id="gfbName" placeholder="למשל: קבוצת OA תל אביב · שלישי 20:00" />
+          <label class="fld"><span data-i18n="gfbNameLbl">שם הקבוצה ויום/שעה:</span>
+            <input type="text" id="gfbName" data-i18n-ph="gfbNamePh" placeholder="למשל: קבוצת OA תל אביב · שלישי 20:00" />
           </label>
-          <label class="fld">קישור Paybox / Bit למסורת 7 של קבוצה זו (אופציונלי — ריק = ללא QR):
+          <label class="fld"><span data-i18n="gfbPayboxLbl">קישור Paybox / Bit למסורת 7 של קבוצה זו (אופציונלי — ריק = ללא QR):</span>
             <input type="url" id="gfbPaybox" placeholder="https://links.payboxapp.com/..." dir="ltr" />
           </label>
         </div>
-        <label class="fld" style="margin-top:4px;">קישור תיקיית ספרות / Google Drive של הקבוצה (אופציונלי):
+        <label class="fld" style="margin-top:4px;"><span data-i18n="gfbDriveLbl">קישור תיקיית ספרות / Google Drive של הקבוצה (אופציונלי):</span>
           <input type="url" id="gfbDrive" placeholder="https://drive.google.com/..." dir="ltr" />
         </label>
-        <label class="fld" style="margin-top:4px;">טקסט הפורמט של הקבוצה (כל פסקה ריקה או <code>---</code> הופכת לתחנה ולשקופית במצגת; מילים כמו «רגע של שקט», «קריאה בספר», «שיתופים», «3 דקות», «מסורת 7» מפעילות אוטומטית טיימרים, כיבוי מיקרופון בשיתופים ו־QR!):
-          <textarea id="gfbSource" rows="9" placeholder="כותרת תחנה 1&#10;שורה ראשונה להקראה&#10;שורה שנייה&#10;&#10;---&#10;&#10;כותרת תחנה 2..."></textarea>
+        <label class="fld" style="margin-top:4px;"><span data-i18n-html="gfbSourceLbl">טקסט הפורמט של הקבוצה (כל פסקה ריקה או <code>---</code> הופכת לתחנה ולשקופית במצגת; מילים כמו «רגע של שקט», «קריאה בספר», «שיתופים», «3 דקות», «מסורת 7» מפעילות אוטומטית טיימרים, כיבוי מיקרופון בשיתופים ו־QR!):</span>
+          <textarea id="gfbSource" rows="9" data-i18n-ph="gfbSourcePh" placeholder="כותרת תחנה 1&#10;שורה ראשונה להקראה&#10;שורה שנייה&#10;&#10;---&#10;&#10;כותרת תחנה 2..."></textarea>
         </label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button class="btn primary" onclick="saveGroupFormatFromBuilder(false)">💾 שמור פורמט לקבוצה זו</button>
-          <button class="btn warm" onclick="saveGroupFormatFromBuilder(true)">🎬 שמור והפעל מיד במצגת</button>
-          <button class="btn" onclick="closeGroupFormatBuilder()">ביטול</button>
+          <button class="btn primary" onclick="saveGroupFormatFromBuilder(false)" data-i18n="gfbSave">💾 שמור פורמט לקבוצה זו</button>
+          <button class="btn warm" onclick="saveGroupFormatFromBuilder(true)" data-i18n="gfbSaveLaunch">🎬 שמור והפעל מיד במצגת</button>
+          <button class="btn" onclick="closeGroupFormatBuilder()" data-i18n="btnCancel">ביטול</button>
         </div>
       </div>
     </div>
@@ -387,7 +458,7 @@
     <div class="card" id="meetingStage"></div>
 
     <div style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;">
-      <button class="btn lg" id="prevStageBtn" onclick="moveStage(-1)">→ תחנה קודמת</button>
+      <button class="btn lg" id="prevStageBtn" onclick="moveStage(-1)" data-i18n="btnPrevStage">→ תחנה קודמת</button>
       <button class="btn lg primary" id="nextStageBtn" onclick="moveStage(1)">תחנה הבאה ←</button>
     </div>
   </section>
@@ -397,28 +468,28 @@
        ================================================================ -->
   <section id="view-converter" class="view">
     <div class="card">
-      <span class="pill">המרה אוטומטית למצגת · שיתוף מלינק · ייצוא HTML5 עצמאי</span>
-      <h2 style="margin:8px 0 6px;">🎬 מחולל מצגות אוטומטי מכל פורמט פגישה (כולל Google Drive)</h2>
-      <p style="margin:0 0 14px;font-size:14px;color:var(--muted);">
+      <span class="pill" data-i18n="convPill">המרה אוטומטית למצגת · שיתוף מלינק · ייצוא HTML5 עצמאי</span>
+      <h2 style="margin:8px 0 6px;" data-i18n="convH2">🎬 מחולל מצגות אוטומטי מכל פורמט פגישה (כולל Google Drive)</h2>
+      <p style="margin:0 0 14px;font-size:14px;color:var(--muted);" data-i18n-html="convSub">
         הדביקי כל פורמט של כל קבוצת 12 צעדים (ACA / AA / OA / NA / CoDA) או טעני קובץ <code>.txt</code> — והמערכת מפרקת אותו אוטומטית לשקופיות מצגת נקיות עם טיימרים, יוצרת <strong>לינק לשיתוף</strong> ומייצאת <strong>קובץ HTML5 עצמאי</strong> שכל מנחה יכולה לפתוח בדאבל-קליק מ־Google Drive!
       </p>
 
       <div class="grid-2">
         <div>
-          <label class="fld">כותרת המצגת / שם הקבוצה:
+          <label class="fld"><span data-i18n="convTitleLbl">כותרת המצגת / שם הקבוצה:</span>
             <input type="text" id="convTitle" value="פורמט פגישת ACA – מדריך להורה האוהב · חמישי 19:00" />
           </label>
-          <label class="fld">קישור תיקיית Google Drive של הקבוצה (אופציונלי — מוצג בספרות ובשיתוף):
+          <label class="fld"><span data-i18n="convDriveLbl">קישור תיקיית Google Drive של הקבוצה (אופציונלי — מוצג בספרות ובשיתוף):</span>
             <input type="url" id="convDriveUrl" placeholder="https://drive.google.com/drive/folders/..." dir="ltr" oninput="STATE.driveFolderUrl=this.value;saveState();" />
           </label>
-          <label class="fld">טקסט הפורמט להמרה אוטומטית לשקופיות (שורה ריקה או <code>---</code> פותחת שקופית חדשה):
-            <textarea id="convSource" rows="11" placeholder="הדביקי כאן כל פורמט פגישה..."></textarea>
+          <label class="fld"><span data-i18n-html="convSourceLbl">טקסט הפורמט להמרה אוטומטית לשקופיות (שורה ריקה או <code>---</code> פותחת שקופית חדשה):</span>
+            <textarea id="convSource" rows="11" data-i18n-ph="convSourcePh" placeholder="הדביקי כאן כל פורמט פגישה..."></textarea>
           </label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <button class="btn primary" onclick="convertCustomFormatToDeck(true)">✨ המר אוטומטית למצגת והצג דמו</button>
-            <button class="btn sm" onclick="loadDefaultThursdayIntoConverter()">↺ טען את פורמט חמישי 19:00</button>
+            <button class="btn primary" onclick="convertCustomFormatToDeck(true)" data-i18n="convRunBtn">✨ המר אוטומטית למצגת והצג דמו</button>
+            <button class="btn sm" onclick="loadDefaultThursdayIntoConverter()" data-i18n="convResetBtn">↺ טען את פורמט ברירת המחדל</button>
             <label class="btn sm" style="cursor:pointer;">
-              📂 טען קובץ (.docx / .pdf / .txt / .md)
+              <span data-i18n="convUploadBtn">📂 טען קובץ (.docx / .pdf / .txt / .md)</span>
               <input type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="loadTxtIntoConverter(event)" />
             </label>
           </div>
@@ -426,27 +497,27 @@
 
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div style="background:var(--accent-soft);border:1px solid rgba(44,94,80,0.22);border-radius:16px;padding:18px;">
-            <h3 style="margin:0 0 8px;">1. שיתוף מלינק (ללא שרת — פרטי 100%) 🔗</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+            <h3 style="margin:0 0 8px;" data-i18n="convShareH3">1. שיתוף מלינק (ללא שרת — פרטי 100%) 🔗</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);" data-i18n-html="convShareSub">
               כל המצגת מקודדת בתוך הלינק עצמו (<code>#deck=...</code>). מי שפותחת את הלינק רואה מיד את המצגת המלאה, בלי להעלות כלום לשום שרת!
             </p>
             <input type="text" id="shareLinkBox" readonly dir="ltr" style="font-family:monospace;font-size:11.5px;margin-bottom:8px;" />
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn primary sm" onclick="copyShareLink()">🔗 צור והעתק לינק לשיתוף</button>
-              <button class="btn sm" onclick="shareLinkOnWhatsApp()">💬 שלח לינק בווטסאפ</button>
+              <button class="btn primary sm" onclick="copyShareLink()" data-i18n="convCopyLink">🔗 צור והעתק לינק לשיתוף</button>
+              <button class="btn sm" onclick="shareLinkOnWhatsApp()" data-i18n="convWaLink">💬 שלח לינק בווטסאפ</button>
             </div>
           </div>
 
           <div style="background:var(--warm-soft);border:1px solid rgba(154,91,78,0.24);border-radius:16px;padding:18px;">
-            <h3 style="margin:0 0 8px;">2. המרה והורדה ל־HTML5 עצמאי 📄</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+            <h3 style="margin:0 0 8px;" data-i18n="convHtmlH3">2. המרה והורדה ל־HTML5 עצמאי 📄</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);" data-i18n-html="convHtmlSub">
               יוצר קובץ <code>.html</code> אחד יפהפה ונקי שכולל את כל השקופיות, הטיימרים, פופקורן 1–12 ו־QR מסורת 7 — אפשר להעלות ל־Google Drive של הקבוצה או לשלוח בווטסאפ!
             </p>
-            <button class="btn warm" onclick="exportStandaloneHtml5()">⬇ המר והורד כקובץ HTML5 עצמאי (.html)</button>
+            <button class="btn warm" onclick="exportStandaloneHtml5()" data-i18n="convHtmlBtn">⬇ המר והורד כקובץ HTML5 עצמאי (.html)</button>
           </div>
 
           <div class="notice">
-            <strong>שקופיות שזוהו במצגת הפעילה (<span id="deckCountLabel">0</span> שקופיות):</strong>
+            <strong><span data-i18n="convSlidesDetected">שקופיות שזוהו במצגת הפעילה</span> (<span id="deckCountLabel">0</span>):</strong>
             <div id="deckMiniList" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;"></div>
           </div>
         </div>
@@ -461,58 +532,58 @@
     <div class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <span class="pill">פרק 9 + נספח ג׳ ו־ד׳ · בירור עצמי להורות מחדש</span>
-          <h2 style="margin:6px 0 4px;">גיליון בירור עצמי (Check-in) — 4 שלבים רכים</h2>
-          <p style="margin:0;font-size:13.5px;color:var(--muted);">🔒 כל מה שכתבת כאן נשמר אך ורק אצלך במכשיר — אף אחד לא רואה את זה. ניתן להוריד בכל רגע כדף חוברת PDF מעוצב.</p>
+          <span class="pill" data-i18n="dailyPill">פרק 9 + נספח ג׳ ו־ד׳ · בירור עצמי להורות מחדש</span>
+          <h2 style="margin:6px 0 4px;" data-i18n="dailyH2">גיליון בירור עצמי (Check-in) — 4 שלבים רכים</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);" data-i18n="dailySub">🔒 כל מה שכתבת כאן נשמר אך ורק אצלך במכשיר — אף אחד לא רואה את זה. ניתן להוריד בכל רגע כדף חוברת PDF מעוצב.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn sm warm" onclick="playClip('audio/03-grounding-checkin.mp3')">🔊 הנחיית התקרקעות</button>
-          <button class="btn sm primary" onclick="printWorkbookPdf('checkin')">🖨️ הורד דף בירור עצמי PDF</button>
+          <button class="btn sm warm" id="dailyGroundAudioBtn" onclick="playClip('audio/03-grounding-checkin.mp3')" data-i18n="dailyAudioBtn">🔊 הנחיית התקרקעות</button>
+          <button class="btn sm primary" onclick="printWorkbookPdf('checkin')" data-i18n="dailyPdfBtn">🖨️ הורד דף בירור עצמי PDF</button>
         </div>
       </div>
 
       <div class="audio-bar" id="dailyAudioBar" style="display:none;">
-        <strong>🔊 הנחיית התקרקעות:</strong>
+        <strong data-i18n="dailyAudioLbl">🔊 הנחיית התקרקעות:</strong>
         <audio id="dailyAudioEl" controls src="audio/03-grounding-checkin.mp3"></audio>
-        <button class="speed-cycle-btn" onclick="cycleAudioSpeed()" title="מהירות הקראה">1×</button>
+        <button class="speed-cycle-btn" onclick="cycleAudioSpeed()" title="Playback speed">1×</button>
       </div>
 
       <div class="grid-2" style="margin-top:16px;">
         <div>
-          <label class="fld">1. התקרקעות · איך הנשימה שלי עכשיו?
-            <input type="text" id="ciBreath" placeholder="רדודה / מהירה / מתרככת / עמוקה..." />
+          <label class="fld"><span data-i18n="ci1Lbl">1. התקרקעות · איך הנשימה שלי עכשיו?</span>
+            <input type="text" id="ciBreath" data-i18n-ph="ci1Ph" placeholder="רדודה / מהירה / מתרככת / עמוקה..." />
           </label>
-          <label class="fld">תחושות פיזיות בגוף:
-            <input type="text" id="ciBody" placeholder="כיווץ בבטן / כתפיים מורמות / לחץ בגרון / חמימות..." />
+          <label class="fld"><span data-i18n="ciBodyLbl">תחושות פיזיות בגוף:</span>
+            <input type="text" id="ciBody" data-i18n-ph="ciBodyPh" placeholder="כיווץ בבטן / כתפיים מורמות / לחץ בגרון / חמימות..." />
           </label>
-          <label class="fld">2. מי במשפחה הפנימית זקוק/ה לתשומת לב עכשיו?</label>
+          <label class="fld" data-i18n="ci2Lbl">2. מי במשפחה הפנימית זקוק/ה לתשומת לב עכשיו?</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <label class="btn sm"><input type="checkbox" id="ciChild"> 🧸 הילד/ה הפנימי/ת</label>
-            <label class="btn sm"><input type="checkbox" id="ciTeen"> 🎧 הנער/ה הפנימי/ת</label>
-            <label class="btn sm"><input type="checkbox" id="ciUnsure"> 🌫️ לא יודע/ת</label>
+            <label class="btn sm"><input type="checkbox" id="ciChild"> <span data-i18n="ciChildLbl">🧸 הילד/ה הפנימי/ת</span></label>
+            <label class="btn sm"><input type="checkbox" id="ciTeen"> <span data-i18n="ciTeenLbl">🎧 הנער/ה הפנימי/ת</span></label>
+            <label class="btn sm"><input type="checkbox" id="ciUnsure"> <span data-i18n="ciUnsureLbl">🌫️ לא יודע/ת</span></label>
           </div>
-          <label class="fld">3. מה הפעיל חלק זה בי?
+          <label class="fld"><span data-i18n="ci3Lbl">3. מה הפעיל חלק זה בי?</span>
             <select id="ciTriggerType">
-              <option value="critical">הורה ביקורתי / חשיבה מעוותת</option>
-              <option value="external">אנשים, מקומות או דברים</option>
-              <option value="both">גם וגם</option>
-              <option value="unsure">לא יודע/ת</option>
+              <option value="critical" data-i18n="trigCrit">הורה ביקורתי / חשיבה מעוותת</option>
+              <option value="external" data-i18n="trigExt">אנשים, מקומות או דברים</option>
+              <option value="both" data-i18n="trigBoth">גם וגם</option>
+              <option value="unsure" data-i18n="trigUnsure">לא יודע/ת</option>
             </select>
           </label>
-          <textarea id="ciTriggerDesc" rows="2" placeholder="תיאור קצר של הטריגר או הדיבור הפנימי..."></textarea>
+          <textarea id="ciTriggerDesc" rows="2" data-i18n-ph="ciTrigPh" placeholder="תיאור קצר של הטריגר או הדיבור הפנימי..."></textarea>
         </div>
 
         <div>
-          <label class="fld">רגשות שעולים (מתוך נספח ד׳ — לחצי לבחירה):</label>
-          <div style="margin-bottom:8px;font-size:12px;color:var(--warm);font-weight:700;">כאשר צרכים לא מסופקים:</div>
+          <label class="fld" data-i18n="ciEmoLbl">רגשות שעולים (לחצי לבחירה):</label>
+          <div style="margin-bottom:8px;font-size:12px;color:var(--warm);font-weight:700;" data-i18n="ciUnmetLbl">כאשר צרכים לא מסופקים:</div>
           <div id="emotionsUnmet"></div>
-          <div style="margin:8px 0 4px;font-size:12px;color:var(--accent);font-weight:700;">כאשר צרכים מסופקים:</div>
+          <div style="margin:8px 0 4px;font-size:12px;color:var(--accent);font-weight:700;" data-i18n="ciMetLbl">כאשר צרכים מסופקים:</div>
           <div id="emotionsMet"></div>
 
-          <label class="fld" style="margin-top:12px;">4. טיפול של ההורה האוהב (בדיקה: האם אני בסקרנות, חמלה ופתיחות?)
-            <textarea id="ciCare" rows="3" placeholder="אמפתיה + הרגעה + גבול עדין: ״אני רואה כמה מבוהל/ת את/ה עכשיו, אני לא משאיר/ה אותך לבד...״"></textarea>
+          <label class="fld" style="margin-top:12px;"><span data-i18n="ci4Lbl">4. טיפול של ההורה האוהב (בדיקה: האם אני בסקרנות, חמלה ופתיחות?)</span>
+            <textarea id="ciCare" rows="3" data-i18n-ph="ci4Ph" placeholder="אמפתיה + הרגעה + גבול עדין: ״אני רואה כמה מבוהל/ת את/ה עכשיו, אני לא משאיר/ה אותך לבד...״"></textarea>
           </label>
-          <button class="btn primary" onclick="saveCheckin()">💾 שמור בירור עצמי ביומן הפרטי</button>
+          <button class="btn primary" onclick="saveCheckin()" data-i18n="ciSaveBtn">💾 שמור בירור עצמי ביומן הפרטי</button>
         </div>
       </div>
 
@@ -521,15 +592,15 @@
 
     <div class="grid-2">
       <div class="card">
-        <span class="pill">פרקים 5–8 · המשפחה הפנימית</span>
-        <h3 style="margin:8px 0 10px;">4 חדרי שיחה (כתיבה מודרכת אישית)</h3>
+        <span class="pill" data-i18n="famPill">המשפחה הפנימית</span>
+        <h3 style="margin:8px 0 10px;" data-i18n="famH3">4 חדרי שיחה (כתיבה מודרכת אישית)</h3>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="familyTabs"></div>
         <div id="familyPrompt" class="notice" style="margin-bottom:10px;"></div>
-        <textarea id="familyText" rows="5" placeholder="כתבי כאן בחופשיות — אפשר לכתוב שורה של ההורה האוהב ושורה של החלק הפנימי..."></textarea>
+        <textarea id="familyText" rows="5" data-i18n-ph="famPh" placeholder="כתבי כאן בחופשיות — אפשר לכתוב שורה של ההורה האוהב ושורה של החלק הפנימי..."></textarea>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary sm" onclick="saveFamilyNote()">💾 שמור שיחה מקומית</button>
-          <button class="btn warm sm" onclick="askAiReflection('family')">✨ שיקוף עדין מ־AI (SLM / BYOK)</button>
-          <button class="btn sm" onclick="printWorkbookPdf('family')">🖨️ הורד דף שיחה PDF</button>
+          <button class="btn primary sm" onclick="saveFamilyNote()" data-i18n="famSaveBtn">💾 שמור שיחה מקומית</button>
+          <button class="btn warm sm" onclick="askAiReflection('family')" data-i18n="famAiBtn">✨ שיקוף עדין מ־AI (SLM / BYOK)</button>
+          <button class="btn sm" onclick="printWorkbookPdf('family')" data-i18n="famPdfBtn">🖨️ הורד דף שיחה PDF</button>
           <button class="btn sm" onclick="exportAllNotesMd()">⬇ Markdown</button>
         </div>
         <div id="familyAiReply" class="notice" style="display:none;margin-top:10px;background:var(--accent-soft);color:var(--ink);"></div>
@@ -537,15 +608,15 @@
       </div>
 
       <div class="card">
-        <span class="pill warm">נספח ה׳ · תרגיל לבד או עם שותף/ה</span>
-        <h3 style="margin:8px 0 10px;">מתרגם שיפוטים ← רגשות וצרכים</h3>
-        <label class="fld">בחרי שיפוט או פרשנות:
+        <span class="pill warm" data-i18n="trPill">תרגיל לבד או עם שותף/ה</span>
+        <h3 style="margin:8px 0 10px;" data-i18n="trH3">מתרגם שיפוטים ← רגשות וצרכים</h3>
+        <label class="fld"><span data-i18n="trJudgeLbl">בחרי שיפוט או פרשנות:</span>
           <select id="trJudgment" onchange="updateTranslation()"></select>
         </label>
-        <label class="fld">הרגש שמתחתיו:
+        <label class="fld"><span data-i18n="trFeelLbl">הרגש שמתחתיו:</span>
           <input type="text" id="trFeeling" value="פוחד/ת או כועס/ת" oninput="updateTranslation()" />
         </label>
-        <label class="fld">הצורך האמיתי שלי:
+        <label class="fld"><span data-i18n="trNeedLbl">הצורך האמיתי שלי:</span>
           <input type="text" id="trNeed" value="להישמע ולהרגיש מוגן/ת" oninput="updateTranslation()" />
         </label>
         <div id="trResult" style="background:var(--accent-soft);border:1px solid rgba(44,94,80,0.25);border-radius:14px;padding:14px;font-size:15.5px;font-weight:700;color:var(--ink);"></div>
@@ -560,31 +631,31 @@
     <div class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
         <div>
-          <span class="pill">לימוד מעמיק אוניברסלי · ACA · AA · OA · NA · Al-Anon · CoDA</span>
-          <h2 style="margin:6px 0 4px;">שולחן לימוד 12 הצעדים + חיבור ל־Google Drive וספרות מקומית</h2>
-          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+          <span class="pill" data-i18n="stepsPill">לימוד מעמיק אוניברסלי · ACA · AA · OA · NA · Al-Anon · CoDA</span>
+          <h2 style="margin:6px 0 4px;" data-i18n="stepsH2">שולחן לימוד 12 הצעדים + חיבור ל־Google Drive וספרות מקומית</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);" data-i18n="stepsSub">
             כדי לשמור על זכויות היוצרים של כל חברותא (ספר אדום / כחול / חוברת צהובה), פתחי מ־Google Drive או טעני PDF מקומית לצד מחברת התשובות האישית שלך.
           </p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <select id="fellowshipSelect" onchange="renderStepsWorkbench()" style="width:auto;">
-            <option value="ACA">ACA · ילדים בוגרים</option>
-            <option value="AA">AA · אלכוהוליסטים אנונימיים</option>
-            <option value="OA">OA · אכלני יתר אנונימיים</option>
-            <option value="NA">NA · מכורים אנונימיים</option>
-            <option value="Al-Anon">Al-Anon · משפחות</option>
-            <option value="CoDA">CoDA · תלות שיתופית</option>
+            <option value="ACA" data-i18n="optACA">ACA · ילדים בוגרים</option>
+            <option value="AA" data-i18n="optAA">AA · אלכוהוליסטים אנונימיים</option>
+            <option value="OA" data-i18n="optOA">OA · אכלני יתר אנונימיים</option>
+            <option value="NA" data-i18n="optNA">NA · מכורים אנונימיים</option>
+            <option value="Al-Anon" data-i18n="optAlAnon">Al-Anon · משפחות</option>
+            <option value="CoDA" data-i18n="optCoDA">CoDA · תלות שיתופית</option>
           </select>
           <label class="btn sm primary" style="cursor:pointer;">
-            📂 טען ספר PDF מקומי
+            <span data-i18n="stepsLoadPdf">📂 טען ספר PDF מקומי</span>
             <input type="file" accept="application/pdf" style="display:none;" onchange="loadLocalPdf(event, 'stepsPdfFrame')" />
           </label>
         </div>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;">
-        <input type="url" id="driveBookLinkInp" placeholder="הדביקי לינק לספר / תיקייה ב־Google Drive (למשל הספר האדום / המדריך להורה האוהב)..." dir="ltr" style="flex:1;min-width:260px;" />
-        <button class="btn sm primary" onclick="openDriveBookLink()">☁️ פתח מדרייב</button>
+        <input type="url" id="driveBookLinkInp" data-i18n-ph="stepsDrivePh" placeholder="הדביקי לינק לספר / תיקייה ב־Google Drive..." dir="ltr" style="flex:1;min-width:260px;" />
+        <button class="btn sm primary" onclick="openDriveBookLink()" data-i18n="stepsDriveBtn">☁️ פתח מדרייב</button>
       </div>
     </div>
 
@@ -594,27 +665,27 @@
       <div class="card">
         <div id="stepHeader"></div>
         <div id="stepPrompts"></div>
-        <label class="fld" style="margin-top:12px;">כתיבת התשובות והממצאים שלי לצעד זה:
-          <textarea id="stepAnswerBox" rows="9" placeholder="כתבי את התשובות שלך בכנות, בקצב שלך, ללא אשמה..."></textarea>
+        <label class="fld" style="margin-top:12px;"><span data-i18n="stepAnsLbl">כתיבת התשובות והממצאים שלי לצעד זה:</span>
+          <textarea id="stepAnswerBox" rows="9" data-i18n-ph="stepAnsPh" placeholder="כתבי את התשובות שלך בכנות, בקצב שלך, ללא אשמה..."></textarea>
         </label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn primary" onclick="saveStepAnswer()">💾 שמור תשובות לצעד</button>
-          <button class="btn sm primary" onclick="printWorkbookPdf('step')">🖨️ הורד דף צעד PDF (לחוברת)</button>
-          <button class="btn warm sm" onclick="askAiReflection('step')">✨ 2 שאלות העמקה מ־AI</button>
-          <button class="btn sm" onclick="copyStepForSponsor()">📋 העתק לספונסר</button>
+          <button class="btn primary" onclick="saveStepAnswer()" data-i18n="stepSaveBtn">💾 שמור תשובות לצעד</button>
+          <button class="btn sm primary" onclick="printWorkbookPdf('step')" data-i18n="stepPdfBtn">🖨️ הורד דף צעד PDF (לחוברת)</button>
+          <button class="btn warm sm" onclick="askAiReflection('step')" data-i18n="stepAiBtn">✨ 2 שאלות העמקה מ־AI</button>
+          <button class="btn sm" onclick="copyStepForSponsor()" data-i18n="stepCopySponsor">📋 העתק לספונסר</button>
         </div>
         <div id="stepAiReply" class="notice" style="display:none;margin-top:10px;background:var(--accent-soft);color:var(--ink);"></div>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong>📖 תצוגת הספר (PDF מקומי או Google Drive)</strong>
+          <strong data-i18n="stepsBookView">📖 תצוגת הספר (PDF מקומי או Google Drive)</strong>
           <label class="btn sm" style="cursor:pointer;">
-            📂 החלף PDF
+            <span data-i18n="stepsSwapPdf">📂 החלף PDF</span>
             <input type="file" accept="application/pdf" style="display:none;" onchange="loadLocalPdf(event, 'stepsPdfFrame')" />
           </label>
         </div>
-        <iframe id="stepsPdfFrame" class="pdf-frame" title="קריאה מקומית בספר"></iframe>
+        <iframe id="stepsPdfFrame" class="pdf-frame" title="Local Book Viewer"></iframe>
       </div>
     </div>
   </section>
@@ -625,75 +696,75 @@
   <section id="view-whatsapp" class="view">
     <div class="grid-2">
       <div class="card">
-        <span class="pill">אוטומציית שירות לקבוצה · ללא הגבלת הודעות + תמונה</span>
-        <h2 style="margin:8px 0 6px;">📱 בנק הודעות ווטסאפ לקבוצה (ללא הגבלה + 🖼️ תמונה)</h2>
-        <p style="font-size:13px;color:var(--muted);margin-top:0;">
+        <span class="pill" data-i18n="waPill">אוטומציית שירות לקבוצה · ללא הגבלת הודעות + תמונה</span>
+        <h2 style="margin:8px 0 6px;" data-i18n="waH2">📱 בנק הודעות ווטסאפ לקבוצה (ללא הגבלה + 🖼️ תמונה)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;" data-i18n="waSub">
           שמרי כמה הודעות שתרצי (תזכורת פגישה, קריאת בוקר, שירות, חדשים, מסורת 7, שיתוף תמונה) — עריכה, הוספת תמונה ושליחה ב־1 קליק.
         </p>
 
         <div id="waTemplatesBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
 
         <div class="grid-2" style="margin-bottom:8px;">
-          <label class="fld" style="margin-bottom:4px;">שם התבנית / קטגוריה:
-            <input type="text" id="waTitleInp" placeholder="לדוגמה: בוקר טוב · קריאה יומית / פתיחת שבוע" />
+          <label class="fld" style="margin-bottom:4px;"><span data-i18n="waNameLbl">שם התבנית / קטגוריה:</span>
+            <input type="text" id="waTitleInp" data-i18n-ph="waNamePh" placeholder="לדוגמה: בוקר טוב · קריאה יומית / פתיחת שבוע" />
           </label>
-          <label class="fld" style="margin-bottom:4px;">תזמון / תדירות (לתזכורת):
-            <input type="text" id="waScheduleInp" placeholder="כל בוקר 08:30 / חמישי 17:00" />
+          <label class="fld" style="margin-bottom:4px;"><span data-i18n="waSchedLbl">תזמון / תדירות (לתזכורת):</span>
+            <input type="text" id="waScheduleInp" data-i18n-ph="waSchedPh" placeholder="כל בוקר 08:30 / חמישי 17:00" />
           </label>
         </div>
 
-        <label class="fld">נוסח ההודעה:
+        <label class="fld"><span data-i18n="waBodyLbl">נוסח ההודעה:</span>
           <textarea id="waDraft" rows="6"></textarea>
         </label>
 
         <!-- Image attachment for WhatsApp -->
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 12px;">
           <label class="btn sm" style="cursor:pointer;">
-            🖼️ צרף תמונה להודעה
+            <span data-i18n="waImgAdd">🖼️ צרף תמונה להודעה</span>
             <input type="file" accept="image/*" style="display:none;" onchange="attachWaImage(event)" />
           </label>
-          <button class="btn sm" id="waClearImgBtn" style="display:none;" onclick="clearWaImage()">✕ הסר תמונה</button>
-          <button class="btn sm" id="waDownloadImgBtn" style="display:none;" onclick="downloadWaImage()">⬇ הורד תמונה</button>
+          <button class="btn sm" id="waClearImgBtn" style="display:none;" onclick="clearWaImage()" data-i18n="waImgClr">✕ הסר תמונה</button>
+          <button class="btn sm" id="waDownloadImgBtn" style="display:none;" onclick="downloadWaImage()" data-i18n="waImgDl">⬇ הורד תמונה</button>
         </div>
         <div id="waImgPreviewWrap" style="display:none;margin-bottom:12px;">
-          <img id="waImgPreview" alt="תצוגה מקדימה לתמונה בווטסאפ" style="max-height:200px;max-width:100%;border-radius:14px;border:1px solid var(--border);object-fit:contain;" />
+          <img id="waImgPreview" alt="WhatsApp image preview" style="max-height:200px;max-width:100%;border-radius:14px;border:1px solid var(--border);object-fit:contain;" />
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-          <button class="btn primary sm" onclick="saveCurrentWaTemplate()">💾 שמור / הוסף לבנק ההודעות</button>
-          <button class="btn sm" onclick="newWaTemplate()">+ הודעה חדשה</button>
-          <button class="btn primary" onclick="copyWaDraft()">📋 העתק טקסט</button>
-          <button class="btn warm" onclick="shareWaNativeOrWeb()">💬 שלח לווטסאפ (כולל תמונה בנייד/Mac)</button>
+          <button class="btn primary sm" onclick="saveCurrentWaTemplate()" data-i18n="waSaveBtn">💾 שמור / הוסף לבנק ההודעות</button>
+          <button class="btn sm" onclick="newWaTemplate()" data-i18n="waNewBtn">+ הודעה חדשה</button>
+          <button class="btn primary" onclick="copyWaDraft()" data-i18n="waCopyBtn">📋 העתק טקסט</button>
+          <button class="btn warm" onclick="shareWaNativeOrWeb()" data-i18n="waSendBtn">💬 שלח לווטסאפ (כולל תמונה בנייד/Mac)</button>
         </div>
         <div class="notice" style="margin-top:14px;">
-          <strong>⏰ תזכורת יומית לשליחה:</strong>
+          <strong data-i18n="waRemTitle">⏰ תזכורת יומית לשליחה:</strong>
           <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
             <input type="time" id="waReminderTime" value="08:30" style="width:130px;" />
-            <button class="btn sm primary" onclick="enableDailyNotifications()">🔔 הפעל התראה יומית</button>
+            <button class="btn sm primary" onclick="enableDailyNotifications()" data-i18n="waRemBtn">🔔 הפעל התראה יומית</button>
             <span id="notifStatus" style="font-size:12px;color:var(--accent);font-weight:700;"></span>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <span class="pill warm">אוטומציות החלמה</span>
-        <h2 style="margin:8px 0 6px;">🗓️ לוח קבוצות, עוגנים ושיחות חברותא</h2>
+        <span class="pill warm" data-i18n="grpPill">אוטומציות החלמה</span>
+        <h2 style="margin:8px 0 6px;" data-i18n="grpH2">🗓️ לוח קבוצות, עוגנים ושיחות חברותא</h2>
         <div style="margin-bottom:16px;">
-          <h4 style="margin:0 0 8px;">הקבוצות שלי:</h4>
+          <h4 style="margin:0 0 8px;" data-i18n="grpListH4">הקבוצות שלי:</h4>
           <div id="groupsList"></div>
           <div class="grid-2" style="margin-top:8px;">
-            <input type="text" id="newGroupName" placeholder="שם הקבוצה (חמישי 19:00)" />
-            <input type="url" id="newGroupZoom" placeholder="קישור זום" dir="ltr" />
+            <input type="text" id="newGroupName" data-i18n-ph="grpNamePh" placeholder="שם הקבוצה (חמישי 19:00)" />
+            <input type="url" id="newGroupZoom" data-i18n-ph="grpZoomPh" placeholder="קישור זום" dir="ltr" />
           </div>
-          <button class="btn sm primary" style="margin-top:8px;" onclick="addGroup()">+ הוסף קבוצה</button>
+          <button class="btn sm primary" style="margin-top:8px;" onclick="addGroup()" data-i18n="grpAddBtn">+ הוסף קבוצה</button>
         </div>
         <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
         <div>
-          <h4 style="margin:0 0 8px;">⚓ העוגנים האישיים שלי:</h4>
+          <h4 style="margin:0 0 8px;" data-i18n="ancListH4">⚓ העוגנים האישיים שלי:</h4>
           <div id="anchorsList"></div>
           <div style="display:flex;gap:8px;margin-top:8px;">
-            <input type="text" id="newAnchor" placeholder="עוגן אישי חדש..." />
-            <button class="btn sm primary" onclick="addAnchor()">+ הוסף</button>
+            <input type="text" id="newAnchor" data-i18n-ph="ancPh" placeholder="עוגן אישי חדש..." />
+            <button class="btn sm primary" onclick="addAnchor()" data-i18n="ancAddBtn">+ הוסף</button>
           </div>
         </div>
       </div>
@@ -705,39 +776,39 @@
        ================================================================ -->
   <section id="view-privacy" class="view">
     <div class="card">
-      <span class="pill warm">אופציונלי לגמרי · פועל רק אם בחרת להדליק</span>
-      <h2 style="margin:8px 0 6px;">🧠 מלווה AI פרטי — Local SLM (אופליין מלא) או BYOK (מפתח אישי)</h2>
-      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
+      <span class="pill warm" data-i18n="aiPill">אופציונלי לגמרי · פועל רק אם בחרת להדליק</span>
+      <h2 style="margin:8px 0 6px;" data-i18n="aiH2">🧠 מלווה AI פרטי — Local SLM (אופליין מלא) או BYOK (מפתח אישי)</h2>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;" data-i18n-html="aiSub">
         ברירת המחדל היא <strong>ללא AI</strong>. מי שבוחרת להדליק יכולה להריץ מודל מקומי אופליין על המחשב שלה (<strong>Ollama / LM Studio</strong> — אפס נתונים יוצאים החוצה!) או לחבר מפתח API אישי שלה (<strong>BYOK</strong>: Gemini / OpenAI / Claude) ישירות מהדפדפן. המלווה משקף בעדינות בלבד, אינו מאבחן ואינו מחליף פגישה או ספונסר.
       </p>
 
       <div class="grid-2">
         <div>
-          <label class="fld">מצב מנוע AI:
+          <label class="fld"><span data-i18n="aiModeLbl">מצב מנוע AI:</span>
             <select id="aiMode" onchange="saveAiConfig()">
-              <option value="off">כבוי — כתיבה אישית בלבד (ברירת מחדל)</option>
-              <option value="ollama">🧠 Local SLM · Ollama (100% אופליין על המחשב)</option>
-              <option value="lmstudio">🧠 Local SLM · LM Studio (100% אופליין על המחשב)</option>
-              <option value="gemini">🔑 BYOK · Google Gemini (מפתח אישי)</option>
-              <option value="openai">🔑 BYOK · OpenAI (מפתח אישי)</option>
-              <option value="claude">🔑 BYOK · Anthropic Claude (מפתח אישי)</option>
+              <option value="off" data-i18n="aiOptOff">כבוי — כתיבה אישית בלבד (ברירת מחדל)</option>
+              <option value="ollama" data-i18n="aiOptOllama">🧠 Local SLM · Ollama (100% אופליין על המחשב)</option>
+              <option value="lmstudio" data-i18n="aiOptLm">🧠 Local SLM · LM Studio (100% אופליין על המחשב)</option>
+              <option value="gemini" data-i18n="aiOptGem">🔑 BYOK · Google Gemini (מפתח אישי)</option>
+              <option value="openai" data-i18n="aiOptOai">🔑 BYOK · OpenAI (מפתח אישי)</option>
+              <option value="claude" data-i18n="aiOptCla">🔑 BYOK · Anthropic Claude (מפתח אישי)</option>
             </select>
           </label>
-          <label class="fld">כתובת שרת מקומי (ל־Ollama / LM Studio):
+          <label class="fld"><span data-i18n="aiEpLbl">כתובת שרת מקומי (ל־Ollama / LM Studio):</span>
             <input type="url" id="aiEndpoint" dir="ltr" placeholder="http://localhost:11434" oninput="saveAiConfig()" />
           </label>
-          <label class="fld">שם מודל (למשל <code>llama3.2</code> / <code>gemma2</code> / <code>gemini-2.5-flash</code> / <code>gpt-4o-mini</code>):
+          <label class="fld"><span data-i18n-html="aiModelLbl">שם מודל (למשל <code>llama3.2</code> / <code>gemma2</code> / <code>gemini-2.5-flash</code> / <code>gpt-4o-mini</code>):</span>
             <input type="text" id="aiModel" dir="ltr" placeholder="llama3.2" oninput="saveAiConfig()" />
           </label>
         </div>
 
         <div>
-          <label class="fld">מפתח API אישי (ל־BYOK בלבד — נשמר מקומית בדפדפן שלך בלבד):
-            <input type="text" id="aiApiKey" dir="ltr" placeholder="sk-... / AIza... (ריק כשעובדים עם Ollama אופליין)" oninput="saveAiConfig()" />
+          <label class="fld"><span data-i18n="aiKeyLbl">מפתח API אישי (ל־BYOK בלבד — נשמר מקומית בדפדפן שלך בלבד):</span>
+            <input type="text" id="aiApiKey" dir="ltr" placeholder="sk-... / AIza..." oninput="saveAiConfig()" />
           </label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="btn primary sm" onclick="testLocalSlm()">🔍 בדוק חיבור ל־Ollama / LM Studio</button>
-            <button class="btn sm" onclick="STATE.ai.apiKey='';document.getElementById('aiApiKey').value='';saveState();toast('מפתח ה־API נמחק מהדפדפן')">🗑️ נקה מפתח</button>
+            <button class="btn primary sm" onclick="testLocalSlm()" data-i18n="aiTestBtn">🔍 בדוק חיבור ל־Ollama / LM Studio</button>
+            <button class="btn sm" onclick="STATE.ai.apiKey='';document.getElementById('aiApiKey').value='';saveState();toast(T('מפתח ה־API נמחק מהדפדפן','API key cleared from browser'))" data-i18n="aiClrKey">🗑️ נקה מפתח</button>
           </div>
           <div id="aiTestResult" class="notice" style="margin-top:10px;">סטטוס: כבוי (כתיבה אישית בלבד)</div>
         </div>
@@ -745,27 +816,27 @@
     </div>
 
     <div class="card">
-      <span class="pill">מסורות 6, 7 ו־11 · אנונימיות ופרטיות מקומית 100%</span>
-      <h2 style="margin:8px 0;">🔒 גיבוי וייצוא מקומי</h2>
-      <p style="font-size:14px;color:var(--muted);">הכל נשמר מקומית במחשב שלך בלבד. לינק השיתוף מקודד רק את פורמט המצגת הציבורי (לעולם לא את היומן האישי, התשובות או מפתח ה־API שלך!).</p>
+      <span class="pill" data-i18n="bakPill">מסורות 6, 7 ו־11 · אנונימיות ופרטיות מקומית 100%</span>
+      <h2 style="margin:8px 0;" data-i18n="bakH2">🔒 גיבוי וייצוא מקומי</h2>
+      <p style="font-size:14px;color:var(--muted);" data-i18n="bakSub">הכל נשמר מקומית במחשב שלך בלבד. לינק השיתוף מקודד רק את פורמט המצגת הציבורי (לעולם לא את היומן האישי, התשובות או מפתח ה־API שלך!).</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-        <button class="btn primary" onclick="printWorkbookPdf('binder')">📚 הורד חוברת תשובות מלאה PDF (A4)</button>
-        <button class="btn" onclick="exportBackupJson()">⬇ גיבוי מלא (.json)</button>
+        <button class="btn primary" onclick="printWorkbookPdf('binder')" data-i18n="bakBinder">📚 הורד חוברת תשובות מלאה PDF (A4)</button>
+        <button class="btn" onclick="exportBackupJson()" data-i18n="bakExport">⬇ גיבוי מלא (.json)</button>
         <label class="btn" style="cursor:pointer;">
-          ⬆ שחזר גיבוי (.json)
+          <span data-i18n="bakImport">⬆ שחזר גיבוי (.json)</span>
           <input type="file" accept="application/json" style="display:none;" onchange="importBackupJson(event)" />
         </label>
-        <button class="btn" onclick="exportAllNotesMd()">📝 ייצא ל־Markdown</button>
+        <button class="btn" onclick="exportAllNotesMd()" data-i18n="bakMd">📝 ייצא ל־Markdown</button>
       </div>
     </div>
 
     <div class="card" style="background:var(--soft);">
-      <span class="pill">קוד פתוח (MIT) · שקיפות מלאה · משיכה ולא קידום</span>
-      <h3 style="margin:8px 0 6px;">🌱 אודות הפרויקט ותמיכה בתחזוקת הקוד הפתוח</h3>
-      <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px;">
+      <span class="pill" data-i18n="aboutPill">קוד פתוח (MIT) · שקיפות מלאה · משיכה ולא קידום</span>
+      <h3 style="margin:8px 0 6px;" data-i18n="aboutH3">🌱 אודות הפרויקט ותמיכה בתחזוקת הקוד הפתוח</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px;" data-i18n-html="aboutP1">
         <strong>הבהרת אי־שיוך (מסורת 6 ו־11):</strong> זהו כלי קוד פתוח עצמאי וחינמי לחלוטין — אינו משויך, אינו ממומן ואינו מאושר רשמית ע״י ACA WSO או כל ארגון 12 צעדים. במסך המצגת של הפגישה לעולם לא מוצג פרסום או קישור חיצוני.
       </p>
-      <p style="font-size:13px;color:var(--muted);margin:0;">
+      <p style="font-size:13px;color:var(--muted);margin:0;" data-i18n-html="aboutP2">
         נבנה כתרומת קהילה פתוחה לשימוש חופשי · תשתית יצירה:
         <a href="https://www.gabios.ai" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Agada by Gabi</a>.
         <br/>
@@ -789,31 +860,32 @@
       <div class="pres-timer-pill" id="presTimerPill" style="display:none;">
         <span>⏱</span>
         <span id="presTimerDigits">03:00</span>
-        <button class="pres-btn" style="padding:1px 6px;font-size:11px;border:0;background:transparent;" onclick="startPresTimerFromCurrent()" title="הפעל טיימר">▶</button>
-        <button class="pres-btn" style="padding:1px 5px;font-size:11px;border:0;background:transparent;" onclick="stopPresTimer()" title="עצור">■</button>
+        <button class="pres-btn" style="padding:1px 6px;font-size:11px;border:0;background:transparent;" onclick="startPresTimerFromCurrent()" title="Start timer">▶</button>
+        <button class="pres-btn" style="padding:1px 5px;font-size:11px;border:0;background:transparent;" onclick="stopPresTimer()" title="Stop timer">■</button>
       </div>
       <div id="presAudioWrap" style="display:none;align-items:center;gap:4px;">
         <audio id="presAudio" controls style="height:26px;max-width:165px;"></audio>
-        <button class="speed-cycle-btn" onclick="cycleAudioSpeed()" title="מהירות הקראה">1×</button>
+        <button class="speed-cycle-btn" onclick="cycleAudioSpeed()" title="Playback speed">1×</button>
       </div>
-      <button class="pres-btn" id="presVoiceFollowBtn" onclick="toggleVoiceFollow()" title="מעקב קולי אוטומטי והרצת שקפים">🎙️ מעקב</button>
-      <button class="pres-btn" id="presFsBtn" onclick="togglePresFullscreen()" title="מסך מלא (F)">⛶</button>
+      <button class="pres-btn" id="presVoiceFollowBtn" onclick="toggleVoiceFollow()" title="Live voice tracking & auto slide advance">🎙️ מעקב</button>
+      <button class="pres-btn" id="presLangToggleBtn" onclick="toggleAppLang()" title="Switch Language">🌐 EN</button>
+      <button class="pres-btn" id="presFsBtn" onclick="togglePresFullscreen()" title="Fullscreen (F)">⛶</button>
       <div class="dropdown-wrap">
-        <button class="pres-btn" onclick="toggleDropdown('presMoreMenu')" title="אפשרויות נוספות">⋮</button>
+        <button class="pres-btn" onclick="toggleDropdown('presMoreMenu')" title="More options">⋮</button>
         <div class="dropdown-menu" id="presMoreMenu">
-          <button class="dropdown-item" id="presSimBtn" onclick="toggleDemoAutoPace();closeDropdowns()">▶ הדגמת הרצה אוטומטית (דמו)</button>
-          <button class="dropdown-item" onclick="copyShareLink();closeDropdowns()">🔗 העתק לינק לשיתוף</button>
-          <button class="dropdown-item" onclick="exportStandaloneHtml5();closeDropdowns()">⬇ הורד מצגת HTML5</button>
+          <button class="dropdown-item" id="presSimBtn" onclick="toggleDemoAutoPace();closeDropdowns()" data-i18n="presSim">▶ הדגמת הרצה אוטומטית (דמו)</button>
+          <button class="dropdown-item" onclick="copyShareLink();closeDropdowns()" data-i18n="presShare">🔗 העתק לינק לשיתוף</button>
+          <button class="dropdown-item" onclick="exportStandaloneHtml5();closeDropdowns()" data-i18n="presDlHtml">⬇ הורד מצגת HTML5</button>
         </div>
       </div>
-      <button class="pres-btn" onclick="closePresentation()" title="סגור מצגת (Esc)">✕</button>
+      <button class="pres-btn" onclick="closePresentation()" title="Close (Esc)">✕</button>
     </div>
   </div>
   <div class="pres-progress"><div class="pres-progress-fill" id="presProgressFill"></div></div>
   <div class="pres-stage">
-    <button class="pres-nav-arrow prev" id="presNavPrev" onclick="stepPres(-1)" title="שקופית קודמת (→)" aria-label="שקופית קודמת">›</button>
+    <button class="pres-nav-arrow prev" id="presNavPrev" onclick="stepPres(-1)" title="Previous slide" aria-label="Previous slide">›</button>
     <div class="pres-slide" id="presSlideCard"></div>
-    <button class="pres-nav-arrow next" id="presNavNext" onclick="stepPres(1)" title="שקופית הבאה (←)" aria-label="שקופית הבאה">‹</button>
+    <button class="pres-nav-arrow next" id="presNavNext" onclick="stepPres(1)" title="Next slide" aria-label="Next slide">‹</button>
     <span class="zoom-live-badge" id="zoomLiveBadge"></span>
   </div>
 </div>
@@ -821,6 +893,219 @@
 <div class="toast" id="toast"></div>
 
 <script>
+/* ======================== BILINGUAL ENGINE (HEBREW RTL / ENGLISH LTR) ======================== */
+function detectAppLang() {
+  const p = new URLSearchParams(window.location.search).get('lang');
+  if (p === 'en' || p === 'he') { localStorage.setItem('lpc_lang', p); return p; }
+  return localStorage.getItem('lpc_lang') === 'en' ? 'en' : 'he';
+}
+let LANG = detectAppLang();
+function isEn() { return LANG === 'en'; }
+function T(he, en) { return LANG === 'en' ? en : he; }
+
+const APP_I18N_EN = {
+  docTitle: 'Meeting & Recovery Companion · Loving Parent & 12 Steps (HTML5 · Zoom Slides · Private)',
+  appTitle: 'Meeting & Recovery Companion',
+  tabMeeting: '🤝 Meeting',
+  tabDaily: '💛 Daily Check-In',
+  tabSteps: '📚 12 Steps',
+  tabWhatsapp: '📱 Group Chat',
+  moreBtn: '☰ More ▾',
+  menuConverter: '🎬 HTML5 Slide Generator & Link',
+  menuPrivacy: '🧠 AI (SLM / BYOK) · PDF · Backup',
+  menuHome: '🌿 Home & Group Guide',
+  presBtn: '🎬 Slides',
+  everyGroupSub: 'Every group has its own format',
+  meetingIntro: 'Choose a format or upload your group’s own script (Word / PDF / Paste)—complete with Tradition 7 QR link and a permanent shareable group link.',
+  btnFullPres: '🎬 Launch Full Slides',
+  btnShareLink: '🔗 Permanent Group Link',
+  btnDlHtml5: '⬇ Download HTML5',
+  btnRestart: '↺ Start Over',
+  btnAddGroup: '+ Add My Group Format',
+  btnEditGroup: '✏️ Edit Format',
+  btnDelGroup: '🗑️ Delete',
+  btnClose: '✕ Close',
+  gfbStarterHint: 'Start from a fellowship template or upload an existing group script (Word / PDF / TXT):',
+  tplAA: 'AA · Classic',
+  tplOA: 'OA · Overeaters',
+  tplNA: 'NA · Narcotics',
+  tplAlAnon: 'Al-Anon · Families',
+  tplCoDA: 'CoDA · Codependents',
+  tplACA: 'ACA · General',
+  tplBlank: '📝 Blank Format',
+  gfbUploadLbl: '📂 Upload Format File (.docx / .pdf / .txt)',
+  gfbNameLbl: 'Group name & day/time:',
+  gfbNamePh: 'e.g. Tuesday 7pm AA Home Group',
+  gfbPayboxLbl: '7th Tradition payment link for this group (optional — Venmo / PayPal / Paybox / blank = no QR):',
+  gfbDriveLbl: 'Group Literature / Google Drive folder link (optional):',
+  gfbSourceLbl: 'Your group’s script (every blank line or <code>---</code> creates a slide & station; words like “moment of silence”, “book reading”, “sharing”, “3 minutes”, “tradition 7” automatically enable timers, sharing auto-mute, and QR!):',
+  gfbSourcePh: 'Station 1 Title\nFirst line to read\nSecond line\n\n---\n\nStation 2 Title...',
+  gfbSave: '💾 Save Group Format',
+  gfbSaveLaunch: '🎬 Save & Launch Slides Now',
+  btnCancel: 'Cancel',
+  btnPrevStage: '← Previous Station',
+  convPill: 'Auto-Convert to Slides · Link Sharing · Standalone HTML5 Export',
+  convH2: '🎬 Automatic Slide Generator from Any Group Script (incl. Google Drive)',
+  convSub: 'Paste any 12-Step group script (ACA / AA / OA / NA / CoDA) or upload a <code>.docx / .pdf / .txt</code> file—automatically split into calm 16:9 slides with timers, a <strong>shareable link</strong>, and a <strong>standalone HTML5 file</strong>.',
+  convTitleLbl: 'Presentation Title / Group Name:',
+  convDriveLbl: 'Group Google Drive folder link (optional):',
+  convSourceLbl: 'Script text to convert into slides (blank line or <code>---</code> starts a new slide):',
+  convSourcePh: 'Paste any meeting format here...',
+  convRunBtn: '✨ Convert to Slides & Preview',
+  convResetBtn: '↺ Load Default Format',
+  convUploadBtn: '📂 Load File (.docx / .pdf / .txt / .md)',
+  convShareH3: '1. Shareable Link (No Server · 100% Private) 🔗',
+  convShareSub: 'The entire presentation is encoded directly inside the link (<code>#deck=...</code>). Anyone who opens it sees the full presentation immediately—zero server upload!',
+  convCopyLink: '🔗 Create & Copy Share Link',
+  convWaLink: '💬 Send Link via WhatsApp',
+  convHtmlH3: '2. Export Standalone HTML5 File 📄',
+  convHtmlSub: 'Generates one self-contained <code>.html</code> file with all slides, timers, and 7th Tradition QR—ready to upload to your group’s Google Drive or open offline!',
+  convHtmlBtn: '⬇ Export & Download Standalone HTML5 (.html)',
+  convSlidesDetected: 'Slides detected in active deck',
+  dailyPill: 'Daily Loving Parent Check-In · 4 Gentle Steps',
+  dailyH2: 'Daily Self Check-In — 4 Calm Steps',
+  dailySub: '🔒 Everything you write here stays strictly on your own device—nobody else can ever view it. Download a clean A4 PDF sheet anytime.',
+  dailyAudioBtn: '🔊 Hebrew Grounding Audio',
+  dailyPdfBtn: '🖨️ Export Check-In PDF',
+  dailyAudioLbl: '🔊 Grounding Guide:',
+  ci1Lbl: '1. Grounding · How is my breath right now?',
+  ci1Ph: 'Shallow / fast / softening / deep...',
+  ciBodyLbl: 'Physical sensations in my body:',
+  ciBodyPh: 'Tight belly / raised shoulders / lump in throat / warmth...',
+  ci2Lbl: '2. Who in my Inner Family needs loving attention right now?',
+  ciChildLbl: '🧸 Inner Child',
+  ciTeenLbl: '🎧 Inner Teen',
+  ciUnsureLbl: '🌫️ Not sure',
+  ci3Lbl: '3. What activated this part of me?',
+  trigCrit: 'Critical Parent / distorted thinking',
+  trigExt: 'People, places, or things',
+  trigBoth: 'Both',
+  trigUnsure: 'Not sure',
+  ciTrigPh: 'Brief note on the trigger or inner self-talk...',
+  ciEmoLbl: 'Feelings rising (tap to select):',
+  ciUnmetLbl: 'When needs feel unmet:',
+  ciMetLbl: 'When needs feel met:',
+  ci4Lbl: '4. Loving Parent Care (check: am I in curiosity, compassion & openness?)',
+  ci4Ph: 'Empathy + soothing + gentle boundary: “I see how scared you feel right now; I am not leaving you alone...”',
+  ciSaveBtn: '💾 Save Check-In to Private Journal',
+  famPill: 'Inner Family',
+  famH3: '4 Conversation Rooms (Guided Private Writing)',
+  famPh: 'Write freely—you can write one line as the Loving Parent and one line as your inner part...',
+  famSaveBtn: '💾 Save Local Note',
+  famAiBtn: '✨ Gentle AI Reflection (SLM / BYOK)',
+  famPdfBtn: '🖨️ Export Dialogue PDF',
+  trPill: 'Solo or Fellow-Traveler Exercise',
+  trH3: 'Judgment → Feelings & Needs Translator',
+  trJudgeLbl: 'Choose a judgment or interpretation:',
+  trFeelLbl: 'Feeling underneath:',
+  trNeedLbl: 'My deeper need:',
+  stepsPill: 'Universal 12-Step Study · ACA · AA · OA · NA · Al-Anon · CoDA',
+  stepsH2: '12-Step Study Desk + Local PDF & Google Drive Reader',
+  stepsSub: 'To honor every fellowship’s copyrights, open your own licensed book from Google Drive or load a local PDF side-by-side with your private notebook.',
+  optACA: 'ACA · Adult Children',
+  optAA: 'AA · Alcoholics Anonymous',
+  optOA: 'OA · Overeaters Anonymous',
+  optNA: 'NA · Narcotics Anonymous',
+  optAlAnon: 'Al-Anon · Family Groups',
+  optCoDA: 'CoDA · Codependents Anonymous',
+  stepsLoadPdf: '📂 Load Local Book PDF',
+  stepsDrivePh: 'Paste a Google Drive link to your book or literature folder...',
+  stepsDriveBtn: '☁️ Open from Drive',
+  stepAnsLbl: 'My Step work & honest reflections:',
+  stepAnsPh: 'Write honestly, at your own pace, free of shame...',
+  stepSaveBtn: '💾 Save Step Answers',
+  stepPdfBtn: '🖨️ Export Step Sheet PDF',
+  stepAiBtn: '✨ 2 Gentle Reflection Prompts (AI)',
+  stepCopySponsor: '📋 Copy for Sponsor',
+  stepsBookView: '📖 Literature Viewer (Local PDF or Google Drive)',
+  stepsSwapPdf: '📂 Switch PDF',
+  waPill: 'Group Service Automation · Unlimited Messages + Image',
+  waH2: '📱 Group Message Bank (Unlimited + 🖼️ Image)',
+  waSub: 'Save unlimited reusable messages (meeting reminders, daily readings, newcomer welcome, 7th Tradition, service calls) with optional image & 1-click sharing.',
+  waNameLbl: 'Template Name / Category:',
+  waNamePh: 'e.g. Morning Reading / Meeting Reminder',
+  waSchedLbl: 'Schedule / Frequency:',
+  waSchedPh: 'Daily 8:30 AM / Thu 5:00 PM',
+  waBodyLbl: 'Message Text:',
+  waImgAdd: '🖼️ Attach Image',
+  waImgClr: '✕ Remove Image',
+  waImgDl: '⬇ Download Image',
+  waSaveBtn: '💾 Save to Message Bank',
+  waNewBtn: '+ New Message',
+  waCopyBtn: '📋 Copy Text',
+  waSendBtn: '💬 Share to WhatsApp / Native Share',
+  waRemTitle: '⏰ Daily Browser Reminder:',
+  waRemBtn: '🔔 Enable Daily Alert',
+  grpPill: 'Recovery Routines',
+  grpH2: '🗓️ My Meetings, Anchors & Fellowship Calls',
+  grpListH4: 'My Meetings:',
+  grpNamePh: 'Meeting name (e.g. Thu 7:00 PM)',
+  grpZoomPh: 'Zoom link',
+  grpAddBtn: '+ Add Meeting',
+  ancListH4: '⚓ My Personal Recovery Anchors:',
+  ancPh: 'New gentle anchor...',
+  ancAddBtn: '+ Add',
+  aiPill: '100% Optional · Runs Only If You Turn It On',
+  aiH2: '🧠 Private AI Companion — Offline Local SLM or Personal BYOK',
+  aiSub: 'Default is <strong>AI OFF</strong>. If you opt in, you can run a 100% offline local model (<strong>Ollama / LM Studio</strong>—zero data leaves your device!) or connect your own personal API key (<strong>BYOK</strong>: Gemini / OpenAI / Claude). Reflections are gentle only—never medical advice, diagnosis, or a substitute for meetings or a sponsor.',
+  aiModeLbl: 'AI Engine Mode:',
+  aiOptOff: 'Off — Private writing only (Default)',
+  aiOptOllama: '🧠 Local SLM · Ollama (100% offline on your device)',
+  aiOptLm: '🧠 Local SLM · LM Studio (100% offline on your device)',
+  aiOptGem: '🔑 BYOK · Google Gemini (Personal API key)',
+  aiOptOai: '🔑 BYOK · OpenAI (Personal API key)',
+  aiOptCla: '🔑 BYOK · Anthropic Claude (Personal API key)',
+  aiEpLbl: 'Local server endpoint (for Ollama / LM Studio):',
+  aiModelLbl: 'Model name (e.g. <code>llama3.2</code> / <code>gemma2</code> / <code>gemini-2.5-flash</code> / <code>gpt-4o-mini</code>):',
+  aiKeyLbl: 'Personal API Key (BYOK only — stored solely in your local browser):',
+  aiTestBtn: '🔍 Test Local Ollama / LM Studio Connection',
+  aiClrKey: '🗑️ Clear Key',
+  bakPill: 'Traditions 6, 7 & 11 · 100% Local Privacy & Anonymity',
+  bakH2: '🔒 Local Backup & Export',
+  bakSub: 'Everything stays solely on your own device. Share links encode only your public meeting slides—never your private journal, step answers, or API key.',
+  bakBinder: '📚 Download Full Recovery Binder PDF (A4)',
+  bakExport: '⬇ Full Backup (.json)',
+  bakImport: '⬆ Restore Backup (.json)',
+  bakMd: '📝 Export Markdown',
+  aboutPill: 'Open Source (MIT) · Full Transparency · Attraction Rather Than Promotion',
+  aboutH3: '🌱 About This Open-Source Project',
+  aboutP1: '<strong>Non-Affiliation Notice (Traditions 6 & 11):</strong> This is an independent, free open-source tool—not affiliated with, funded by, or officially endorsed by ACA WSO or any 12-Step organization. Zero ads or external links ever appear on the Zoom presentation screen.',
+  aboutP2: 'Built as an open community contribution · Open infrastructure: <a href="https://www.gabios.ai" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Agada by Gabi</a>.<br/><em>Open-source model (like Linux / Signal):</em> Free forever for every group and member. Source code is open on <a href="https://github.com/gabios-dev/loving-parent-companion" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">GitHub (MIT)</a>—any voluntary maintenance support is completely separate from group 7th Tradition.',
+  presSim: '▶ Preview Auto-Pace (Demo)',
+  presShare: '🔗 Copy Share Link',
+  presDlHtml: '⬇ Download HTML5 Slides',
+  gleHeading: '🔗 Group Links — Zoom, Weekly Calendar & Chair Signup (Stored locally + in your private group link)',
+  gleZoomUrl: '🎥 Zoom Meeting Link:',
+  gleZoomId: 'Meeting ID:',
+  gleZoomPass: 'Passcode:',
+  gleDay: '📅 Meeting Day (Weekly Calendar):',
+  gleTime: 'Start Time:',
+  day0: 'Sunday',
+  day1: 'Monday',
+  day2: 'Tuesday',
+  day3: 'Wednesday',
+  day4: 'Thursday',
+  day5: 'Friday',
+  day6: 'Saturday',
+  gleChairUrl: '✋ Chair / Service Signup Sheet (Google Docs / Forms):',
+  gleWaGroup: '💬 Group WhatsApp / Chat Invite Link:',
+  gleWaService: '🤝 Service Committee Chat Link:',
+  gleDrive: '📖 Group Literature / Book Link (Google Drive):',
+  gleExercises: '🎧 Guided Exercises / Recordings Folder:',
+  glePaybox: '🙏 7th Tradition Link (Paybox / Venmo / PayPal):',
+  gleConscience: '🗳️ Next Group Conscience Date:',
+  gleConsciencePh: 'e.g. Nov 5, 2026 or First Thursday of the month',
+  gleSave: '💾 Save Group Links',
+  gleSaveShare: '🔗 Save & Copy Private Group Share Link',
+  glePrivacyNote: '🔒 Private Zoom/WhatsApp links stay solely on your device and are never published publicly.'
+};
+
+const APP_I18N_HE = { docTitle: document.title };
+const APP_I18N_PH_HE = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { APP_I18N_HE[el.dataset.i18n] = el.textContent; });
+document.querySelectorAll('[data-i18n-html]').forEach(el => { APP_I18N_HE[el.dataset.i18nHtml] = el.innerHTML; });
+document.querySelectorAll('[data-i18n-ph]').forEach(el => { APP_I18N_PH_HE[el.dataset.i18nPh] = el.getAttribute('placeholder') || ''; });
+
 const STORAGE_KEY = 'loving_parent_companion_v2';
 const DEFAULT_STATE = {
   stageIdx: 0,
@@ -840,6 +1125,18 @@ const DEFAULT_STATE = {
   waReminderTime: '08:30',
   payboxUrl: 'https://links.payboxapp.com/LunpRMOgXVb',
   driveFolderUrl: '',
+  defaultGroupMeta: {
+    zoomUrl: '',
+    zoomId: '',
+    zoomPass: '',
+    dayOfWeek: 4,
+    startTime: '19:00',
+    chairSignupUrl: '',
+    whatsappGroupUrl: '',
+    serviceWaUrl: '',
+    exercisesUrl: '',
+    conscienceDate: ''
+  },
   customDeck: null,
   activeFormatId: 'default-thursday',
   groupFormats: [],
@@ -1026,7 +1323,12 @@ async function extractPdfPageText(pdfDoc, pageNum) {
   }
   const sortedYs = [...rows.keys()].sort((a, b) => b - a);
   const lines = sortedYs.map(y => {
-    const items = rows.get(y).sort((a, b) => b.x - a.x); // Right-to-left for Hebrew
+    const rawItems = rows.get(y);
+    const joined = rawItems.map(i => i.str).join('');
+    const heCount = (joined.match(/[\u0590-\u05FF]/g) || []).length;
+    const latCount = (joined.match(/[A-Za-z]/g) || []).length;
+    const isRtlRow = heCount > latCount;
+    const items = rawItems.sort((a, b) => isRtlRow ? (b.x - a.x) : (a.x - b.x));
     return items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
   }).filter(Boolean);
   return lines.join('\n');
@@ -1039,7 +1341,9 @@ function chunkTextIntoBookSlides(pageEntries, bookLabel) {
   const LINES_PER_SLIDE = 4;
 
   for (const entry of pageEntries) {
-    const raw = normalizeHebrewPdfText(entry.text || '', LIVE_BOOK_FLIP_HE)
+    const rawInput = entry.text || '';
+    const hasHe = /[\u0590-\u05FF]/.test(rawInput);
+    const raw = (hasHe ? normalizeHebrewPdfText(rawInput, LIVE_BOOK_FLIP_HE) : rawInput)
       .replace(/\r/g, '')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
@@ -1084,13 +1388,15 @@ function chunkTextIntoBookSlides(pageEntries, bookLabel) {
     for (let p = 0; p < cleanLines.length; p += LINES_PER_SLIDE) {
       const partIdx = Math.floor(p / LINES_PER_SLIDE) + 1;
       const pageTag = entry.pageNum
-        ? `עמוד ${entry.pageNum}${LIVE_BOOK_TOTAL_PAGES ? ' מתוך ' + LIVE_BOOK_TOTAL_PAGES : ''}${totalParts > 1 ? ` · חלק ${partIdx}/${totalParts}` : ''}`
-        : `חלק ${slides.length + 1}`;
+        ? (isEn()
+            ? `Page ${entry.pageNum}${LIVE_BOOK_TOTAL_PAGES ? ' of ' + LIVE_BOOK_TOTAL_PAGES : ''}${totalParts > 1 ? ` · Part ${partIdx}/${totalParts}` : ''}`
+            : `עמוד ${entry.pageNum}${LIVE_BOOK_TOTAL_PAGES ? ' מתוך ' + LIVE_BOOK_TOTAL_PAGES : ''}${totalParts > 1 ? ` · חלק ${partIdx}/${totalParts}` : ''}`)
+        : T(`חלק ${slides.length + 1}`, `Part ${slides.length + 1}`);
       slides.push({
-        kicker: `📖 קריאה משותפת · ${pageTag}`,
-        title: `${bookLabel || 'המדריך להורה האוהב'}${entry.pageNum ? ' · עמוד ' + entry.pageNum : ''}`,
+        kicker: T(`📖 קריאה משותפת · ${pageTag}`, `📖 Shared Reading · ${pageTag}`),
+        title: `${bookLabel || T('המדריך להורה האוהב', 'Group Literature')}${entry.pageNum ? T(' · עמוד ', ' · Page ') + entry.pageNum : ''}`,
         timerSec: 300,
-        timerLabel: 'מקריא/ה (5 דק׳)',
+        timerLabel: T('מקריא/ה (5 דק׳)', 'Reader (5 min)'),
         isBookReading: true,
         bookPage: entry.pageNum || null,
         lines: cleanLines.slice(p, p + LINES_PER_SLIDE)
@@ -1265,7 +1571,96 @@ function clearLiveBookSlides() {
 }
 
 /* ======================== BUILD AUTOMATIC PRESENTATION DECK ======================== */
+function buildDefaultEnglishDeck() {
+  return {
+    title: 'ACA / 12-Step Meeting · Loving Parent Format (English)',
+    payboxUrl: STATE.payboxUrl,
+    driveFolderUrl: STATE.driveFolderUrl || '',
+    slides: [
+      {
+        kicker: 'Slide 1 · Opening & Serenity Prayer',
+        title: 'Welcome to Our 12-Step & Loving Parent Meeting',
+        timerSec: 30, timerLabel: 'Moment of Silence',
+        lines: [
+          'Hello, my name is _________ and I am your meeting chair today.',
+          'Please join me in a brief moment of silence, followed by the Serenity Prayer:',
+          '“God, grant me the serenity to accept the things I cannot change,',
+          'Courage to change the things I can,',
+          'And wisdom to know the difference.”'
+        ]
+      },
+      {
+        kicker: 'Slide 2 · Safety & Anonymity',
+        title: 'Creating a Safe, Welcoming Room Together',
+        lines: [
+          'In the spirit of connection and safety, feel free to turn your camera on briefly if comfortable so we can welcome you.',
+          'Please keep your microphone muted whenever you are not reading or sharing.',
+          'Who you see here and what you hear here, let it stay here.'
+        ]
+      },
+      {
+        kicker: 'Slide 3 · Group Readings (Traditions & Steps)',
+        title: 'Opening Readings from Your Group’s Literature',
+        lines: [
+          'This open-source app contains zero copyrighted fellowship literature (Traditions 6 & 11).',
+          'Volunteers may read the 12 Traditions, Steps, or Problem from your group’s own licensed copy,',
+          'or click “+ Add My Group Format” to paste/upload your exact weekly group script once and save it locally.'
+        ]
+      },
+      {
+        kicker: 'Slide 4 · Shared Book Reading (15 min · 3×5)',
+        title: 'Group Literature Reading (Book-to-Slides)',
+        timerSec: 300, timerLabel: 'Reader (5 min)',
+        isBookIntro: true,
+        lines: [
+          'We now read together from our group’s licensed book for 15 minutes (3 volunteer readers × 5 minutes each).',
+          '🔖 Active Bookmark: ' + STATE.bookBookmark,
+          LIVE_BOOK_SLIDES.length
+            ? `📖 ${LIVE_BOOK_SLIDES.length} reading slides are loaded — advance right (→) and tap “🎙️ Follow” to track the reader live.`
+            : 'Who would like to give service as our first reader, and who can be our spiritual timekeeper?'
+        ]
+      },
+      ...LIVE_BOOK_SLIDES,
+      {
+        kicker: 'Slide 5 · Sharing Guidelines & Safety',
+        title: 'Open Sharing · Spiritual Timekeeper (3 Minutes)',
+        isSharing: true,
+        timerSec: 180, timerLabel: 'Sharing Timer (3 min)',
+        lines: [
+          'Please let us know you are done by saying “Thank you for listening” or “I’m complete.”',
+          'Speak in the first person (“I, me, my”) and keep microphones muted while others share.',
+          'No crosstalk—we do not comment on, advise, or react (including Zoom emoji reactions) to another person’s share.',
+          'We listen with warmth and without judgment. Everything shared in this meeting stays in this meeting.'
+        ]
+      },
+      {
+        kicker: 'Slide 6 · 7th Tradition & Announcements',
+        title: 'Closing Shares · 7th Tradition & Group News',
+        qrUrl: STATE.payboxUrl,
+        lines: [
+          'Every 12-Step group is fully self-supporting through our own voluntary contributions, declining outside contributions.',
+          'Newcomers are our guests—please feel zero obligation to contribute today.',
+          'Are there any group announcements, service openings, or fellowship updates?'
+        ]
+      },
+      {
+        kicker: 'Slide 7 · Closing · Serenity Prayer',
+        title: 'Let Us Close Together with the Serenity Prayer',
+        serenityHero: true,
+        lines: [
+          '“God, grant me the serenity',
+          'to accept the things I cannot change,',
+          'courage to change the things I can,',
+          'and wisdom to know the difference.”',
+          'Thank you to everyone who gave service today. Keep coming back—it works if you work it! 💛'
+        ]
+      }
+    ]
+  };
+}
+
 function buildDefaultThursdayDeck() {
+  if (isEn()) return buildDefaultEnglishDeck();
   const isTony = STATE.alternateMode === 'tonyA';
   return {
     title: 'פורמט פגישת ACA – מדריך להורה האוהב · חמישי 19:00',
@@ -1615,19 +2010,495 @@ const FELLOWSHIP_FORMAT_TEMPLATES = {
   }
 };
 
+const FELLOWSHIP_FORMAT_TEMPLATES_EN = {
+  AA: {
+    name: 'AA Group · Classic Meeting Format',
+    source: `Opening & Moment of Silence
+Welcome to this meeting of Alcoholics Anonymous (AA). My name is _________ and I am an alcoholic and your chair today.
+Please join me in a moment of silence, followed by the Serenity Prayer:
+“God, grant me the serenity to accept the things I cannot change, courage to change the things I can, and wisdom to know the difference.”
+
+---
+
+Welcome & Anonymity
+Alcoholics Anonymous is a fellowship of people who share their experience, strength, and hope with each other to solve their common problem.
+Please keep your microphone muted when not sharing. Who you see here and what you hear here, let it stay here.
+
+---
+
+Book Reading (Group Literature)
+We now read from our group’s licensed literature (load your local PDF / Word / TXT copy here for live voice-tracked slides).
+Who would like to volunteer to read for 5 minutes?
+
+---
+
+Sharing (3 minutes · No Crosstalk)
+The meeting is now open for 3-minute shares using “I” statements.
+No crosstalk, no advice, and no judgment. When finished, please say “Thank you for listening.”
+
+---
+
+Tradition 7 & Group Announcements
+Every AA group ought to be fully self-supporting, declining outside contributions. Newcomers are welcome as our guests.
+Are there any sobriety milestones, service openings, or group announcements?
+
+---
+
+Closing · Serenity Prayer
+Thank you to all who gave service and attended today.
+Keep coming back—it works if you work it! 💛`
+  },
+  OA: {
+    name: 'OA Group · Overeaters Anonymous',
+    source: `Opening & Moment of Silence
+Welcome to this Overeaters Anonymous (OA) meeting. My name is _________ and I am your chair today.
+Please join me in a moment of silence, followed by the Serenity Prayer.
+
+---
+
+Welcome & Safety
+Overeaters Anonymous is a fellowship of individuals who, through shared experience, strength, and hope, are recovering from compulsive overeating.
+Please honor anonymity and keep microphones muted while listening.
+
+---
+
+Literature Reading
+We now read together from our group’s OA literature (you can load your local PDF / Word copy here for live voice tracking).
+Who would like to volunteer to read for 5 minutes?
+
+---
+
+Sharing (3 minutes · “I” Statements)
+Open sharing is now open (3 minutes per share). We speak from personal experience with no crosstalk.
+When complete, please say “Thank you for listening.”
+
+---
+
+Tradition 7 & Announcements
+In keeping with Tradition 7, we are self-supporting through our own contributions.
+Are there any newcomers who wish to share their first name so we may welcome you, or any group announcements?
+
+---
+
+Closing · Serenity Prayer
+Thank you for your presence and service. Let us close together with the Serenity Prayer—keep coming back! 💛`
+  },
+  NA: {
+    name: 'NA Group · Narcotics Anonymous',
+    source: `Opening & Moment of Silence
+Hello, my name is _________ and I am an addict. Welcome to this Narcotics Anonymous (NA) meeting.
+Let us open with a moment of silence for the addict who still suffers, followed by the Serenity Prayer.
+
+---
+
+Newcomers & Clean Time
+Is anyone attending their very first NA meeting or returning today? We would love to welcome you by first name only.
+Let us celebrate clean time milestones—every clean day is a miracle.
+
+---
+
+Literature Reading
+We now read from our group’s NA literature (load your local PDF / Word copy here for live voice-tracked slides).
+Who would like to read for 5 minutes?
+
+---
+
+Sharing (3 minutes · Safe Space)
+The floor is open for 3-minute shares. Please use “I” statements with no crosstalk or interruptions.
+What is shared here stays here.
+
+---
+
+Tradition 7 & Announcements
+There are no dues or fees for NA membership—we are self-supporting through Tradition 7.
+Are there any service needs or fellowship announcements?
+
+---
+
+Closing · Serenity Prayer
+Please unmute if you wish to close with the Serenity Prayer. Keep coming back—it works! 💛`
+  },
+  'Al-Anon': {
+    name: 'Al-Anon Family Group',
+    source: `Opening & Moment of Silence
+Welcome to this Al-Anon Family Group meeting. My name is _________ and I am your chair today.
+Please join me in a moment of silence followed by the Serenity Prayer.
+
+---
+
+Welcome & Anonymity
+Al-Anon is a fellowship of relatives and friends of alcoholics who share their experience, strength, and hope.
+We guard anonymity carefully: whom you see here, what you hear here, when you leave here, let it stay here.
+
+---
+
+Literature Reading
+We now read from our group’s daily reader or conference-approved literature (load your local copy here for slide tracking).
+Who would like to read for 5 minutes?
+
+---
+
+Sharing (3 minutes · Focus on Ourselves)
+The meeting is now open for 3-minute shares. We keep the focus on ourselves rather than others, with no advice and no crosstalk.
+
+---
+
+Tradition 7 & Announcements
+In accordance with Tradition 7, every Al-Anon group is fully self-supporting.
+Are there any group announcements or open service positions?
+
+---
+
+Closing · Serenity Prayer
+Thank you for sharing and listening. Let us close with the Serenity Prayer—keep coming back! 💛`
+  },
+  CoDA: {
+    name: 'CoDA · Codependents Anonymous',
+    source: `Opening & Moment of Silence
+Welcome to this CoDA (Codependents Anonymous) meeting. My name is _________ and I am your chair today.
+Let us pause for a moment of silence and say the Serenity Prayer together.
+
+---
+
+Welcome & Safety Boundaries
+We meet to develop healthy and loving relationships—starting with ourselves.
+We listen without fixing, advising, or crosstalk, using “I” statements and full anonymity.
+
+---
+
+Literature Reading
+We now read from our group’s CoDA literature (load your local PDF / Word file here for live voice-tracked slides).
+Who would like to volunteer to read for 5 minutes?
+
+---
+
+Sharing (3 minutes · Safe Space)
+Sharing is open for 3 minutes per person. When done, please say “Thank you for listening.”
+
+---
+
+Tradition 7 & Announcements
+Every CoDA group is fully self-supporting through member contributions (newcomers are exempt).
+Are there any fellowship announcements today?
+
+---
+
+Closing · Serenity Prayer
+Thank you to all who gave service and joined today. Let us close with the Serenity Prayer—keep coming back! 💛`
+  },
+  ACA: {
+    name: 'ACA Group · Custom Format',
+    source: `Opening & Moment of Silence
+Hello, my name is _________ and I am an Adult Child and your chair today.
+Please join me in a moment of silence followed by the Serenity Prayer.
+
+---
+
+Welcome & Safety
+In ACA we meet to share our experience of growing up in an alcoholic or otherwise dysfunctional home, and our journey of becoming our own Loving Parent.
+Please keep microphones muted while listening and uphold full anonymity.
+
+---
+
+Book Reading (15 minutes · 3×5)
+We now read from our group’s licensed ACA literature (load your own local PDF / Word copy here to generate voice-tracked slides).
+Who would like to read for 5 minutes?
+
+---
+
+Sharing (3 minutes · No Crosstalk)
+Safety boundaries: “I” statements, zero crosstalk (including Zoom emoji reactions), no advice, and no criticism.
+
+---
+
+Tradition 7 & Announcements
+In keeping with Tradition 7, every ACA group is fully self-supporting.
+Are there any ACA announcements or open service roles for next week?
+
+---
+
+Closing · Serenity Prayer
+Thank you to everyone who gave service today. Let us close with the Serenity Prayer—keep coming back, it works! 💛`
+  },
+  blank: {
+    name: '12-Step Group · Custom Format',
+    source: `Opening & Moment of Silence
+Write your group’s opening script here...
+
+---
+
+Book Reading
+Your group’s reading station (you can also load a local PDF/Word book here for live voice tracking).
+
+---
+
+Sharing (3 minutes)
+Your group’s sharing and safety boundaries...
+
+---
+
+Tradition 7 & Announcements
+Your group’s 7th Tradition note and announcements...
+
+---
+
+Closing · Serenity Prayer
+Your group’s closing lines 💛`
+  }
+};
+
 function getActiveGroupFormatObj() {
   if (!Array.isArray(STATE.groupFormats)) STATE.groupFormats = [];
   if (!STATE.activeFormatId || STATE.activeFormatId === 'default-thursday') return null;
   return STATE.groupFormats.find(f => f.id === STATE.activeFormatId) || null;
 }
 
+function getActiveGroupMeta() {
+  const activeCustom = getActiveGroupFormatObj();
+  if (activeCustom) {
+    return {
+      title: activeCustom.name || '',
+      zoomUrl: activeCustom.zoomUrl || '',
+      zoomId: activeCustom.zoomId || '',
+      zoomPass: activeCustom.zoomPass || '',
+      dayOfWeek: activeCustom.dayOfWeek !== undefined ? Number(activeCustom.dayOfWeek) : 4,
+      startTime: activeCustom.startTime || '19:00',
+      chairSignupUrl: activeCustom.chairSignupUrl || '',
+      whatsappGroupUrl: activeCustom.whatsappGroupUrl || '',
+      serviceWaUrl: activeCustom.serviceWaUrl || '',
+      driveFolderUrl: activeCustom.driveFolderUrl || '',
+      exercisesUrl: activeCustom.exercisesUrl || '',
+      payboxUrl: activeCustom.payboxUrl || '',
+      conscienceDate: activeCustom.conscienceDate || ''
+    };
+  }
+  if (STATE.customDeck?.groupMeta) {
+    return {
+      title: STATE.customDeck.title || '',
+      dayOfWeek: 4,
+      startTime: '19:00',
+      ...STATE.customDeck.groupMeta,
+      driveFolderUrl: STATE.customDeck.driveFolderUrl || STATE.customDeck.groupMeta.driveFolderUrl || '',
+      payboxUrl: STATE.customDeck.payboxUrl || STATE.customDeck.groupMeta.payboxUrl || ''
+    };
+  }
+  const m = STATE.defaultGroupMeta || {};
+  return {
+    title: T('פגישת ACA · מדריך להורה האוהב · חמישי 19:00', 'ACA / 12-Step Meeting · Loving Parent'),
+    zoomUrl: m.zoomUrl || '',
+    zoomId: m.zoomId || '',
+    zoomPass: m.zoomPass || '',
+    dayOfWeek: m.dayOfWeek !== undefined ? Number(m.dayOfWeek) : 4,
+    startTime: m.startTime || '19:00',
+    chairSignupUrl: m.chairSignupUrl || '',
+    whatsappGroupUrl: m.whatsappGroupUrl || '',
+    serviceWaUrl: m.serviceWaUrl || '',
+    driveFolderUrl: STATE.driveFolderUrl || '',
+    exercisesUrl: m.exercisesUrl || '',
+    payboxUrl: STATE.payboxUrl || '',
+    conscienceDate: m.conscienceDate || ''
+  };
+}
+
+function nextOccurrenceDates(dayOfWeek, startTime) {
+  const [hh, mm] = (startTime || '19:00').split(':').map(n => parseInt(n, 10) || 0);
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+  let diff = (dayOfWeek - d.getDay() + 7) % 7;
+  if (diff === 0 && d <= now) diff = 7;
+  d.setDate(d.getDate() + diff);
+  const end = new Date(d.getTime() + 60 * 60 * 1000);
+  return { start: d, end };
+}
+function fmtCalStamp(dt) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+}
+const ICS_DAYS = ['SU','MO','TU','WE','TH','FR','SA'];
+const DAY_NAMES_HE = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const DAY_NAMES_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function buildCalendarDetails(m) {
+  const lines = [];
+  if (m.zoomUrl) lines.push(T('קישור לזום: ', 'Zoom Link: ') + m.zoomUrl);
+  if (m.zoomId) lines.push(T('מספר פגישה: ', 'Meeting ID: ') + m.zoomId);
+  if (m.zoomPass) lines.push(T('סיסמה: ', 'Passcode: ') + m.zoomPass);
+  if (m.chairSignupUrl) lines.push(T('רישום להנחיה: ', 'Chair Signup: ') + m.chairSignupUrl);
+  if (m.payboxUrl) lines.push(T('מסורת 7: ', '7th Tradition: ') + m.payboxUrl);
+  if (m.driveFolderUrl) lines.push(T('ספרות הקבוצה: ', 'Literature: ') + m.driveFolderUrl);
+  return lines.join('\n');
+}
+
+function openGoogleCalendarForGroup() {
+  const m = getActiveGroupMeta();
+  const { start, end } = nextOccurrenceDates(m.dayOfWeek, m.startTime);
+  const byDay = ICS_DAYS[m.dayOfWeek] || 'TH';
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: m.title || T('פגישת 12 צעדים בזום', '12-Step Zoom Meeting'),
+    dates: `${fmtCalStamp(start)}/${fmtCalStamp(end)}`,
+    recur: `RRULE:FREQ=WEEKLY;BYDAY=${byDay}`,
+    location: m.zoomUrl || 'Zoom',
+    details: buildCalendarDetails(m)
+  });
+  window.open('https://calendar.google.com/calendar/render?' + params.toString(), '_blank', 'noopener');
+}
+
+function downloadIcsForGroup() {
+  const m = getActiveGroupMeta();
+  const { start, end } = nextOccurrenceDates(m.dayOfWeek, m.startTime);
+  const byDay = ICS_DAYS[m.dayOfWeek] || 'TH';
+  const escIcs = s => String(s || '').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Meeting & Recovery Companion//EN',
+    'BEGIN:VEVENT',
+    `UID:lpc-${Date.now()}@local`,
+    `DTSTAMP:${fmtCalStamp(new Date())}Z`,
+    `DTSTART:${fmtCalStamp(start)}`,
+    `DTEND:${fmtCalStamp(end)}`,
+    `RRULE:FREQ=WEEKLY;BYDAY=${byDay}`,
+    `SUMMARY:${escIcs(m.title || T('פגישת 12 צעדים בזום', '12-Step Zoom Meeting'))}`,
+    `LOCATION:${escIcs(m.zoomUrl || 'Zoom')}`,
+    `DESCRIPTION:${escIcs(buildCalendarDetails(m))}`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'weekly-12step-meeting.ics';
+  a.click();
+  toast(T('📅 קובץ יומן שבועי (.ics) הורד — עובד באייפון, אנדרואיד, Mac ו־Outlook!', '📅 Recurring weekly calendar file (.ics) downloaded!'));
+}
+
+function copyZoomDetails() {
+  const m = getActiveGroupMeta();
+  const parts = [];
+  if (m.zoomUrl) parts.push(T('🌸 קישור לזום: ', '🌸 Zoom Link: ') + m.zoomUrl);
+  if (m.zoomId) parts.push(T('מספר פגישה: ', 'Meeting ID: ') + m.zoomId);
+  if (m.zoomPass) parts.push(T('סיסמה: ', 'Passcode: ') + m.zoomPass);
+  if (!parts.length) { toggleGroupLinksEditor(true); toast(T('הוסיפי קודם את פרטי הזום של הקבוצה', 'Add your group Zoom details first')); return; }
+  navigator.clipboard?.writeText(parts.join('\n')).catch(()=>{});
+  toast(T('📋 פרטי הזום הועתקו ללוח!', '📋 Zoom details copied!'));
+}
+
+function copyGroupCardForWhatsApp() {
+  const m = getActiveGroupMeta();
+  const dayStr = isEn() ? (DAY_NAMES_EN[m.dayOfWeek] || 'Thursday') : ('יום ' + (DAY_NAMES_HE[m.dayOfWeek] || 'חמישי'));
+  const lines = [
+    `💛 ${m.title || T('פגישת 12 צעדים', '12-Step Meeting')} · ${dayStr} ${m.startTime || ''}`,
+    ''
+  ];
+  if (m.zoomUrl) lines.push(T('🎥 קישור לזום: ', '🎥 Zoom Link: ') + m.zoomUrl);
+  if (m.zoomId) lines.push(T('מספר פגישה: ', 'Meeting ID: ') + m.zoomId + (m.zoomPass ? T(' · סיסמה: ', ' · Passcode: ') + m.zoomPass : ''));
+  if (m.chairSignupUrl) lines.push(T('✋ להרשמה להנחיה / שירות: ', '✋ Chair / Service Signup: ') + m.chairSignupUrl);
+  if (m.serviceWaUrl) lines.push(T('🤝 קבוצת שירות לפגישה: ', '🤝 Service Chat: ') + m.serviceWaUrl);
+  if (m.whatsappGroupUrl) lines.push(T('💬 הזמנה לקבוצת הווטסאפ: ', '💬 Group WhatsApp: ') + m.whatsappGroupUrl);
+  if (m.conscienceDate) lines.push(T('🗳️ מועד המצפון הבא: ', '🗳️ Next Group Conscience: ') + m.conscienceDate);
+  if (m.payboxUrl) lines.push(T('🙏 מסורת 7: ', '🙏 7th Tradition: ') + m.payboxUrl);
+  if (m.driveFolderUrl) lines.push(T('📖 ספרות הקבוצה: ', '📖 Group Literature: ') + m.driveFolderUrl);
+  if (m.exercisesUrl) lines.push(T('🎧 תרגולים מונחים: ', '🎧 Guided Exercises: ') + m.exercisesUrl);
+  navigator.clipboard?.writeText(lines.join('\n')).catch(()=>{});
+  toast(T('📋 כרטיס הקישורים של הקבוצה הועתק מוכן לווטסאפ!', '📋 Full group links card copied for WhatsApp!'));
+}
+
+function toggleGroupLinksEditor(forceState) {
+  const box = document.getElementById('groupLinksEditor');
+  if (!box) return;
+  const open = forceState !== undefined ? forceState : (box.style.display === 'none');
+  if (open) {
+    const m = getActiveGroupMeta();
+    document.getElementById('gleZoomUrl').value = m.zoomUrl || '';
+    document.getElementById('gleZoomId').value = m.zoomId || '';
+    document.getElementById('gleZoomPass').value = m.zoomPass || '';
+    document.getElementById('gleDay').value = String(m.dayOfWeek ?? 4);
+    document.getElementById('gleTime').value = m.startTime || '19:00';
+    document.getElementById('gleChairUrl').value = m.chairSignupUrl || '';
+    document.getElementById('gleWaGroup').value = m.whatsappGroupUrl || '';
+    document.getElementById('gleWaService').value = m.serviceWaUrl || '';
+    document.getElementById('gleDrive').value = m.driveFolderUrl || '';
+    document.getElementById('gleExercises').value = m.exercisesUrl || '';
+    document.getElementById('glePaybox').value = m.payboxUrl || '';
+    document.getElementById('gleConscience').value = m.conscienceDate || '';
+  }
+  box.style.display = open ? 'block' : 'none';
+}
+
+function saveGroupLinksEditor() {
+  const meta = {
+    zoomUrl: document.getElementById('gleZoomUrl').value.trim(),
+    zoomId: document.getElementById('gleZoomId').value.trim(),
+    zoomPass: document.getElementById('gleZoomPass').value.trim(),
+    dayOfWeek: parseInt(document.getElementById('gleDay').value, 10) || 0,
+    startTime: document.getElementById('gleTime').value || '19:00',
+    chairSignupUrl: document.getElementById('gleChairUrl').value.trim(),
+    whatsappGroupUrl: document.getElementById('gleWaGroup').value.trim(),
+    serviceWaUrl: document.getElementById('gleWaService').value.trim(),
+    driveFolderUrl: document.getElementById('gleDrive').value.trim(),
+    exercisesUrl: document.getElementById('gleExercises').value.trim(),
+    payboxUrl: document.getElementById('glePaybox').value.trim(),
+    conscienceDate: document.getElementById('gleConscience').value.trim()
+  };
+  const activeCustom = getActiveGroupFormatObj();
+  if (activeCustom) {
+    Object.assign(activeCustom, meta);
+  } else {
+    STATE.defaultGroupMeta = { ...(STATE.defaultGroupMeta || {}), ...meta };
+    STATE.driveFolderUrl = meta.driveFolderUrl;
+    if (meta.payboxUrl !== undefined) STATE.payboxUrl = meta.payboxUrl;
+  }
+  saveState();
+  toggleGroupLinksEditor(false);
+  renderMeeting();
+  updateShareLinkPreview();
+  toast(T('✅ קישורי הזום, היומן וההנחיה נשמרו מקומית לקבוצה זו!', '✅ Group Zoom, Calendar & Chair Signup links saved locally!'));
+}
+
+function renderGroupQuickHub() {
+  const hub = document.getElementById('groupQuickHub');
+  if (!hub) return;
+  const m = getActiveGroupMeta();
+  const dayLabel = isEn() ? (DAY_NAMES_EN[m.dayOfWeek] || 'Thursday') : ('יום ' + (DAY_NAMES_HE[m.dayOfWeek] || 'חמישי'));
+  const hasAnyLink = Boolean(m.zoomUrl || m.chairSignupUrl || m.whatsappGroupUrl || m.serviceWaUrl || m.exercisesUrl || m.conscienceDate);
+
+  const btns = [];
+  if (m.zoomUrl) {
+    btns.push(`<a class="btn sm primary" href="${m.zoomUrl}" target="_blank" rel="noopener">🎥 ${T('כניסה לזום', 'Join Zoom')}</a>`);
+    if (m.zoomId || m.zoomPass) {
+      btns.push(`<button type="button" class="btn sm" onclick="copyZoomDetails()" title="${T('העתק פרטי זום', 'Copy Zoom details')}">📋 ${m.zoomId ? 'ID: ' + m.zoomId : ''}${m.zoomPass ? T(' · סיסמה: ', ' · Pass: ') + m.zoomPass : ''}</button>`);
+    }
+  }
+  btns.push(`<button type="button" class="btn sm" onclick="openGoogleCalendarForGroup()">📅 ${T('ליומן Google', 'Google Calendar')} (${dayLabel} ${m.startTime})</button>`);
+  btns.push(`<button type="button" class="btn sm" onclick="downloadIcsForGroup()">⬇ ${T('יומן (.ics)', 'Calendar (.ics)')}</button>`);
+  if (m.chairSignupUrl) btns.push(`<a class="btn sm warm" href="${m.chairSignupUrl}" target="_blank" rel="noopener">✋ ${T('רישום להנחיה', 'Chair Signup')}</a>`);
+  if (m.serviceWaUrl) btns.push(`<a class="btn sm" href="${m.serviceWaUrl}" target="_blank" rel="noopener">🤝 ${T('קבוצת שירות', 'Service Chat')}</a>`);
+  if (m.whatsappGroupUrl) btns.push(`<a class="btn sm" href="${m.whatsappGroupUrl}" target="_blank" rel="noopener">💬 ${T('קבוצת ווטסאפ', 'Group Chat')}</a>`);
+  if (m.driveFolderUrl) btns.push(`<a class="btn sm" href="${m.driveFolderUrl}" target="_blank" rel="noopener">📖 ${T('ספרות', 'Literature')}</a>`);
+  if (m.exercisesUrl) btns.push(`<a class="btn sm" href="${m.exercisesUrl}" target="_blank" rel="noopener">🎧 ${T('תרגולים מונחים', 'Guided Exercises')}</a>`);
+  if (m.conscienceDate) btns.push(`<span class="pill warm" style="font-size:11.5px;">🗳️ ${T('מצפון הבא: ', 'Next Conscience: ')}${m.conscienceDate}</span>`);
+
+  hub.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+        ${btns.join('')}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${hasAnyLink ? `<button type="button" class="btn sm" onclick="copyGroupCardForWhatsApp()">📋 ${T('העתק קישורים לווטסאפ', 'Copy Links Card')}</button>` : ''}
+        <button type="button" class="btn sm ${hasAnyLink ? '' : 'primary'}" onclick="toggleGroupLinksEditor()">⚙️ ${hasAnyLink ? T('ערוך קישורי זום/הנחיה', 'Edit Zoom & Links') : T('+ הוסף קישור זום, יומן ורישום להנחיה', '+ Add Zoom, Calendar & Chair Signup')}</button>
+      </div>
+    </div>`;
+}
+
 function getActiveDeck() {
   const activeCustom = getActiveGroupFormatObj();
+  const groupMeta = getActiveGroupMeta();
   if (activeCustom) {
     const deck = parseRawFormatToDeck(activeCustom.name, activeCustom.source, {
       payboxUrl: activeCustom.payboxUrl || '',
       driveFolderUrl: activeCustom.driveFolderUrl || ''
     });
+    deck.groupMeta = groupMeta;
     if (LIVE_BOOK_SLIDES.length) {
       const bookIdx = deck.slides.findIndex(s => s.isBookIntro);
       const insertAt = bookIdx >= 0 ? bookIdx + 1 : Math.min(2, deck.slides.length);
@@ -1635,7 +2506,9 @@ function getActiveDeck() {
     }
     return deck;
   }
-  return STATE.customDeck || buildDefaultThursdayDeck();
+  const base = STATE.customDeck || buildDefaultThursdayDeck();
+  if (!base.groupMeta) base.groupMeta = groupMeta;
+  return base;
 }
 
 /* ======================== AUTO-CONVERTER FROM ANY FORMAT TEXT ======================== */
@@ -1645,18 +2518,18 @@ function parseRawFormatToDeck(title, rawText, opts = {}) {
   const blocks = (rawText || '').split(/\n\s*---\s*\n|\n{2,}/).map(b => b.trim()).filter(Boolean);
   const slides = blocks.map((blk, i) => {
     const rawLines = blk.split('\n').map(l => l.trim()).filter(Boolean);
-    const heading = rawLines[0] || `שקופית ${i + 1}`;
+    const heading = rawLines[0] || T(`שקופית ${i + 1}`, `Slide ${i + 1}`);
     const bodyLines = rawLines.length > 1 ? rawLines.slice(1) : [heading];
     let timerSec = 0, timerLabel = '';
-    const isSharing = /שיתופים|חלק השיתופים|גבולות המוגנות|3\s*דקות/.test(blk);
-    const isBookIntro = /קריאה בספר|קריאה בספרות|ספרות הקבוצה|המדריך להורה/.test(blk);
-    const isTrad7 = /מסורת\s*7|פייבוקס|paybox|ביט/i.test(blk);
-    const isSerenityEnd = i === blocks.length - 1 && /תפילת השלווה|סיום/.test(blk);
-    if (isBookIntro || /15\s*דקות|5\s*דקות/.test(blk)) { timerSec = 300; timerLabel = 'טיימר קריאה (5 דק׳)'; }
-    else if (isSharing) { timerSec = 180; timerLabel = 'טיימר שיתוף (3 דק׳)'; }
-    else if (/רגע של שקט/.test(blk)) { timerSec = 30; timerLabel = 'רגע של שקט'; }
+    const isSharing = /שיתופים|חלק השיתופים|גבולות המוגנות|3\s*דקות|sharing|shares|cross[\s-]*talk|3\s*min/i.test(blk);
+    const isBookIntro = /קריאה בספר|קריאה בספרות|ספרות הקבוצה|המדריך להורה|book\s*reading|literature\s*reading|group\s*literature/i.test(blk);
+    const isTrad7 = /מסורת\s*7|פייבוקס|paybox|ביט|tradition\s*7|seventh\s*tradition|venmo|paypal|zelle/i.test(blk);
+    const isSerenityEnd = i === blocks.length - 1 && /תפילת השלווה|סיום|serenity\s*prayer|closing/i.test(blk);
+    if (isBookIntro || /15\s*דקות|5\s*דקות|15\s*min|5\s*min/i.test(blk)) { timerSec = 300; timerLabel = T('טיימר קריאה (5 דק׳)', 'Reading Timer (5 min)'); }
+    else if (isSharing) { timerSec = 180; timerLabel = T('טיימר שיתוף (3 דק׳)', 'Sharing Timer (3 min)'); }
+    else if (/רגע של שקט|moment\s*of\s*silence/i.test(blk)) { timerSec = 30; timerLabel = T('רגע של שקט', 'Moment of Silence'); }
     return {
-      kicker: `תחנה ${i + 1} מתוך ${blocks.length}`,
+      kicker: T(`תחנה ${i + 1} מתוך ${blocks.length}`, `Station ${i + 1} of ${blocks.length}`),
       title: heading.slice(0, 76),
       lines: bodyLines,
       timerSec: timerSec || undefined,
@@ -1665,10 +2538,10 @@ function parseRawFormatToDeck(title, rawText, opts = {}) {
       isBookIntro,
       qrUrl: (isTrad7 && payboxUrl) ? payboxUrl : undefined,
       serenityHero: isSerenityEnd,
-      popcorn: /פופקורן|הבטחות/.test(blk)
+      popcorn: /פופקורן|הבטחות|popcorn|promises/i.test(blk)
     };
   });
-  return { title: title || 'מצגת פגישה', payboxUrl, driveFolderUrl, slides };
+  return { title: title || T('מצגת פגישה', 'Meeting Presentation'), payboxUrl, driveFolderUrl, slides };
 }
 
 let EDITING_GROUP_FORMAT_ID = null;
@@ -1680,7 +2553,7 @@ function renderGroupFormatSwitcher() {
   if (pill) {
     pill.textContent = activeObj
       ? activeObj.name
-      : (STATE.customDeck ? STATE.customDeck.title : 'פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00');
+      : (STATE.customDeck ? STATE.customDeck.title : T('פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00', 'ACA / 12-Step Meeting · Loving Parent Format (Default)'));
   }
   const editBtn = document.getElementById('editActiveFormatBtn');
   const delBtn = document.getElementById('deleteActiveFormatBtn');
@@ -1690,13 +2563,14 @@ function renderGroupFormatSwitcher() {
   const bar = document.getElementById('groupFormatsChips');
   if (!bar) return;
   const items = [
-    { id: 'default-thursday', label: 'ACA · חמישי 19:00 (ברירת מחדל)' },
+    { id: 'default-thursday', label: T('ACA · חמישי 19:00 (ברירת מחדל)', 'ACA · Loving Parent (Default)') },
     ...STATE.groupFormats.map(f => ({ id: f.id, label: f.name }))
   ];
   bar.innerHTML = items.map(it => {
     const on = (STATE.activeFormatId || 'default-thursday') === it.id;
     return `<button type="button" class="step-chip ${on ? 'active' : ''}" style="padding:5px 12px;font-size:12px;" onclick="selectGroupFormat('${it.id}')">${it.label}</button>`;
   }).join('');
+  renderGroupQuickHub();
 }
 
 function selectGroupFormat(id) {
@@ -1708,7 +2582,7 @@ function selectGroupFormat(id) {
   renderConverterStatus();
   updateShareLinkPreview();
   const activeObj = getActiveGroupFormatObj();
-  toast(activeObj ? `עברנו לפורמט: ${activeObj.name}` : 'עברנו לפורמט חמישי 19:00');
+  toast(activeObj ? T(`עברנו לפורמט: ${activeObj.name}`, `Switched to: ${activeObj.name}`) : T('עברנו לפורמט ברירת המחדל', 'Switched to default format'));
 }
 
 function openGroupFormatBuilder(editId) {
@@ -1719,14 +2593,14 @@ function openGroupFormatBuilder(editId) {
   if (editId) {
     const f = (STATE.groupFormats || []).find(x => x.id === editId);
     if (f) {
-      head.textContent = '✏️ עריכת פורמט הקבוצה: ' + f.name;
+      head.textContent = T('✏️ עריכת פורמט הקבוצה: ', '✏️ Edit Group Format: ') + f.name;
       document.getElementById('gfbName').value = f.name;
       document.getElementById('gfbPaybox').value = f.payboxUrl || '';
       document.getElementById('gfbDrive').value = f.driveFolderUrl || '';
       document.getElementById('gfbSource').value = f.source || '';
     }
   } else {
-    head.textContent = '✨ הוספת פורמט אישי לקבוצה שלך (ב־30 שניות)';
+    head.textContent = T('✨ הוספת פורמט אישי לקבוצה שלך (ב־30 שניות)', '✨ Add Your Group’s Custom Format (30 sec)');
     document.getElementById('gfbName').value = '';
     document.getElementById('gfbPaybox').value = '';
     document.getElementById('gfbDrive').value = '';
@@ -1743,11 +2617,12 @@ function closeGroupFormatBuilder() {
 }
 
 function applyStarterTemplate(key) {
-  const tpl = FELLOWSHIP_FORMAT_TEMPLATES[key];
+  const bank = isEn() ? FELLOWSHIP_FORMAT_TEMPLATES_EN : FELLOWSHIP_FORMAT_TEMPLATES;
+  const tpl = bank[key];
   if (!tpl) return;
   document.getElementById('gfbName').value = tpl.name;
   document.getElementById('gfbSource').value = tpl.source;
-  toast(`נטענה תבנית ${key} — אפשר לערוך ולהתאים בדיוק לקבוצה שלכם!`);
+  toast(T(`נטענה תבנית ${key} — אפשר לערוך ולהתאים בדיוק לקבוצה שלכם!`, `Loaded ${key} template — customize freely for your group!`));
 }
 
 async function loadFileIntoGroupBuilder(ev) {
@@ -1910,7 +2785,8 @@ function decodeDeckFromHash(str) {
 function buildShareUrl() {
   const deck = getActiveDeck();
   const base = window.location.href.split('#')[0].split('?')[0];
-  return `${base}?present=1#deck=${encodeDeckToHash(deck)}`;
+  const langParam = isEn() ? '&lang=en' : '';
+  return `${base}?present=1${langParam}#deck=${encodeDeckToHash(deck)}`;
 }
 function updateShareLinkPreview() {
   const el = document.getElementById('shareLinkBox');
@@ -1931,10 +2807,14 @@ function shareLinkOnWhatsApp() {
 /* ======================== 1-CLICK STANDALONE HTML5 EXPORTER ======================== */
 function exportStandaloneHtml5() {
   const deck = getActiveDeck();
+  const en = isEn();
   const safeDeckJson = JSON.stringify(deck).replace(/<\/script/gi, '<\\/script');
+  const serenityHtmlExport = en
+    ? '<blockquote style="background:rgba(229,196,115,.14);border:1.5px solid rgba(229,196,115,.45);border-radius:20px;padding:24px;text-align:center;font-size:clamp(22px,3.5vh,38px);font-weight:800;line-height:1.55">“God, grant me the serenity<br/>to accept the things I cannot change,<br/>courage to change the things I can,<br/>and wisdom to know the difference.”</blockquote><div style="text-align:center;font-size:18px;margin-top:12px">Thank you to all who gave service · <strong style="color:#e5c473">Keep coming back — it works! 💛</strong></div>'
+    : '<blockquote style="background:rgba(229,196,115,.14);border:1.5px solid rgba(229,196,115,.45);border-radius:20px;padding:24px;text-align:center;font-size:clamp(22px,3.5vh,38px);font-weight:800;line-height:1.55">״אלי תן בי את השלווה<br/>לקבל את הדברים שאין ביכולתי לשנותם,<br/>האומץ לשנות את אשר ביכולתי,<br/>והתבונה להבחין בין השניים.״</blockquote><div style="text-align:center;font-size:18px;margin-top:12px">תודה לכל נותני השירות הערב · <strong style="color:#e5c473">המשיכו לבוא. זה עובד! 💛</strong></div>';
   const html = `<!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>${deck.title} · מצגת HTML5</title>
+<html lang="${en ? 'en' : 'he'}" dir="${en ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${deck.title} · HTML5</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font-family:'Heebo',system-ui,sans-serif;background:radial-gradient(circle at top right,#1f443a,#122822 60%,#0c1b17);color:#f7f3eb;overflow:hidden}
@@ -1945,23 +2825,23 @@ main{position:relative;flex:1;display:flex;align-items:center;justify-content:ce
 .kicker{font-size:clamp(12px,1.5vh,14px);font-weight:700;color:rgba(229,196,115,.9);margin-bottom:8px;flex-shrink:0}
 h1{margin:0 0 14px;font-size:clamp(24px,4vh,42px);line-height:1.18;flex-shrink:0}
 .bwrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;width:100%}
-.line{padding:clamp(9px,1.5vh,15px) 18px;border-radius:12px;margin:4px 0;background:transparent;border-right:3px solid transparent;color:rgba(247,243,235,.74);font-size:clamp(17px,2.6vh,28px);line-height:1.48;cursor:pointer;transition:.2s}
+.line{padding:clamp(9px,1.5vh,15px) 18px;border-radius:12px;margin:4px 0;background:transparent;border-inline-start:3px solid transparent;color:rgba(247,243,235,.74);font-size:clamp(17px,2.6vh,28px);line-height:1.48;cursor:pointer;transition:.2s}
 .line:hover{background:rgba(255,255,255,.05);color:#fff}
-.line.active{background:rgba(255,255,255,.11);border-right:3px solid #e5c473;color:#fff;font-weight:700}
+.line.active{background:rgba(255,255,255,.11);border-inline-start:3px solid #e5c473;color:#fff;font-weight:700}
 .line.past{opacity:.42}.line.done{opacity:.42;text-decoration:line-through}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .line{margin:0;font-size:clamp(14.5px,2.1vh,21px);padding:8px 13px;line-height:1.4}@media(max-width:760px){main{padding:8px 12px 44px}.slide{width:96vw;height:calc(100vh - 100px)}.g2{grid-template-columns:1fr}}
 .btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:rgba(247,243,235,.88);padding:5px 11px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.15);color:#fff}
 .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(12,27,23,.32);backdrop-filter:blur(8px);color:rgba(255,255,255,.78);font-size:22px;display:grid;place-items:center;cursor:pointer;opacity:.45;transition:.2s}
 .nav:hover{opacity:1;background:rgba(255,255,255,.16);color:#fff}.nav.off{opacity:.14;pointer-events:none}
-.nav.prev{right:12px}.nav.next{left:12px}
+.nav.prev{${en ? 'left:12px' : 'right:12px'}}.nav.next{${en ? 'right:12px' : 'left:12px'}}
 .timer{font-family:monospace;font-size:12.5px;font-weight:700;color:#a7f3d0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.28)}
 </style></head><body>
-<header><div style="display:flex;align-items:center;gap:10px"><strong style="font-size:13px;color:rgba(247,243,235,.86)">${deck.title}</strong><span id="cnt" style="font-size:11.5px;color:rgba(255,255,255,.5)"></span></div><div style="display:flex;gap:6px;align-items:center"><span id="tWrap" class="timer" style="display:none"><span>⏱</span><span id="tDig">03:00</span><button class="btn" style="padding:1px 6px;border:0;background:transparent" onclick="runT()">▶</button><button class="btn" style="padding:1px 5px;border:0;background:transparent" onclick="stopT()">■</button></span><button class="btn" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="מסך מלא">⛶</button></div></header>
+<header><div style="display:flex;align-items:center;gap:10px"><strong style="font-size:13px;color:rgba(247,243,235,.86)">${deck.title}</strong><span id="cnt" style="font-size:11.5px;color:rgba(255,255,255,.5)"></span></div><div style="display:flex;gap:6px;align-items:center"><span id="tWrap" class="timer" style="display:none"><span>⏱</span><span id="tDig">03:00</span><button class="btn" style="padding:1px 6px;border:0;background:transparent" onclick="runT()">▶</button><button class="btn" style="padding:1px 5px;border:0;background:transparent" onclick="stopT()">■</button></span><button class="btn" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="${en ? 'Fullscreen' : 'מסך מלא'}">⛶</button></div></header>
 <div class="bar"><div class="fill" id="fill"></div></div>
-<main><button class="nav prev" id="nPrev" onclick="go(-1)" aria-label="קודמת">›</button><div class="slide" id="card"></div><button class="nav next" id="nNext" onclick="go(1)" aria-label="הבאה">‹</button></main>
+<main><button class="nav prev" id="nPrev" onclick="go(-1)" aria-label="${en ? 'Previous' : 'קודמת'}">${en ? '‹' : '›'}</button><div class="slide" id="card"></div><button class="nav next" id="nNext" onclick="go(1)" aria-label="${en ? 'Next' : 'הבאה'}">${en ? '›' : '‹'}</button></main>
 <script>
-const DECK=${safeDeckJson};let idx=0,li=0,doneSet=new Set(),ti=null,rem=0;
+const DECK=${safeDeckJson};const IS_EN=${en ? 'true' : 'false'};let idx=0,li=0,doneSet=new Set(),ti=null,rem=0;
 function stopT(){clearInterval(ti);ti=null}
 function runT(){stopT();const s=DECK.slides[idx];rem=s.timerSec||180;tick();ti=setInterval(()=>{rem--;tick();if(rem<=0)stopT()},1000)}
 function tick(){document.getElementById('tDig').textContent=String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0')}
@@ -1970,11 +2850,11 @@ document.getElementById('fill').style.width=((idx+1)/DECK.slides.length*100)+'%'
 document.getElementById('nPrev').classList.toggle('off',idx===0);document.getElementById('nNext').classList.toggle('off',idx===DECK.slides.length-1);
 const tw=document.getElementById('tWrap');if(s.timerSec){tw.style.display='inline-flex';rem=s.timerSec;tick();}else tw.style.display='none';
 const qr=s.qrUrl?'<div style="margin-top:16px;text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent(s.qrUrl)+'" style="border-radius:10px;background:#fff;padding:6px"/></div>':'';
-const body=s.serenityHero?'<blockquote style="background:rgba(229,196,115,.14);border:1.5px solid rgba(229,196,115,.45);border-radius:20px;padding:24px;text-align:center;font-size:clamp(22px,3.5vh,38px);font-weight:800;line-height:1.55">״אלי תן בי את השלווה<br/>לקבל את הדברים שאין ביכולתי לשנותם,<br/>האומץ לשנות את אשר ביכולתי,<br/>והתבונה להבחין בין השניים.״</blockquote><div style="text-align:center;font-size:18px;margin-top:12px">תודה לכל נותני השירות הערב · <strong style="color:#e5c473">המשיכו לבוא. זה עובד! 💛</strong></div>':'<div class="'+(s.lines.length>=6?'g2':'')+'">'+s.lines.map((l,i)=>'<div class="line '+(i===0?'active':'')+(s.popcorn&&doneSet.has(i)?' done':'')+'" onclick="hit('+i+')">'+(s.popcorn&&doneSet.has(i)?'✓ ':'')+l+'</div>').join('')+'</div>';
+const body=s.serenityHero?${JSON.stringify(serenityHtmlExport)}:'<div class="'+(s.lines.length>=6?'g2':'')+'">'+s.lines.map((l,i)=>'<div class="line '+(i===0?'active':'')+(s.popcorn&&doneSet.has(i)?' done':'')+'" onclick="hit('+i+')">'+(s.popcorn&&doneSet.has(i)?'✓ ':'')+l+'</div>').join('')+'</div>';
 document.getElementById('card').innerHTML='<div class="kicker">'+(s.kicker||'')+'</div><h1>'+s.title+'</h1><div class="bwrap">'+body+qr+'</div>';}
 function hit(i){const s=DECK.slides[idx];if(s.popcorn){doneSet.has(i)?doneSet.delete(i):doneSet.add(i);render();return;}li=i;document.querySelectorAll('.line').forEach((e,k)=>{e.classList.toggle('active',k===i);e.classList.toggle('past',k<i);})}
 function go(d){const n=idx+d;if(n>=0&&n<DECK.slides.length){idx=n;render()}}
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(1);else if(e.key==='ArrowRight')go(-1);else if(e.code==='Space'){e.preventDefault();const n=DECK.slides[idx].lines.length;hit((li+1)%n)}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(IS_EN?-1:1);else if(e.key==='ArrowRight')go(IS_EN?1:-1);else if(e.code==='Space'){e.preventDefault();const n=DECK.slides[idx].lines.length;hit((li+1)%n)}});
 render();
 <\/script></body></html>`;
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -1982,7 +2862,7 @@ render();
   a.href = URL.createObjectURL(blob);
   a.download = 'meeting-presentation-html5.html';
   a.click();
-  toast('⬇ קובץ מצגת HTML5 עצמאי הורד! אפשר להעלות ל־Google Drive ולפתוח בדאבל-קליק.');
+  toast(T('⬇ קובץ מצגת HTML5 עצמאי הורד! אפשר להעלות ל־Google Drive ולפתוח בדאבל-קליק.', '⬇ Standalone HTML5 presentation downloaded!'));
 }
 
 /* ======================== FULL-SCREEN PRESENTATION CONTROLLER ======================== */
@@ -2055,54 +2935,66 @@ function renderPresentationSlide() {
 
   const au = document.getElementById('presAudio');
   const auWrap = document.getElementById('presAudioWrap');
-  if (s.audio) { auWrap.style.display = 'inline-flex'; au.src = s.audio; }
+  if (s.audio && !isEn()) { auWrap.style.display = 'inline-flex'; au.src = s.audio; }
   else { au.pause(); auWrap.style.display = 'none'; }
   // Auto-save weekly bookmark page while advancing through book reading slides
   if (s.isBookReading && s.bookPage) {
-    STATE.bookBookmark = `עמוד ${s.bookPage} · ${LIVE_BOOK_NAME || 'המדריך להורה האוהב'}`;
+    STATE.bookBookmark = `${T('עמוד ', 'Page ')}${s.bookPage} · ${LIVE_BOOK_NAME || T('המדריך להורה האוהב', 'Group Literature')}`;
     saveState();
   }
 
   // Auto-pause voice follower during Sharing slide (12-Step anonymity!)
   if (s.isSharing && VOICE_FOLLOW_ON) {
     stopVoiceFollow();
-    toast('🔒 האזנה אוטומטית כובתה בחלק השיתופים לשמירה על אנונימיות מלאה');
+    toast(T('🔒 האזנה אוטומטית כובתה בחלק השיתופים לשמירה על אנונימיות מלאה', '🔒 Live voice tracking auto-stopped during Shares to protect anonymity'));
   }
 
   const qrHtml = s.qrUrl
     ? `<div style="margin-top:18px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,0.08);padding:14px;border-radius:16px;">
          <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(s.qrUrl)}" style="border-radius:10px;background:#fff;padding:5px;" width="130" height="130"/>
-         <div style="font-size:15px;">סריקה מהמסך לתרומת מסורת 7 (Paybox)<br/><a href="${s.qrUrl}" target="_blank" style="color:#e5c473;">${s.qrUrl}</a></div>
+         <div style="font-size:15px;">${T('סריקה מהמסך לתרומת מסורת 7', 'Scan for 7th Tradition Contribution')}<br/><a href="${s.qrUrl}" target="_blank" style="color:#e5c473;">${s.qrUrl}</a></div>
        </div>` : '';
 
   const nextSlide = deck.slides[presIdx + 1];
   const isLastBookSlide = Boolean(s.isBookReading && (!nextSlide || !nextSlide.isBookReading));
+  const slideHasHebrew = /[\u0590-\u05FF]/.test((s.lines || []).join(' '));
   const bookToolsHtml = s.isBookIntro
     ? `<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-         <button class="pres-btn" onclick="closePresentation();openTab('meeting');STATE.stageIdx=4;saveState();renderMeeting()">📖 טען עמודי ספר למצגת (PDF / Word / דרייב)</button>
-         ${deck.driveFolderUrl ? `<a href="${deck.driveFolderUrl}" target="_blank" class="pres-btn" style="text-decoration:none;">☁️ פתח ב־Google Drive</a>` : ''}
+         <button class="pres-btn" onclick="closePresentation();openTab('meeting');STATE.stageIdx=${isEn() ? 3 : 4};saveState();renderMeeting()">📖 ${T('טען עמודי ספר למצגת (PDF / Word / דרייב)', 'Load Book Pages to Slides (PDF / Word / Drive)')}</button>
+         ${deck.driveFolderUrl ? `<a href="${deck.driveFolderUrl}" target="_blank" class="pres-btn" style="text-decoration:none;">☁️ ${T('פתח ב־Google Drive', 'Open in Google Drive')}</a>` : ''}
        </div>`
     : s.isBookReading
       ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;opacity:0.78;">
            ${isLastBookSlide && LIVE_BOOK_PDF && LIVE_BOOK_LAST_RANGE.to < LIVE_BOOK_TOTAL_PAGES
-             ? `<button class="pres-btn" onclick="loadNextBookPagesInPres()">📖 טען +5 עמודים הבאים (${LIVE_BOOK_LAST_RANGE.to + 1}–${Math.min(LIVE_BOOK_TOTAL_PAGES, LIVE_BOOK_LAST_RANGE.to + 5)})</button>` : ''}
-           <button class="pres-btn" onclick="flipHebrewBookOrder()" title="אם האותיות ב-PDF יצאו הפוכות">⇄ הפוך עברית</button>
+             ? `<button class="pres-btn" onclick="loadNextBookPagesInPres()">📖 ${T('טען +5 עמודים הבאים', 'Load +5 Next Pages')} (${LIVE_BOOK_LAST_RANGE.to + 1}–${Math.min(LIVE_BOOK_TOTAL_PAGES, LIVE_BOOK_LAST_RANGE.to + 5)})</button>` : ''}
+           ${slideHasHebrew ? `<button class="pres-btn" onclick="flipHebrewBookOrder()" title="${T('אם האותיות ב-PDF יצאו הפוכות', 'Fix reversed Hebrew PDF letters')}">⇄ ${T('הפוך עברית', 'Flip Hebrew')}</button>` : ''}
          </div>`
       : '';
 
   const useGrid = !s.isBookReading && s.lines.length >= 6;
   const denseGrid = !s.isBookReading && s.lines.length >= 10;
   const bodyHtml = s.serenityHero
-    ? `<blockquote style="background:rgba(229,196,115,0.14);border:1.5px solid rgba(229,196,115,0.45);border-radius:20px;padding:clamp(18px,3vh,32px);margin:8px 0 18px;text-align:center;font-size:clamp(22px,3.6vh,40px);font-weight:800;line-height:1.55;color:#fff;">
-         ״אלי תן בי את השלווה<br/>
-         לקבל את הדברים שאין ביכולתי לשנותם,<br/>
-         האומץ לשנות את אשר ביכולתי,<br/>
-         והתבונה להבחין בין השניים.״
-       </blockquote>
-       <div style="text-align:center;font-size:clamp(16px,2.2vh,22px);color:rgba(247,243,235,0.92);line-height:1.7;">
-         תודה לכל נותני השירות הערב — המקריאים, מודדי הזמנים, אחראי/ת המוגנות והמנחה.<br/>
-         <strong style="color:#e5c473;font-size:clamp(20px,2.8vh,28px);">המשיכו לבוא. זה עובד! 💛</strong>
-       </div>`
+    ? (isEn()
+      ? `<blockquote style="background:rgba(229,196,115,0.14);border:1.5px solid rgba(229,196,115,0.45);border-radius:20px;padding:clamp(18px,3vh,32px);margin:8px 0 18px;text-align:center;font-size:clamp(22px,3.6vh,40px);font-weight:800;line-height:1.55;color:#fff;">
+           “God, grant me the serenity<br/>
+           to accept the things I cannot change,<br/>
+           courage to change the things I can,<br/>
+           and wisdom to know the difference.”
+         </blockquote>
+         <div style="text-align:center;font-size:clamp(16px,2.2vh,22px);color:rgba(247,243,235,0.92);line-height:1.7;">
+           Thank you to everyone who gave service today — readers, timekeeper, and chair.<br/>
+           <strong style="color:#e5c473;font-size:clamp(20px,2.8vh,28px);">Keep coming back. It works! 💛</strong>
+         </div>`
+      : `<blockquote style="background:rgba(229,196,115,0.14);border:1.5px solid rgba(229,196,115,0.45);border-radius:20px;padding:clamp(18px,3vh,32px);margin:8px 0 18px;text-align:center;font-size:clamp(22px,3.6vh,40px);font-weight:800;line-height:1.55;color:#fff;">
+           ״אלי תן בי את השלווה<br/>
+           לקבל את הדברים שאין ביכולתי לשנותם,<br/>
+           האומץ לשנות את אשר ביכולתי,<br/>
+           והתבונה להבחין בין השניים.״
+         </blockquote>
+         <div style="text-align:center;font-size:clamp(16px,2.2vh,22px);color:rgba(247,243,235,0.92);line-height:1.7;">
+           תודה לכל נותני השירות הערב — המקריאים, מודדי הזמנים, אחראי/ת המוגנות והמנחה.<br/>
+           <strong style="color:#e5c473;font-size:clamp(20px,2.8vh,28px);">המשיכו לבוא. זה עובד! 💛</strong>
+         </div>`)
     : `<div id="presLines" class="${useGrid ? (denseGrid ? 'pres-grid-2 dense' : 'pres-grid-2') : ''}">${s.lines.map((l, i) => {
         const done = s.popcorn && STATE.promisesRead.includes(i);
         return `<div class="pres-line ${i===0?'active':''} ${done?'checked':''}" onclick="hitPresLine(${i})">${done?'✓ ':''}${l}</div>`;
@@ -2146,8 +3038,8 @@ document.addEventListener('keydown', (e) => {
   if (!document.getElementById('presOverlay').classList.contains('open')) return;
   if (e.key === 'Escape') closePresentation();
   else if (e.key === 'f' || e.key === 'F') togglePresFullscreen();
-  else if (e.key === 'ArrowLeft') stepPres(1);
-  else if (e.key === 'ArrowRight') stepPres(-1);
+  else if (e.key === 'ArrowLeft') stepPres(isEn() ? -1 : 1);
+  else if (e.key === 'ArrowRight') stepPres(isEn() ? 1 : -1);
   else if (e.code === 'Space') {
     e.preventDefault();
     const lines = getActiveDeck().slides[presIdx]?.lines || [];
@@ -2197,15 +3089,32 @@ function saveSharedDeckAsGroup() {
   if (!STATE.customDeck) return;
   if (!Array.isArray(STATE.groupFormats)) STATE.groupFormats = [];
   const d = STATE.customDeck;
+  const gm = d.groupMeta || {};
   const id = 'grp_' + Date.now();
   const source = d.slides.map(s => s.title + '\n' + (s.lines || []).join('\n')).join('\n\n---\n\n');
-  STATE.groupFormats.push({ id, name: d.title || 'קבוצה ששותפה בלינק', source, payboxUrl: d.payboxUrl || '', driveFolderUrl: d.driveFolderUrl || '' });
+  STATE.groupFormats.push({
+    id,
+    name: d.title || T('קבוצה ששותפה בלינק', 'Shared Group'),
+    source,
+    payboxUrl: d.payboxUrl || gm.payboxUrl || '',
+    driveFolderUrl: d.driveFolderUrl || gm.driveFolderUrl || '',
+    zoomUrl: gm.zoomUrl || '',
+    zoomId: gm.zoomId || '',
+    zoomPass: gm.zoomPass || '',
+    dayOfWeek: gm.dayOfWeek !== undefined ? gm.dayOfWeek : 4,
+    startTime: gm.startTime || '19:00',
+    chairSignupUrl: gm.chairSignupUrl || '',
+    whatsappGroupUrl: gm.whatsappGroupUrl || '',
+    serviceWaUrl: gm.serviceWaUrl || '',
+    exercisesUrl: gm.exercisesUrl || '',
+    conscienceDate: gm.conscienceDate || ''
+  });
   STATE.activeFormatId = id;
   STATE.customDeck = null;
   STATE.stageIdx = 0;
   saveState();
   renderMeeting();
-  toast('💾 הפורמט של הקבוצה נשמר אצלך במכשיר!');
+  toast(T('💾 הפורמט וקישורי הקבוצה נשמרו אצלך במכשיר!', '💾 Group format & links saved locally!'));
 }
 
 function renderCustomGroupMeeting(deck, isUnsavedShared) {
@@ -2216,16 +3125,18 @@ function renderCustomGroupMeeting(deck, isUnsavedShared) {
     `<button class="step-chip ${idx === STATE.stageIdx ? 'active' : idx < STATE.stageIdx ? 'done' : ''}" onclick="STATE.stageIdx=${idx};saveState();renderMeeting()">${idx + 1}. ${(sl.title || '').slice(0, 22)}</button>`
   ).join('');
   document.getElementById('prevStageBtn').disabled = STATE.stageIdx === 0;
-  document.getElementById('nextStageBtn').textContent = STATE.stageIdx === slides.length - 1 ? '✓ סיום פגישה' : 'תחנה הבאה ←';
+  document.getElementById('nextStageBtn').textContent = STATE.stageIdx === slides.length - 1
+    ? T('✓ סיום פגישה', '✓ Finish Meeting')
+    : T('תחנה הבאה ←', 'Next Station →');
 
   const sl = slides[STATE.stageIdx];
   const box = document.getElementById('meetingStage');
   const timerHtml = sl.timerSec
     ? `<div class="timer-box" id="customTimerBox">
-         <div><strong>${sl.timerLabel || 'טיימר'} (${Math.floor(sl.timerSec/60) > 0 ? Math.floor(sl.timerSec/60) + ' דק׳' : sl.timerSec + ' שנ׳'})</strong><div id="customTimerStatus" style="font-size:13px;color:var(--muted);"></div></div>
+         <div><strong>${sl.timerLabel || T('טיימר', 'Timer')} (${Math.floor(sl.timerSec/60) > 0 ? Math.floor(sl.timerSec/60) + T(' דק׳', ' min') : sl.timerSec + T(' שנ׳', ' sec')})</strong><div id="customTimerStatus" style="font-size:13px;color:var(--muted);"></div></div>
          <div class="timer-digits" id="customTimerDigits">${String(Math.floor(sl.timerSec/60)).padStart(2,'0')}:${String(sl.timerSec%60).padStart(2,'0')}</div>
          <div style="display:flex;gap:6px;">
-           <button class="btn primary" onclick="startTimer(${sl.timerSec},'customTimerBox','customTimerDigits','customTimerStatus','תם הזמן 💛')">▶ הפעל</button>
+           <button class="btn primary" onclick="startTimer(${sl.timerSec},'customTimerBox','customTimerDigits','customTimerStatus','${T('תם הזמן 💛', 'Time complete 💛')}')">▶ ${T('הפעל', 'Start')}</button>
            <button class="btn sm" onclick="stopTimer()">■</button>
          </div>
        </div>` : '';
@@ -2233,22 +3144,22 @@ function renderCustomGroupMeeting(deck, isUnsavedShared) {
   const qrHtml = sl.qrUrl
     ? `<div style="margin:12px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--soft);padding:12px 16px;border-radius:14px;">
          <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(sl.qrUrl)}" width="130" height="130" style="border-radius:10px;background:#fff;padding:4px;"/>
-         <div><strong>תרומת מסורת 7 של הקבוצה:</strong><div style="margin-top:6px;"><button class="btn sm primary" onclick="navigator.clipboard.writeText('${sl.qrUrl.replace(/'/g,"\\'")}');toast('קישור מסורת 7 הועתק לצ׳אט הזום')">📋 העתק קישור לצ׳אט</button></div></div>
+         <div><strong>${T('תרומת מסורת 7 של הקבוצה:', 'Group 7th Tradition Contribution:')}</strong><div style="margin-top:6px;"><button class="btn sm primary" onclick="navigator.clipboard.writeText('${sl.qrUrl.replace(/'/g,"\\'")}');toast('${T('קישור מסורת 7 הועתק לצ׳אט הזום', '7th Tradition link copied for Zoom chat')}')">📋 ${T('העתק קישור לצ׳אט', 'Copy Link for Chat')}</button></div></div>
        </div>` : '';
 
   const bookLoaderHtml = sl.isBookIntro
     ? `<div class="notice" style="background:var(--accent-soft);color:var(--ink);margin:12px 0;">
-         <strong>📖 טעינת ספר הקבוצה (PDF / Word / TXT) לשקופיות עם מעקב דובר (₪0):</strong>
+         <strong>📖 ${T('טעינת ספר הקבוצה (PDF / Word / TXT) לשקופיות עם מעקב דובר (₪0):', 'Load Group Book (PDF / Word / TXT) into Live Voice-Tracked Slides ($0):')}</strong>
          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-           <label class="btn sm primary" style="cursor:pointer;">📂 העלה ספר (PDF / Word / TXT)<input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="handleMeetingBookFile(event)"/></label>
-           ${LIVE_BOOK_PDF ? `<span style="font-size:12.5px;font-weight:700;">נטען: ${LIVE_BOOK_NAME} (${LIVE_BOOK_TOTAL_PAGES} עמ׳) · מעמוד <input id="bookPageFrom" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${LIVE_BOOK_LAST_RANGE.from}" style="width:62px;padding:4px;"/> עד <input id="bookPageTo" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${LIVE_BOOK_LAST_RANGE.to}" style="width:62px;padding:4px;"/> <button class="btn sm warm" onclick="convertLoadedPdfPagesToSlides(true)">🎬 המר לשקופיות + מעקב</button></span>` : ''}
+           <label class="btn sm primary" style="cursor:pointer;">📂 ${T('העלה ספר (PDF / Word / TXT)', 'Upload Book (PDF / Word / TXT)')}<input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="handleMeetingBookFile(event)"/></label>
+           ${LIVE_BOOK_PDF ? `<span style="font-size:12.5px;font-weight:700;">${T('נטען:', 'Loaded:')} ${LIVE_BOOK_NAME} (${LIVE_BOOK_TOTAL_PAGES} ${T('עמ׳', 'pp')}) · ${T('מעמוד', 'From')} <input id="bookPageFrom" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${LIVE_BOOK_LAST_RANGE.from}" style="width:62px;padding:4px;"/> ${T('עד', 'to')} <input id="bookPageTo" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${LIVE_BOOK_LAST_RANGE.to}" style="width:62px;padding:4px;"/> <button class="btn sm warm" onclick="convertLoadedPdfPagesToSlides(true)">🎬 ${T('המר לשקופיות + מעקב', 'Convert to Slides + Follow')}</button></span>` : ''}
          </div>
        </div>` : '';
 
   const saveSharedBanner = isUnsavedShared
     ? `<div class="notice" style="background:#eef7f3;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-         <span>🔗 פתחת פורמט ששותף בלינק: <strong>${deck.title}</strong></span>
-         <button class="btn sm primary" onclick="saveSharedDeckAsGroup()">💾 שמור קבוצה זו אצלי</button>
+         <span>🔗 ${T('פתחת פורמט ששותף בלינק:', 'Opened shared group format:')} <strong>${deck.title}</strong></span>
+         <button class="btn sm primary" onclick="saveSharedDeckAsGroup()">💾 ${T('שמור קבוצה זו אצלי', 'Save Group Locally')}</button>
        </div>` : '';
 
   const linesHtml = (sl.lines || []).map((l, i) =>
@@ -2256,15 +3167,23 @@ function renderCustomGroupMeeting(deck, isUnsavedShared) {
   ).join('');
 
   const serenityHtml = sl.serenityHero
-    ? `<div style="margin-top:16px;background:var(--accent-soft);border:2px solid rgba(44,94,80,0.28);padding:18px;border-radius:16px;text-align:center;">
-         <blockquote style="margin:0 auto 10px;max-width:540px;background:#fff;border-right:4px solid var(--accent);padding:14px 18px;border-radius:12px;font-size:19px;font-weight:800;line-height:1.6;">
-           ״אלי תן בי את השלווה<br/>לקבל את הדברים שאין ביכולתי לשנותם,<br/>האומץ לשנות את אשר ביכולתי,<br/>והתבונה להבחין בין השניים.״
-         </blockquote>
-         <div style="font-weight:800;color:var(--accent);">המשיכו לבוא. זה עובד! 💛</div>
-       </div>` : '';
+    ? (isEn()
+      ? `<div style="margin-top:16px;background:var(--accent-soft);border:2px solid rgba(44,94,80,0.28);padding:18px;border-radius:16px;text-align:center;">
+           <blockquote style="margin:0 auto 10px;max-width:540px;background:#fff;border-inline-start:4px solid var(--accent);padding:14px 18px;border-radius:12px;font-size:19px;font-weight:800;line-height:1.6;">
+             “God, grant me the serenity<br/>to accept the things I cannot change,<br/>courage to change the things I can,<br/>and wisdom to know the difference.”
+           </blockquote>
+           <div style="font-weight:800;color:var(--accent);">Keep coming back. It works! 💛</div>
+         </div>`
+      : `<div style="margin-top:16px;background:var(--accent-soft);border:2px solid rgba(44,94,80,0.28);padding:18px;border-radius:16px;text-align:center;">
+           <blockquote style="margin:0 auto 10px;max-width:540px;background:#fff;border-inline-start:4px solid var(--accent);padding:14px 18px;border-radius:12px;font-size:19px;font-weight:800;line-height:1.6;">
+             ״אלי תן בי את השלווה<br/>לקבל את הדברים שאין ביכולתי לשנותם,<br/>האומץ לשנות את אשר ביכולתי,<br/>והתבונה להבחין בין השניים.״
+           </blockquote>
+           <div style="font-weight:800;color:var(--accent);">המשיכו לבוא. זה עובד! 💛</div>
+         </div>`)
+    : '';
 
   box.innerHTML = `${saveSharedBanner}
-    <span class="pill">${sl.kicker || ('תחנה ' + (STATE.stageIdx + 1))}</span>
+    <span class="pill">${sl.kicker || (T('תחנה ', 'Station ') + (STATE.stageIdx + 1))}</span>
     <h2 style="margin:8px 0;">${sl.title}</h2>
     ${timerHtml}${bookLoaderHtml}${linesHtml}${qrHtml}${serenityHtml}`;
   applySpeedToAllAudio();
@@ -2274,7 +3193,7 @@ function renderMeeting() {
   stopTimer();
   renderGroupFormatSwitcher();
   const activeCustom = getActiveGroupFormatObj();
-  if (activeCustom || STATE.customDeck) {
+  if (activeCustom || STATE.customDeck || isEn()) {
     renderCustomGroupMeeting(getActiveDeck(), Boolean(!activeCustom && STATE.customDeck));
     return;
   }
@@ -2432,20 +3351,24 @@ function openDriveBookLink() {
 /* ======================== DAILY CHECK-IN, FAMILY, STEPS, WHATSAPP ======================== */
 const EMOTIONS_UNMET = ['עצוב/ה','בודד/ה','מוצף/ת','מבולבל/ת','פוחד/ת','מבוהל/ת','חרד/ה','עייף/ה','מותש/ת','כועס/ת','מתוסכל/ת','אשם/ה','פגוע/ה','חסר/ת שקט'];
 const EMOTIONS_MET = ['שלו/וה','רגוע/ה','אוהב/ת','חומל/ת','בטוח/ה','מלא/ת הודיה','שמח/ה','בהירות','הקלה','סקרנ/ית','חיוני/ת'];
+const EMOTIONS_UNMET_EN = ['Sad','Lonely','Overwhelmed','Confused','Scared','Frightened','Anxious','Tired','Exhausted','Angry','Frustrated','Guilty','Hurt','Restless'];
+const EMOTIONS_MET_EN = ['Peaceful','Calm','Loving','Compassionate','Safe','Grateful','Joyful','Clear','Relieved','Curious','Energized'];
 let pickedEmotions = new Set();
 function renderEmotions() {
-  document.getElementById('emotionsUnmet').innerHTML = EMOTIONS_UNMET.map(e => `<button type="button" class="emotion-chip unmet ${pickedEmotions.has(e)?'on':''}" onclick="toggleEmotion('${e}')">${e}</button>`).join('');
-  document.getElementById('emotionsMet').innerHTML = EMOTIONS_MET.map(e => `<button type="button" class="emotion-chip ${pickedEmotions.has(e)?'on':''}" onclick="toggleEmotion('${e}')">${e}</button>`).join('');
+  const unmet = isEn() ? EMOTIONS_UNMET_EN : EMOTIONS_UNMET;
+  const met = isEn() ? EMOTIONS_MET_EN : EMOTIONS_MET;
+  document.getElementById('emotionsUnmet').innerHTML = unmet.map(e => `<button type="button" class="emotion-chip unmet ${pickedEmotions.has(e)?'on':''}" onclick="toggleEmotion('${e}')">${e}</button>`).join('');
+  document.getElementById('emotionsMet').innerHTML = met.map(e => `<button type="button" class="emotion-chip ${pickedEmotions.has(e)?'on':''}" onclick="toggleEmotion('${e}')">${e}</button>`).join('');
 }
 function toggleEmotion(e) { pickedEmotions.has(e) ? pickedEmotions.delete(e) : pickedEmotions.add(e); renderEmotions(); }
 function playClip(src) { const b=document.getElementById('dailyAudioBar'), a=document.getElementById('dailyAudioEl'); b.style.display='flex'; a.src=src; a.play().catch(()=>{}); }
 function saveCheckin() {
   STATE.checkins.unshift({
-    date: new Date().toLocaleString('he-IL'), breath: document.getElementById('ciBreath').value.trim(), body: document.getElementById('ciBody').value.trim(),
-    who: [document.getElementById('ciChild').checked&&'הילד/ה', document.getElementById('ciTeen').checked&&'הנער/ה', document.getElementById('ciUnsure').checked&&'לא יודע/ת'].filter(Boolean),
+    date: new Date().toLocaleString(isEn() ? 'en-US' : 'he-IL'), breath: document.getElementById('ciBreath').value.trim(), body: document.getElementById('ciBody').value.trim(),
+    who: [document.getElementById('ciChild').checked&&T('הילד/ה','Inner Child'), document.getElementById('ciTeen').checked&&T('הנער/ה','Inner Teen'), document.getElementById('ciUnsure').checked&&T('לא יודע/ת','Unsure')].filter(Boolean),
     emotions: [...pickedEmotions], care: document.getElementById('ciCare').value.trim()
   });
-  saveState(); ['ciBreath','ciBody','ciTriggerDesc','ciCare'].forEach(i=>document.getElementById(i).value=''); pickedEmotions.clear(); renderEmotions(); renderCheckinHistory(); toast('הבירור העצמי נשמר מקומית 💛');
+  saveState(); ['ciBreath','ciBody','ciTriggerDesc','ciCare'].forEach(i=>document.getElementById(i).value=''); pickedEmotions.clear(); renderEmotions(); renderCheckinHistory(); toast(T('הבירור העצמי נשמר מקומית 💛', 'Check-in saved locally 💛'));
 }
 function renderCheckinHistory() {
   document.getElementById('checkinHistory').innerHTML = STATE.checkins.slice(0,5).map(c=>`<div class="notice" style="margin-bottom:6px;"><strong>${c.date}</strong> · ${c.who.join(', ')} · ${c.emotions.join(', ')}<br/>💛 ${c.care}</div>`).join('');
@@ -2456,16 +3379,41 @@ const FAMILY_ROOMS = {
   critical: { label: '🛡️ ההורה הביקורתי', prompt: 'איזה משפט ביקורתי עולה עכשיו? של מי הקול הזה במקור? איך ההורה האוהב מציב גבול עדין?' },
   loving: { label: '💛 ההורה האוהב', prompt: 'ממושב הנהג: איזו תגובה חומלת, יציבה ובוגרת ההורה האוהב נותן עכשיו?' }
 };
+const FAMILY_ROOMS_EN = {
+  child: { label: '🧸 Inner Child', prompt: 'What are you feeling right now? What would help you feel safe and know you will not be abandoned?' },
+  teen: { label: '🎧 Inner Teen', prompt: 'What are you protecting right now? Where did you feel unseen or unheard?' },
+  critical: { label: '🛡️ Critical Parent', prompt: 'What harsh message is playing right now? Whose voice was that originally? What gentle boundary does the Loving Parent offer?' },
+  loving: { label: '💛 Loving Parent', prompt: 'From the driver’s seat: what warm, steady, grounded response does your Loving Parent offer right now?' }
+};
 let activeFamily = 'child';
 function renderFamily() {
-  document.getElementById('familyTabs').innerHTML = Object.entries(FAMILY_ROOMS).map(([k,v])=>`<button class="btn sm ${k===activeFamily?'primary':''}" onclick="activeFamily='${k}';renderFamily()">${v.label}</button>`).join('');
-  document.getElementById('familyPrompt').textContent = FAMILY_ROOMS[activeFamily].prompt;
+  const rooms = isEn() ? FAMILY_ROOMS_EN : FAMILY_ROOMS;
+  document.getElementById('familyTabs').innerHTML = Object.entries(rooms).map(([k,v])=>`<button class="btn sm ${k===activeFamily?'primary':''}" onclick="activeFamily='${k}';renderFamily()">${v.label}</button>`).join('');
+  document.getElementById('familyPrompt').textContent = rooms[activeFamily].prompt;
   document.getElementById('familyHistory').innerHTML = (STATE.familyNotes[activeFamily]||[]).slice(0,3).map(n=>`<div class="notice" style="margin-top:6px;"><strong>${n.date}</strong><br/>${n.text.replace(/\n/g,'<br/>')}</div>`).join('');
 }
-function saveFamilyNote() { const t=document.getElementById('familyText').value.trim(); if(!t)return; (STATE.familyNotes[activeFamily] ||= []).unshift({date:new Date().toLocaleString('he-IL'), text:t}); document.getElementById('familyText').value=''; saveState(); renderFamily(); toast('נשמר מקומית 💛'); }
+function saveFamilyNote() { const t=document.getElementById('familyText').value.trim(); if(!t)return; (STATE.familyNotes[activeFamily] ||= []).unshift({date:new Date().toLocaleString(isEn() ? 'en-US' : 'he-IL'), text:t}); document.getElementById('familyText').value=''; saveState(); renderFamily(); toast(T('נשמר מקומית 💛', 'Saved locally 💛')); }
 const JUDGMENTS = ['לא מובן/ת','נטוש/ה','מותקף/ת','דחוי/ה','בלתי נראה/ית','מוקטן/ת','מנוצל/ת','לא רצוי/ה','כישלון'];
-function initTranslator() { document.getElementById('trJudgment').innerHTML = JUDGMENTS.map(j=>`<option>${j}</option>`).join(''); updateTranslation(); }
-function updateTranslation() { document.getElementById('trResult').textContent = `״כשאני חושבת שאני ${document.getElementById('trJudgment').value}, האם אני בעצם מרגישה ${document.getElementById('trFeeling').value} כי אני צריכה ${document.getElementById('trNeed').value}?״`; }
+const JUDGMENTS_EN = ['misunderstood','abandoned','attacked','rejected','invisible','belittled','taken advantage of','unwanted','a failure'];
+function initTranslator() {
+  const list = isEn() ? JUDGMENTS_EN : JUDGMENTS;
+  document.getElementById('trJudgment').innerHTML = list.map(j=>`<option>${j}</option>`).join('');
+  const feelEl = document.getElementById('trFeeling');
+  const needEl = document.getElementById('trNeed');
+  if (isEn() && feelEl.value === 'פוחד/ת או כועס/ת') feelEl.value = 'scared or hurt';
+  if (!isEn() && feelEl.value === 'scared or hurt') feelEl.value = 'פוחד/ת או כועס/ת';
+  if (isEn() && needEl.value === 'להישמע ולהרגיש מוגן/ת') needEl.value = 'to be heard and feel safe';
+  if (!isEn() && needEl.value === 'to be heard and feel safe') needEl.value = 'להישמע ולהרגיש מוגן/ת';
+  updateTranslation();
+}
+function updateTranslation() {
+  const j = document.getElementById('trJudgment').value;
+  const f = document.getElementById('trFeeling').value;
+  const n = document.getElementById('trNeed').value;
+  document.getElementById('trResult').textContent = isEn()
+    ? `“When I tell myself I am ${j}, am I actually feeling ${f} because I deeply need ${n}?”`
+    : `״כשאני חושבת שאני ${j}, האם אני בעצם מרגישה ${f} כי אני צריכה ${n}?״`;
+}
 
 const STEP_GUIDES = [
   { n: 1, title: 'צעד 1 · הודאה בחוסר אונים ובחוסר ניהול', q: ['באילו רגעים בחיי אני מרגיש/ה שחיי הפכו בלתי ניתנים לניהול?', 'איפה ניסיתי לשלוט בדברים שאין לי עליהם שליטה?'] },
@@ -2481,17 +3429,32 @@ const STEP_GUIDES = [
   { n: 11, title: 'צעד 11 · תפילה, מדיטציה והקשבה מודעת', q: ['איזה רגע שקט עוזר לי לשמוע בהירות היום?'] },
   { n: 12, title: 'צעד 12 · נשיאת המסר ויישום ביומיום', q: ['איך אני חי/ה את העקרונות האלה ביום-יום ובשירות?'] }
 ];
+const STEP_GUIDES_EN = [
+  { n: 1, title: 'Step 1 · Honesty, Powerlessness & Unmanageability', q: ['In what moments does life feel unmanageable right now?', 'Where have I tried to control outcomes outside my control?'] },
+  { n: 2, title: 'Step 2 · Hope & Trust in Something Greater', q: ['What does clarity or steadiness feel like to me today?', 'What small signs of hope have I witnessed in fellowship?'] },
+  { n: 3, title: 'Step 3 · Letting Go & Practicing Trust', q: ['What feels scary about loosening tight control?', 'What does one small act of self-love look like today?'] },
+  { n: 4, title: 'Step 4 · Blameless, Compassionate Inventory', q: ['Which old survival patterns or fears keep resurfacing?', 'What strengths and quiet courage have carried me this far?'] },
+  { n: 5, title: 'Step 5 · Sharing Honestly with Another Trusted Person', q: ['What have I been carrying alone in silence or shame?'] },
+  { n: 6, title: 'Step 6 · Readiness to Release Survival Traits', q: ['Which survival pattern once protected me and is ready to rest?'] },
+  { n: 7, title: 'Step 7 · Humility & Asking for Help in Healing', q: ['What does asking for help feel like without self-judgment?'] },
+  { n: 8, title: 'Step 8 · Becoming Willing to Make Amends (Including to Myself)', q: ['Who belongs on my list—and where do I owe kindness to myself?'] },
+  { n: 9, title: 'Step 9 · Direct, Safe & Responsible Amends', q: ['Which amends are safe, appropriate, and loving to consider now?'] },
+  { n: 10, title: 'Step 10 · Gentle Daily Check-In Without Shame', q: ['Where was I present and kind today? Where can I promptly repair?'] },
+  { n: 11, title: 'Step 11 · Quiet Connection, Prayer & Meditation', q: ['What small quiet pause helps me hear my steady inner voice today?'] },
+  { n: 12, title: 'Step 12 · Living These Principles & Service', q: ['How am I practicing these principles in daily life and service?'] }
+];
 let activeStepNum = 1;
 function renderStepsWorkbench() {
   const fel = document.getElementById('fellowshipSelect').value;
-  document.getElementById('stepNumberPicker').innerHTML = STEP_GUIDES.map(s => `<button class="step-chip ${s.n===activeStepNum?'active':(STATE.stepAnswers[`${fel}-${s.n}`]||'').trim()?'done':''}" onclick="activeStepNum=${s.n};renderStepsWorkbench()">צעד ${s.n}</button>`).join('');
-  const cur = STEP_GUIDES[activeStepNum - 1];
-  document.getElementById('stepHeader').innerHTML = `<span class="pill">${fel} · צעד ${cur.n}</span><h3 style="margin:8px 0;">${cur.title}</h3>`;
-  document.getElementById('stepPrompts').innerHTML = `<ul style="margin:0;padding-right:20px;font-size:14px;color:var(--muted);">${cur.q.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const guides = isEn() ? STEP_GUIDES_EN : STEP_GUIDES;
+  document.getElementById('stepNumberPicker').innerHTML = guides.map(s => `<button class="step-chip ${s.n===activeStepNum?'active':(STATE.stepAnswers[`${fel}-${s.n}`]||'').trim()?'done':''}" onclick="activeStepNum=${s.n};renderStepsWorkbench()">${T('צעד ','Step ')}${s.n}</button>`).join('');
+  const cur = guides[activeStepNum - 1];
+  document.getElementById('stepHeader').innerHTML = `<span class="pill">${fel} · ${T('צעד ','Step ')}${cur.n}</span><h3 style="margin:8px 0;">${cur.title}</h3>`;
+  document.getElementById('stepPrompts').innerHTML = `<ul style="margin:0;padding-inline-start:20px;font-size:14px;color:var(--muted);">${cur.q.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   document.getElementById('stepAnswerBox').value = STATE.stepAnswers[`${fel}-${cur.n}`] || '';
 }
-function saveStepAnswer() { const fel=document.getElementById('fellowshipSelect').value; STATE.stepAnswers[`${fel}-${activeStepNum}`]=document.getElementById('stepAnswerBox').value; saveState(); renderStepsWorkbench(); toast('התשובות נשמרו מקומית!'); }
-function copyStepForSponsor() { navigator.clipboard.writeText(`עבודת ${document.getElementById('fellowshipSelect').value} — צעד ${activeStepNum}\n\n`+document.getElementById('stepAnswerBox').value); toast('הועתק לשיתוף עם ספונסר!'); }
+function saveStepAnswer() { const fel=document.getElementById('fellowshipSelect').value; STATE.stepAnswers[`${fel}-${activeStepNum}`]=document.getElementById('stepAnswerBox').value; saveState(); renderStepsWorkbench(); toast(T('התשובות נשמרו מקומית!', 'Step answers saved locally!')); }
+function copyStepForSponsor() { navigator.clipboard.writeText(`${T('עבודת ','Step work: ')}${document.getElementById('fellowshipSelect').value} — ${T('צעד ','Step ')}${activeStepNum}\n\n`+document.getElementById('stepAnswerBox').value); toast(T('הועתק לשיתוף עם ספונסר!', 'Copied to share with sponsor!')); }
 
 let activeWaId = null;
 let currentWaImageDataUrl = '';
@@ -2683,34 +3646,47 @@ function stopVoiceFollow() {
   VOICE_FOLLOW_ON = false;
   if (VOICE_SR) { try { VOICE_SR.stop(); } catch {} VOICE_SR = null; }
   const btn = document.getElementById('presVoiceFollowBtn');
-  if (btn) { btn.classList.remove('listening'); btn.textContent = '🎙️ מעקב'; }
+  if (btn) { btn.classList.remove('listening'); btn.textContent = T('🎙️ מעקב', '🎙️ Follow'); }
   if (!DEMO_PACE_INT) updateZoomLiveBadge('');
 }
 
 function toggleVoiceFollow() {
-  if (VOICE_FOLLOW_ON) { stopVoiceFollow(); toast('מעקב אוטומטי כובה'); return; }
+  if (VOICE_FOLLOW_ON) { stopVoiceFollow(); toast(T('מעקב אוטומטי כובה', 'Live voice tracking stopped')); return; }
   stopDemoAutoPace();
   const s = getActiveDeck().slides[presIdx];
-  if (s?.isSharing) { toast('🔒 בשיתופים האישיים אין האזנה (שמירה על אנונימיות)'); return; }
+  if (s?.isSharing) { toast(T('🔒 בשיתופים האישיים אין האזנה (שמירה על אנונימיות)', '🔒 Voice tracking is disabled during Shares for anonymity')); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { toast('זיהוי קול חי זמין ב־Chrome / Edge / Safari (אפשר לנסות «הדגמת הרצה אוטומטית» ב־⋮ עוד)'); return; }
+  if (!SR) { toast(T('זיהוי קול חי זמין ב־Chrome / Edge / Safari (אפשר לנסות «הדגמת הרצה אוטומטית» ב־⋮ עוד)', 'Live voice tracking works in Chrome / Edge / Safari (try Preview Auto-Pace under ⋮)')); return; }
 
-  const heStemWords = (txt) => (txt || '')
-    .replace(/[\u0591-\u05C7]/g, '') // strip nikud if present
-    .replace(/[^\u0590-\u05FF\s]/g, ' ')
-    .split(/\s+/)
-    .filter(w => w.length >= 3)
-    .map(w => (w.length >= 4 && /^[והבלכמש]/.test(w)) ? w.slice(1) : w);
+  const slideSample = (s?.lines || []).join(' ');
+  const useHebrewVoice = /[\u0590-\u05FF]/.test(slideSample) ? true : !isEn();
+  const EN_STOP = new Set(['the','and','for','that','with','this','from','have','your','our','are','not','but','you','can','all','was','were','they','will','into','out','who','what']);
+  const stemWords = (txt) => {
+    if (useHebrewVoice) {
+      return (txt || '')
+        .replace(/[\u0591-\u05C7]/g, '')
+        .replace(/[^\u0590-\u05FF\s]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 3)
+        .map(w => (w.length >= 4 && /^[והבלכמש]/.test(w)) ? w.slice(1) : w);
+    }
+    return (txt || '')
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length >= 3 && !EN_STOP.has(w))
+      .map(w => w.replace(/(ing|ed|es|s)$/, '') || w);
+  };
 
   let recentSpoken = [];
   VOICE_SR = new SR();
-  VOICE_SR.lang = 'he-IL';
+  VOICE_SR.lang = useHebrewVoice ? 'he-IL' : 'en-US';
   VOICE_SR.continuous = true;
   VOICE_SR.interimResults = true;
   VOICE_SR.onresult = (ev) => {
     if (AUTO_ADV_LOCK) return;
     const chunk = ev.results[ev.results.length - 1][0].transcript;
-    const spokenStems = heStemWords(chunk);
+    const spokenStems = stemWords(chunk);
     if (!spokenStems.length) return;
     recentSpoken = [...recentSpoken.slice(-6), ...spokenStems].slice(-14);
     if (recentSpoken.length < 2) return;
@@ -2720,11 +3696,10 @@ function toggleVoiceFollow() {
     if (!slide || slide.isSharing || !slide.lines?.length) return;
 
     const tailSpoken = recentSpoken.slice(-10);
-    // 1. Check current + next lines on THIS slide using Hebrew stems
     let bestIdx = presLineIdx, bestScore = 0;
     const end = Math.min(slide.lines.length - 1, presLineIdx + 3);
     for (let i = presLineIdx; i <= end; i++) {
-      const lineSet = new Set(heStemWords(slide.lines[i]));
+      const lineSet = new Set(stemWords(slide.lines[i]));
       let hits = 0;
       for (const w of tailSpoken) if (lineSet.has(w)) hits++;
       if (hits >= 2 && hits > bestScore) { bestScore = hits; bestIdx = i; }
@@ -2733,26 +3708,25 @@ function toggleVoiceFollow() {
       hitPresLine(bestIdx);
     }
 
-    // 2. Auto-advance to NEXT slide when finishing last line OR when speaker starts reading next slide!
     const onLastLine = presLineIdx >= slide.lines.length - 1;
     if (onLastLine && presIdx < deck.slides.length - 1) {
-      const lastWords = heStemWords(slide.lines[slide.lines.length - 1]);
+      const lastWords = stemWords(slide.lines[slide.lines.length - 1]);
       const endHalf = new Set(lastWords.slice(Math.floor(lastWords.length * 0.55)));
       let endHits = 0;
       for (const w of tailSpoken.slice(-6)) if (endHalf.has(w)) endHits++;
       if (endHits >= 2) {
         recentSpoken = [];
-        triggerAutoAdvanceSlide('סיום שקופית — מעבר אוטומטי לשקופית הבאה');
+        triggerAutoAdvanceSlide(T('סיום שקופית — מעבר אוטומטי לשקופית הבאה', 'Slide complete — advancing automatically'));
         return;
       }
       const nextSlide = deck.slides[presIdx + 1];
       if (nextSlide && !nextSlide.isSharing && nextSlide.lines?.[0]) {
-        const nextSet = new Set(heStemWords(nextSlide.lines[0]));
+        const nextSet = new Set(stemWords(nextSlide.lines[0]));
         let nextHits = 0;
         for (const w of tailSpoken.slice(-8)) if (nextSet.has(w)) nextHits++;
         if (nextHits >= 2) {
           recentSpoken = [];
-          triggerAutoAdvanceSlide('זוהה מעבר לשקופית הבאה');
+          triggerAutoAdvanceSlide(T('זוהה מעבר לשקופית הבאה', 'Next slide detected'));
         }
       }
     }
@@ -2762,11 +3736,11 @@ function toggleVoiceFollow() {
     VOICE_SR.start();
     VOICE_FOLLOW_ON = true;
     const btn = document.getElementById('presVoiceFollowBtn');
-    if (btn) { btn.classList.add('listening'); btn.textContent = '🔴 פעיל'; }
-    updateZoomLiveBadge('● מעקב חי פעיל — השקפים מתקדמים אוטומטית לפי קצב המקריא');
-    toast('🎙️ מעקב אוטומטי פעיל! הקריאי בקול — הסמן והשקפים ירוצו אוטומטית מול כולם בזום.');
+    if (btn) { btn.classList.add('listening'); btn.textContent = T('🔴 פעיל', '🔴 Live'); }
+    updateZoomLiveBadge(T('● מעקב חי פעיל — השקפים מתקדמים אוטומטית לפי קצב המקריא', '● Live Follow active — slides advance automatically with the reader'));
+    toast(T('🎙️ מעקב אוטומטי פעיל! הקריאי בקול — הסמן והשקפים ירוצו אוטומטית מול כולם בזום.', '🎙️ Live voice tracking active! Read aloud — lines and slides advance automatically.'));
   } catch {
-    toast('נא לאשר גישה למיקרופון בדפדפן כדי להפעיל מעקב אוטומטי');
+    toast(T('נא לאשר גישה למיקרופון בדפדפן כדי להפעיל מעקב אוטומטי', 'Please allow microphone access in your browser to use live voice tracking'));
   }
 }
 
@@ -2877,8 +3851,12 @@ async function askAiReflection(kind) {
   if (!userText) { toast('כתבי קודם כמה שורות כדי לקבל שיקוף עדין'); return; }
 
   const sysPrompt = kind === 'family'
-    ? 'אתה מלווה עדין ברוח «הורה אוהב» (ACA). השב בעברית חמה, קצרה, ללא שיפוט, ללא עצות רפואיות או אבחונים, וללא דיבור צולב. תן שיקוף רגשי רך של 2-3 משפטים ושאלה עדינה אחת ממושב ההורה האוהב.'
-    : 'אתה מלווה לימוד צעדים (12 הצעדים). השב בעברית עדינה, ללא שיפוט וללא הטפה. הצע 2 שאלות התבוננות רכות שמעמיקות את עבודת הצעד.';
+    ? (isEn()
+        ? 'You are a warm, gentle Loving Parent reflection companion. Respond briefly in English (2–3 sentences), completely free of judgment, advice, medical diagnosis, or crosstalk, plus one soft question from the Loving Parent seat.'
+        : 'אתה מלווה עדין ברוח «הורה אוהב» (ACA). השב בעברית חמה, קצרה, ללא שיפוט, ללא עצות רפואיות או אבחונים, וללא דיבור צולב. תן שיקוף רגשי רך של 2-3 משפטים ושאלה עדינה אחת ממושב ההורה האוהב.')
+    : (isEn()
+        ? 'You are a calm 12-Step study companion. Respond briefly in English without lecturing or judging, offering 2 gentle reflection questions to deepen this Step work.'
+        : 'אתה מלווה לימוד צעדים (12 הצעדים). השב בעברית עדינה, ללא שיפוט וללא הטפה. הצע 2 שאלות התבוננות רכות שמעמיקות את עבודת הצעד.');
 
   replyEl.style.display = 'block';
   replyEl.textContent = `⏳ מתחבר ל־${cfg.mode.toUpperCase()} (${cfg.model})…`;
@@ -2926,42 +3904,45 @@ async function askAiReflection(kind) {
 
 /* ======================== DATE HEADER & PRINTABLE A4 PDF WORKBOOK SHEETS ======================== */
 function formatHebrewToday() {
+  const loc = isEn() ? 'en-US' : 'he-IL';
   try {
-    return new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    return new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   } catch {
-    return new Date().toLocaleDateString('he-IL');
+    return new Date().toLocaleDateString(loc);
   }
 }
 function escapeHtml(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>');
 }
 function printWorkbookPdf(mode) {
+  const en = isEn();
   const today = formatHebrewToday();
-  let docTitle = 'חוברת תשובות אישית · 12 הצעדים והורה אוהב';
+  let docTitle = T('חוברת תשובות אישית · 12 הצעדים והורה אוהב', 'Personal Recovery Workbook · 12 Steps & Loving Parent');
   let sectionsHtml = '';
 
   if (mode === 'checkin') {
-    docTitle = 'גיליון בירור עצמי להורות מחדש (נספח ג׳)';
+    docTitle = T('גיליון בירור עצמי להורות מחדש (נספח ג׳)', 'Daily Loving Parent Self Check-In');
     const breath = document.getElementById('ciBreath')?.value.trim();
     const body = document.getElementById('ciBody')?.value.trim();
     const care = document.getElementById('ciCare')?.value.trim();
     const trigger = document.getElementById('ciTriggerDesc')?.value.trim();
     const hasDraft = breath || body || care || trigger || pickedEmotions.size;
     const entries = hasDraft
-      ? [{ date: today, breath, body, who: [document.getElementById('ciChild').checked&&'הילד/ה הפנימי/ת', document.getElementById('ciTeen').checked&&'הנער/ה הפנימי/ת', document.getElementById('ciUnsure').checked&&'לא יודע/ת'].filter(Boolean), emotions: [...pickedEmotions], trigger, care }, ...STATE.checkins.slice(0, 4)]
+      ? [{ date: today, breath, body, who: [document.getElementById('ciChild').checked&&T('הילד/ה הפנימי/ת','Inner Child'), document.getElementById('ciTeen').checked&&T('הנער/ה הפנימי/ת','Inner Teen'), document.getElementById('ciUnsure').checked&&T('לא יודע/ת','Unsure')].filter(Boolean), emotions: [...pickedEmotions], trigger, care }, ...STATE.checkins.slice(0, 4)]
       : (STATE.checkins.length ? STATE.checkins.slice(0, 6) : [{ date: today, breath: '', body: '', who: [], emotions: [], trigger: '', care: '' }]);
     sectionsHtml = entries.map(c => `
       <div class="sheet-card">
         <div class="sheet-meta">📅 ${escapeHtml(c.date)}</div>
-        <div class="q-row"><strong>1. התקרקעות · נשימה ותחושות בגוף:</strong><div class="ans">${escapeHtml(c.breath || '')} ${c.body ? ' · ' + escapeHtml(c.body) : ''}</div></div>
-        <div class="q-row"><strong>רגשות שעלו (נספח ד׳):</strong><div class="ans">${escapeHtml((c.emotions||[]).join(' · '))}</div></div>
-        <div class="q-row"><strong>2. מי במשפחה הפנימית זקוק/ה לתשומת לב:</strong><div class="ans">${escapeHtml((c.who||[]).join(' · '))}</div></div>
-        <div class="q-row"><strong>3. מה הפעיל חלק זה:</strong><div class="ans">${escapeHtml(c.trigger || '')}</div></div>
-        <div class="q-row"><strong>4. טיפול של ההורה האוהב (אמפתיה, הרגעה וגבול עדין):</strong><div class="ans tall">${escapeHtml(c.care || '')}</div></div>
+        <div class="q-row"><strong>${T('1. התקרקעות · נשימה ותחושות בגוף:', '1. Grounding · Breath & Body Sensations:')}</strong><div class="ans">${escapeHtml(c.breath || '')} ${c.body ? ' · ' + escapeHtml(c.body) : ''}</div></div>
+        <div class="q-row"><strong>${T('רגשות שעלו:', 'Feelings Present:')}</strong><div class="ans">${escapeHtml((c.emotions||[]).join(' · '))}</div></div>
+        <div class="q-row"><strong>${T('2. מי במשפחה הפנימית זקוק/ה לתשומת לב:', '2. Who in My Inner Family Needs Care:')}</strong><div class="ans">${escapeHtml((c.who||[]).join(' · '))}</div></div>
+        <div class="q-row"><strong>${T('3. מה הפעיל חלק זה:', '3. What Activated This Part:')}</strong><div class="ans">${escapeHtml(c.trigger || '')}</div></div>
+        <div class="q-row"><strong>${T('4. טיפול של ההורה האוהב (אמפתיה, הרגעה וגבול עדין):', '4. Loving Parent Care (Empathy, Soothing & Gentle Boundary):')}</strong><div class="ans tall">${escapeHtml(c.care || '')}</div></div>
       </div>`).join('');
   } else if (mode === 'family') {
-    const room = FAMILY_ROOMS[activeFamily];
-    docTitle = `דף שיחה פנימית · ${room.label}`;
+    const rooms = en ? FAMILY_ROOMS_EN : FAMILY_ROOMS;
+    const room = rooms[activeFamily];
+    docTitle = `${T('דף שיחה פנימית · ', 'Inner Family Dialogue · ')}${room.label}`;
     const draft = document.getElementById('familyText')?.value.trim();
     const list = [...(draft ? [{ date: today, text: draft }] : []), ...(STATE.familyNotes[activeFamily] || [])];
     sectionsHtml = `<div class="prompt-box">${escapeHtml(room.prompt)}</div>` +
@@ -2969,34 +3950,35 @@ function printWorkbookPdf(mode) {
         <div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans tall">${escapeHtml(n.text)}</div></div>`).join('');
   } else if (mode === 'step') {
     const fel = document.getElementById('fellowshipSelect').value;
-    const cur = STEP_GUIDES[activeStepNum - 1];
+    const cur = (en ? STEP_GUIDES_EN : STEP_GUIDES)[activeStepNum - 1];
     const ans = document.getElementById('stepAnswerBox')?.value || '';
     docTitle = `${fel} · ${cur.title}`;
     sectionsHtml = `
-      <div class="prompt-box"><strong>שאלות התבוננות:</strong><ul>${cur.q.map(q=>`<li>${escapeHtml(q)}</li>`).join('')}</ul></div>
-      <div class="sheet-card"><div class="sheet-meta">📅 ${today} · ${fel} · צעד ${cur.n}</div><div class="ans xtall">${escapeHtml(ans)}</div></div>`;
+      <div class="prompt-box"><strong>${T('שאלות התבוננות:', 'Reflection Prompts:')}</strong><ul>${cur.q.map(q=>`<li>${escapeHtml(q)}</li>`).join('')}</ul></div>
+      <div class="sheet-card"><div class="sheet-meta">📅 ${today} · ${fel} · ${T('צעד ','Step ')}${cur.n}</div><div class="ans xtall">${escapeHtml(ans)}</div></div>`;
   } else {
-    docTitle = 'קלסר החלמה אישי · חוברת תשובות מלאה';
-    sectionsHtml += '<h2>💛 בירורים עצמיים (Check-in)</h2>' + (STATE.checkins.length
-      ? STATE.checkins.map(c => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(c.date)}</div><div><strong>רגשות:</strong> ${escapeHtml((c.emotions||[]).join(', '))}</div><div class="ans">${escapeHtml(c.care)}</div></div>`).join('')
-      : '<p class="muted">טרם נשמרו בירורים עצמיים.</p>');
-    sectionsHtml += '<h2>🧸 שיחות המשפחה הפנימית</h2>';
-    for (const [k, room] of Object.entries(FAMILY_ROOMS)) {
+    docTitle = T('קלסר החלמה אישי · חוברת תשובות מלאה', 'Personal Recovery Binder · Full Workbook');
+    sectionsHtml += `<h2>💛 ${T('בירורים עצמיים (Check-in)', 'Daily Self Check-Ins')}</h2>` + (STATE.checkins.length
+      ? STATE.checkins.map(c => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(c.date)}</div><div><strong>${T('רגשות:', 'Feelings:')}</strong> ${escapeHtml((c.emotions||[]).join(', '))}</div><div class="ans">${escapeHtml(c.care)}</div></div>`).join('')
+      : `<p class="muted">${T('טרם נשמרו בירורים עצמיים.', 'No check-ins saved yet.')}</p>`);
+    sectionsHtml += `<h2>🧸 ${T('שיחות המשפחה הפנימית', 'Inner Family Dialogues')}</h2>`;
+    const rooms = en ? FAMILY_ROOMS_EN : FAMILY_ROOMS;
+    for (const [k, room] of Object.entries(rooms)) {
       const notes = STATE.familyNotes[k] || [];
       if (notes.length) {
         sectionsHtml += `<h3>${room.label}</h3>` + notes.map(n => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans">${escapeHtml(n.text)}</div></div>`).join('');
       }
     }
-    sectionsHtml += '<h2>📚 עבודת 12 הצעדים</h2>';
+    sectionsHtml += `<h2>📚 ${T('עבודת 12 הצעדים', '12-Step Study')}</h2>`;
     const stepEntries = Object.entries(STATE.stepAnswers).filter(([,v]) => (v||'').trim());
     sectionsHtml += stepEntries.length
       ? stepEntries.map(([k, v]) => `<div class="sheet-card"><div class="sheet-meta">${escapeHtml(k)}</div><div class="ans tall">${escapeHtml(v)}</div></div>`).join('')
-      : '<p class="muted">טרם נשמרו תשובות ב־12 הצעדים.</p>';
+      : `<p class="muted">${T('טרם נשמרו תשובות ב־12 הצעדים.', 'No Step answers saved yet.')}</p>`;
   }
 
   const win = window.open('', '_blank');
-  if (!win) { toast('נא לאפשר חלונות קופצים בדפדפן להפקת PDF'); return; }
-  win.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"/><title>${docTitle}</title>
+  if (!win) { toast(T('נא לאפשר חלונות קופצים בדפדפן להפקת PDF', 'Please allow pop-ups in your browser to generate PDF')); return; }
+  win.document.write(`<!doctype html><html lang="${en ? 'en' : 'he'}" dir="${en ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"/><title>${docTitle}</title>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     @page { size: A4; margin: 16mm; }
@@ -3007,7 +3989,7 @@ function printWorkbookPdf(mode) {
     .top-bar .date { font-size: 13px; font-weight: 700; color: #566862; }
     .print-actions { margin-bottom: 14px; display: flex; gap: 8px; }
     @media print { .print-actions { display: none; } body { padding: 0; } }
-    .prompt-box { background: #f5f2eb; border-right: 4px solid #2c5e50; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13.5px; }
+    .prompt-box { background: #f5f2eb; border-inline-start: 4px solid #2c5e50; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13.5px; }
     .sheet-card { border: 1px solid #d7d0c3; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; page-break-inside: avoid; }
     .sheet-meta { font-size: 12px; font-weight: 800; color: #9a5b4e; margin-bottom: 8px; }
     .q-row { margin-bottom: 10px; font-size: 13.5px; }
@@ -3021,30 +4003,96 @@ function printWorkbookPdf(mode) {
     button { background: #2c5e50; color: #fff; border: 0; padding: 9px 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
   </style></head><body>
   <div class="print-actions">
-    <button onclick="window.print()">🖨️ שמור כ־PDF / הדפס לדף קלסר (A4)</button>
-    <button onclick="window.close()" style="background:#566862;">✕ סגור</button>
+    <button onclick="window.print()">🖨️ ${T('שמור כ־PDF / הדפס לדף קלסר (A4)', 'Save as PDF / Print (A4)')}</button>
+    <button onclick="window.close()" style="background:#566862;">✕ ${T('סגור', 'Close')}</button>
   </div>
-  <div class="top-bar"><div><h1>${docTitle}</h1><div style="font-size:12px;color:#566862;">חוברת עבודה אישית ופרטית · 12 הצעדים והורה אוהב</div></div><div class="date">📅 ${today}</div></div>
+  <div class="top-bar"><div><h1>${docTitle}</h1><div style="font-size:12px;color:#566862;">${T('חוברת עבודה אישית ופרטית · 12 הצעדים והורה אוהב', 'Private Recovery Workbook · 12 Steps & Loving Parent')}</div></div><div class="date">📅 ${today}</div></div>
   ${sectionsHtml}
-  <footer>🔒 מסמך אישי ופרטי — הופק מקומית במחשב שלך בלבד · ${today}</footer>
+  <footer>🔒 ${T('מסמך אישי ופרטי — הופק מקומית במחשב שלך בלבד', 'Private Personal Document — Generated Locally on Your Device')} · ${today}</footer>
   <script>setTimeout(() => window.print(), 450);<\/script>
   </body></html>`);
   win.document.close();
 }
 
-function bootAll() {
+function applyAppLanguage(lang, rerender = true) {
+  LANG = lang === 'en' ? 'en' : 'he';
+  localStorage.setItem('lpc_lang', LANG);
+  const en = isEn();
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = en ? 'ltr' : 'rtl';
+  const dict = en ? APP_I18N_EN : APP_I18N_HE;
+  document.title = dict.docTitle || APP_I18N_HE.docTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (dict[k] !== undefined) el.textContent = dict[k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.dataset.i18nHtml;
+    if (dict[k] !== undefined) el.innerHTML = dict[k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.dataset.i18nPh;
+    const val = en ? APP_I18N_EN[k] : APP_I18N_PH_HE[k];
+    if (val !== undefined) el.setAttribute('placeholder', val);
+  });
+
+  const btn1 = document.getElementById('appLangToggleBtn');
+  const btn2 = document.getElementById('presLangToggleBtn');
+  if (btn1) btn1.textContent = en ? '🌐 עברית' : '🌐 EN';
+  if (btn2) btn2.textContent = en ? '🌐 עברית' : '🌐 EN';
+
+  const vBtn = document.getElementById('presVoiceFollowBtn');
+  if (vBtn && !VOICE_FOLLOW_ON) vBtn.textContent = en ? '🎙️ Follow' : '🎙️ מעקב';
+
+  const pPrev = document.getElementById('presNavPrev');
+  const pNext = document.getElementById('presNavNext');
+  if (pPrev) pPrev.textContent = en ? '‹' : '›';
+  if (pNext) pNext.textContent = en ? '›' : '‹';
+
+  const dailyAuBtn = document.getElementById('dailyGroundAudioBtn');
+  if (dailyAuBtn) dailyAuBtn.style.display = en ? 'none' : 'inline-flex';
+
+  const homeHref = en ? './?lang=en' : './';
+  const th = document.getElementById('topHomeLink');
+  const mh = document.getElementById('menuHomeLink');
+  if (th) th.href = homeHref;
+  if (mh) mh.href = homeHref;
+
   const todayStr = formatHebrewToday();
   const topDate = document.getElementById('topDateLabel');
   if (topDate) topDate.textContent = '📅 ' + todayStr;
   const presDate = document.getElementById('presDateLabel');
   if (presDate) presDate.textContent = '📅 ' + todayStr;
+
+  if (rerender) {
+    renderMeeting();
+    renderEmotions();
+    renderFamily();
+    initTranslator();
+    renderStepsWorkbench();
+    renderConverterStatus();
+    if (document.getElementById('presOverlay')?.classList.contains('open')) {
+      renderPresentationSlide();
+    }
+  }
+}
+
+function toggleAppLang() {
+  if (VOICE_FOLLOW_ON) stopVoiceFollow();
+  applyAppLanguage(isEn() ? 'he' : 'en', true);
+  toast(isEn() ? '🌐 Switched to English (LTR)' : '🌐 עברנו לעברית (RTL)');
+}
+
+function bootAll() {
+  applyAppLanguage(LANG, false);
   // Check if opened from a shared presentation link (#deck=...)
   if (window.location.hash.startsWith('#deck=')) {
     try {
       const shared = decodeDeckFromHash(window.location.hash.slice(6));
       if (shared && Array.isArray(shared.slides) && shared.slides.length) {
         STATE.customDeck = shared;
-        toast('🔗 מצגת ששותפה בלינק נטענה בהצלחה!');
+        toast(T('🔗 מצגת ששותפה בלינק נטענה בהצלחה!', '🔗 Shared presentation link loaded!'));
       }
     } catch {}
   }

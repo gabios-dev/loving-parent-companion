@@ -200,6 +200,8 @@
   .preview-arrow:hover { background: rgba(255,255,255,0.18); color: #fff; }
   .preview-arrow.prev { right: 6px; }
   .preview-arrow.next { left: 6px; }
+  html[dir="ltr"] .preview-arrow.prev { right: auto; left: 6px; }
+  html[dir="ltr"] .preview-arrow.next { left: auto; right: 6px; }
   .preview-kicker {
     font-size: 11px; font-weight: 700; color: var(--gold-light); margin-bottom: 4px;
   }
@@ -208,7 +210,7 @@
   }
   .preview-line {
     padding: 8px 12px; margin: 5px 0; border-radius: 10px;
-    border-right: 3px solid transparent;
+    border-inline-start: 3px solid transparent;
     color: rgba(247, 243, 235, 0.68);
     font-size: 13.5px; line-height: 1.5; cursor: pointer;
     transition: all 0.25s ease;
@@ -216,9 +218,18 @@
   .preview-line.past { opacity: 0.42; }
   .preview-line.active {
     background: rgba(255, 255, 255, 0.11);
-    border-right-color: var(--gold-light);
+    border-inline-start-color: var(--gold-light);
     color: #fff; font-weight: 700;
   }
+  .lang-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(24, 56, 47, 0.2);
+    background: #fff; color: var(--forest);
+    font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .lang-toggle:hover { background: var(--soft); border-color: rgba(24, 56, 47, 0.4); }
   .preview-foot {
     margin-top: 12px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -401,22 +412,23 @@
     <a href="./" class="brand">
       <span class="brand-mark">💛</span>
       <span>
-        מרחב פגישה והחלמה
-        <small>קוד פתוח · 12 הצעדים והורה אוהב</small>
+        <span data-i18n="brandTitle">מרחב פגישה והחלמה</span>
+        <small data-i18n="brandSub">קוד פתוח · 12 הצעדים והורה אוהב</small>
       </span>
     </a>
 
-    <nav class="nav-links" aria-label="ניווט ראשי">
-      <a href="#doors">למנחים ולחברים</a>
-      <a href="#book-magic">קריאת ספר ומעקב</a>
-      <a href="#how">איך מתחילים</a>
-      <a href="#privacy">פרטיות ומסורות</a>
-      <a href="#faq">שאלות נפוצות</a>
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="#doors" data-i18n="navDoors">למנחים ולחברים</a>
+      <a href="#book-magic" data-i18n="navBook">קריאת ספר ומעקב</a>
+      <a href="#how" data-i18n="navHow">איך מתחילים</a>
+      <a href="#privacy" data-i18n="navPrivacy">פרטיות ומסורות</a>
+      <a href="#faq" data-i18n="navFaq">שאלות נפוצות</a>
     </nav>
 
     <div class="nav-cta">
-      <a href="./app.html?present=1" class="btn btn-secondary btn-sm">🎬 מצגת זום</a>
-      <a href="./app.html" class="btn btn-primary btn-sm">כניסה למערכת ←</a>
+      <button type="button" class="lang-toggle" id="langToggleBtn" onclick="toggleSiteLang()" aria-label="Switch Language">🌐 EN</button>
+      <a href="./app.html?present=1" class="btn btn-secondary btn-sm js-app-link" data-base="./app.html?present=1" data-i18n="navPres">🎬 מצגת זום</a>
+      <a href="./app.html" class="btn btn-primary btn-sm js-app-link" data-base="./app.html" data-i18n="navEnter">כניסה למערכת ←</a>
     </div>
   </div>
 </header>
@@ -429,71 +441,71 @@
     <div class="container">
       <div class="hero-shell">
         <div>
-          <span class="eyebrow">🌱 קוד פתוח (MIT) · 100% מקומי בדפדפן · ₪0 לתמיד</span>
-          <p class="somatic-pre">
+          <span class="eyebrow" data-i18n="heroEyebrow">🌱 קוד פתוח (MIT) · 100% מקומי בדפדפן · ₪0 לתמיד</span>
+          <p class="somatic-pre" data-i18n="heroPre">
             חמש דקות לפני פגישת הזום — הכתפיים יורדות, המסך נקי, והכל כבר מסודר במקומו.
           </p>
-          <h1>
+          <h1 data-i18n="heroH1">
             מרחב אחד שקט להנחיית פגישות 12 צעדים בזום — ולעבודת החלמה אישית.
           </h1>
-          <p class="hero-lead">
+          <p class="hero-lead" data-i18n="heroLead">
             מצגת 16:9 קבועה בלי גלילה ובלי קפיצות, הפיכת כל ספר PDF או Word לשקופיות קריאה עם מעקב חי אחרי הדובר, הקראות בעברית, בירור יומי ומחברת 12 צעדים להורדה ב־PDF. בלי הרשמה, בלי שרת ובלי עלויות.
           </p>
 
           <div class="hero-actions">
-            <a href="./app.html" class="btn btn-primary btn-lg">🤝 פתח את המערכת עכשיו</a>
-            <a href="./app.html?present=1" class="btn btn-secondary btn-lg">🎬 הפעל מצגת זום (16:9)</a>
+            <a href="./app.html" class="btn btn-primary btn-lg js-app-link" data-base="./app.html" data-i18n="heroCta1">🤝 פתח את המערכת עכשיו</a>
+            <a href="./app.html?present=1" class="btn btn-secondary btn-lg js-app-link" data-base="./app.html?present=1" data-i18n="heroCta2">🎬 הפעל מצגת זום (16:9)</a>
           </div>
 
           <div class="trust-pills">
-            <span>🔒 שום מידע לא עולה לשרת</span>
-            <span>🔇 מיקרופון נכבה אוטומטית בשיתופים</span>
-            <span>📱 עובד מכל מחשב וטלפון</span>
+            <span data-i18n="trust1">🔒 שום מידע לא עולה לשרת</span>
+            <span data-i18n="trust2">🔇 מיקרופון נכבה אוטומטית בשיתופים</span>
+            <span data-i18n="trust3">📱 עובד מכל מחשב וטלפון</span>
           </div>
         </div>
 
         <!-- LIVE INTERACTIVE MINI 16:9 SLIDE PREVIEW -->
         <div>
-          <div class="preview-frame" aria-label="תצוגה מקדימה של מצגת הזום">
+          <div class="preview-frame" aria-label="Zoom Presentation Preview">
             <div class="preview-top">
-              <span style="font-weight:700;">פגישת 12 צעדים · הפורמט האישי של הקבוצה שלך · 8 / 16</span>
+              <span style="font-weight:700;" data-i18n="prevTop">פגישת 12 צעדים · הפורמט האישי של הקבוצה שלך · 8 / 16</span>
               <div style="display:flex;align-items:center;gap:6px;">
                 <span class="preview-pill">⏱ 05:00</span>
-                <span class="preview-mic">● מעקב חי</span>
+                <span class="preview-mic" data-i18n="prevMic">● מעקב חי</span>
               </div>
             </div>
 
             <div class="preview-stage">
-              <button type="button" class="preview-arrow prev" onclick="stepPreview(-1)" title="שורה קודמת" aria-label="שורה קודמת">›</button>
-              <button type="button" class="preview-arrow next" onclick="stepPreview(1)" title="שורה הבאה" aria-label="שורה הבאה">‹</button>
+              <button type="button" class="preview-arrow prev" id="prevArrowPrev" onclick="stepPreview(-1)" title="Previous line" aria-label="Previous line">›</button>
+              <button type="button" class="preview-arrow next" id="prevArrowNext" onclick="stepPreview(1)" title="Next line" aria-label="Next line">‹</button>
 
-              <div class="preview-kicker">📖 קריאה משותפת · עמוד 15 · הדגמה אינטראקטיבית</div>
-              <h2 class="preview-title">שקופית 16:9 נקייה עם מעקב אוטומטי אחרי המקריא</h2>
+              <div class="preview-kicker" data-i18n="prevKicker">📖 קריאה משותפת · עמוד 15 · הדגמה אינטראקטיבית</div>
+              <h2 class="preview-title" data-i18n="prevTitle">שקופית 16:9 נקייה עם מעקב אוטומטי אחרי המקריא</h2>
 
               <div id="previewLines">
-                <div class="preview-line active" onclick="setPreviewLine(0)">
+                <div class="preview-line active" onclick="setPreviewLine(0)" data-i18n="prevL0">
                   כשאנחנו קוראים יחד בקבוצה, השורה הפעילה מוארת בעדינות בקו זהב שקט — בלי הבהובים ובלי הסחות דעת.
                 </div>
-                <div class="preview-line" onclick="setPreviewLine(1)">
+                <div class="preview-line" onclick="setPreviewLine(1)" data-i18n="prevL1">
                   המערכת מאזינה למקריא ישירות בדפדפן (₪0), מתקדמת בקצב הטבעי שלו ומחליפה שקופית בסיום העמוד.
                 </div>
-                <div class="preview-line" onclick="setPreviewLine(2)">
+                <div class="preview-line" onclick="setPreviewLine(2)" data-i18n="prevL2">
                   וברגע שמגיעים לחלק השיתופים — המיקרופון נכבה אוטומטית לשמירה מלאה על אנונימיות ומוגנות.
                 </div>
               </div>
             </div>
 
             <div class="preview-foot">
-              <span>לחצי על כל שורה בדמו כדי לראות את ההארה השקטה</span>
-              <a href="./app.html?present=1">פתח במסך מלא ⛶</a>
+              <span data-i18n="prevHint">לחצי על כל שורה בדמו כדי לראות את ההארה השקטה</span>
+              <a href="./app.html?present=1" class="js-app-link" data-base="./app.html?present=1" data-i18n="prevFs">פתח במסך מלא ⛶</a>
             </div>
           </div>
         </div>
       </div>
 
       <div class="fellowships">
-        <span>מתאים לכל חברותא ולכל פורמט פגישה:</span>
-        <span class="chip">ACA · ילדים בוגרים</span>
+        <span data-i18n="felLabel">מתאים לכל חברותא ולכל פורמט פגישה:</span>
+        <span class="chip" data-i18n="felAca">ACA · ילדים בוגרים</span>
         <span class="chip">AA</span>
         <span class="chip">OA</span>
         <span class="chip">NA</span>
@@ -509,9 +521,9 @@
   <section id="doors">
     <div class="container">
       <div class="sec-head">
-        <span class="eyebrow">שתי דלתות במרחב אחד</span>
-        <h2>גם לשירות הקבוצתי בזום — וגם לשקט היומיומי בבית</h2>
-        <p>
+        <span class="eyebrow" data-i18n="doorsEyebrow">שתי דלתות במרחב אחד</span>
+        <h2 data-i18n="doorsH2">גם לשירות הקבוצתי בזום — וגם לשקט היומיומי בבית</h2>
+        <p data-i18n="doorsSub">
           כל חברה וחבר שפותחים את הדף מקבלים מרחב פרטי משלהם בדפדפן, בלי שאף אחד רואה את התשובות של האחר.
         </p>
       </div>
@@ -520,41 +532,41 @@
         <article class="door-card featured">
           <div>
             <div class="door-icon">🎬</div>
-            <h3>למנחי פגישות ונותני שירות בזום</h3>
-            <p class="sub">
+            <h3 data-i18n="d1Title">למנחי פגישות ונותני שירות בזום</h3>
+            <p class="sub" data-i18n="d1Sub">
               הכל מוכן לשיתוף מסך נקי ורגוע — בלי לדלג בין קובץ וורד, טיימר בטלפון, קישור פייבוקס ו־PDF פתוח.
             </p>
             <ul class="feat-list">
-              <li><span class="dot">✓</span><span><strong>מצגת 16:9 קבועה ונקייה:</strong> חיצים שקופים משני הצדדים, מסך מלא (F), ובלי גלילה או טקסט נחתך.</span></li>
-              <li><span class="dot">✓</span><span><strong>המרת ספר PDF / Word / Google Docs לשקופיות (₪0):</strong> בוחרים טווח עמודים (למשל עמודים 15–20) והמערכת משלבת אותם ישירות בתוך הפגישה + שומרת סימנייה לשבוע הבא.</span></li>
-              <li><span class="dot">✓</span><span><strong>מעקב קולי אוטומטי אחרי הדובר (🎙️ מעקב):</strong> עוקב אחרי מקריאים של 3–5 דקות, מאיר שורה־שורה ומעביר שקופית לבד — ונכבה אוטומטית בשקופית השיתופים.</span></li>
-              <li><span class="dot">✓</span><span><strong>הקראות מוקלטות בעברית + בורר מהירות:</strong> תפילת השלווה, גבולות מוגנות ומסורת 7 (כולל QR לפייבוקס) עם שליטה במהירות (0.85×–1.25×).</span></li>
-              <li><span class="dot">✓</span><span><strong>לכל קבוצה יש פורמט משלה:</strong> מעלים קובץ Word / PDF או בוחרים תבנית מוכנה (ACA, AA, OA, NA, Al-Anon, CoDA), מכניסים את קישור מסורת 7 של הקבוצה ושומרים כמה קבוצות שרוצים — עם לינק שיתוף קבוע (<code>#deck=...</code>) והורדת HTML5 עצמאי.</span></li>
+              <li><span class="dot">✓</span><span data-i18n-html="d1f1"><strong>מצגת 16:9 קבועה ונקייה:</strong> חיצים שקופים משני הצדדים, מסך מלא (F), ובלי גלילה או טקסט נחתך.</span></li>
+              <li><span class="dot">✓</span><span data-i18n-html="d1f2"><strong>המרת ספר PDF / Word / Google Docs לשקופיות (₪0):</strong> בוחרים טווח עמודים (למשל עמודים 15–20) והמערכת משלבת אותם ישירות בתוך הפגישה + שומרת סימנייה לשבוע הבא.</span></li>
+              <li><span class="dot">✓</span><span data-i18n-html="d1f3"><strong>מעקב קולי אוטומטי אחרי הדובר (🎙️ מעקב):</strong> עוקב אחרי מקריאים של 3–5 דקות, מאיר שורה־שורה ומעביר שקופית לבד — ונכבה אוטומטית בשקופית השיתופים.</span></li>
+              <li><span class="dot">✓</span><span data-i18n-html="d1f4"><strong>הקראות מוקלטות בעברית + בורר מהירות:</strong> תפילת השלווה, גבולות מוגנות ומסורת 7 (כולל QR לפייבוקס) עם שליטה במהירות (0.85×–1.25×).</span></li>
+              <li><span class="dot">✓</span><span data-i18n-html="d1f5"><strong>לכל קבוצה יש פורמט משלה:</strong> מעלים קובץ Word / PDF או בוחרים תבנית מוכנה (ACA, AA, OA, NA, Al-Anon, CoDA), מכניסים את קישור מסורת 7 של הקבוצה ושומרים כמה קבוצות שרוצים — עם לינק שיתוף קבוע (<code>#deck=...</code>) והורדת HTML5 עצמאי.</span></li>
             </ul>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="./app.html?present=1" class="btn btn-primary">🎬 פתח מצגת זום</a>
-            <a href="./app.html" class="btn btn-secondary">🤝 לעמדת המנחה</a>
+            <a href="./app.html?present=1" class="btn btn-primary js-app-link" data-base="./app.html?present=1" data-i18n="d1Cta1">🎬 פתח מצגת זום</a>
+            <a href="./app.html" class="btn btn-secondary js-app-link" data-base="./app.html" data-i18n="d1Cta2">🤝 לעמדת המנחה</a>
           </div>
         </article>
 
         <article class="door-card">
           <div>
             <div class="door-icon" style="background:var(--clay-soft);">💛</div>
-            <h3>לעבודת החלמה אישית ויומיומית</h3>
-            <p class="sub">
+            <h3 data-i18n="d2Title">לעבודת החלמה אישית ויומיומית</h3>
+            <p class="sub" data-i18n="d2Sub">
               מחברת פרטית, רגועה ולא שיפוטית שנשמרת אצלך בלבד על המכשיר — עם הורדה מסודרת לדפי PDF להדפסה.
             </p>
             <ul class="feat-list">
-              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span><strong>בירור יומי ברוח ההורה האוהב:</strong> צ׳ק־אין רגשות בלחיצה, 4 חדרי המשפחה הפנימית ותרגום שיפוט פנימי לשפה חומלת.</span></li>
-              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span><strong>חדר 12 הצעדים לכל חברותא:</strong> שאלות העמקה מסודרות ל־ACA, AA, OA, NA, Al-Anon ו־CoDA לצד תצוגת הספר המקומי או Drive.</span></li>
-              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span><strong>חוברת תשובות מעוצבת ל־PDF (A4):</strong> בלחיצה אחת מורידים דף יומי, דף צעד או חוברת מלאה עם תאריך — לשמירה בקלסר או שיתוף עם ספונסר.</span></li>
-              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span><strong>בנק הודעות ווטסאפ לקבוצה:</strong> הכנת הודעות שירות ללא הגבלה, כולל צירוף תמונה ותזכורות דפדפן יומיות.</span></li>
-              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span><strong>AI אופציונלי בלבד (כבוי כברירת מחדל):</strong> למי שבוחר/ת בכך — תמיכה במודל מקומי אופליין (Ollama / LM Studio) או מפתח אישי (BYOK).</span></li>
+              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span data-i18n-html="d2f1"><strong>בירור יומי ברוח ההורה האוהב:</strong> צ׳ק־אין רגשות בלחיצה, 4 חדרי המשפחה הפנימית ותרגום שיפוט פנימי לשפה חומלת.</span></li>
+              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span data-i18n-html="d2f2"><strong>חדר 12 הצעדים לכל חברותא:</strong> שאלות העמקה מסודרות ל־ACA, AA, OA, NA, Al-Anon ו־CoDA לצד תצוגת הספר המקומי או Drive.</span></li>
+              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span data-i18n-html="d2f3"><strong>חוברת תשובות מעוצבת ל־PDF (A4):</strong> בלחיצה אחת מורידים דף יומי, דף צעד או חוברת מלאה עם תאריך — לשמירה בקלסר או שיתוף עם ספונסר.</span></li>
+              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span data-i18n-html="d2f4"><strong>בנק הודעות ווטסאפ לקבוצה:</strong> הכנת הודעות שירות ללא הגבלה, כולל צירוף תמונה ותזכורות דפדפן יומיות.</span></li>
+              <li><span class="dot" style="background:var(--clay-soft);color:var(--clay);">✓</span><span data-i18n-html="d2f5"><strong>AI אופציונלי בלבד (כבוי כברירת מחדל):</strong> למי שבוחר/ת בכך — תמיכה במודל מקומי אופליין (Ollama / LM Studio) או מפתח אישי (BYOK).</span></li>
             </ul>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="./app.html" class="btn btn-primary">💛 פתח את המרחב האישי</a>
+            <a href="./app.html" class="btn btn-primary js-app-link" data-base="./app.html" data-i18n="d2Cta">💛 פתח את המרחב האישי</a>
           </div>
         </article>
       </div>
@@ -568,12 +580,12 @@
     <div class="container">
       <div class="spotlight">
         <div>
-          <span class="eyebrow">📖 הפיצ׳ר שהופך את קריאת הספר בזום לקלה באמת</span>
-          <h2>טוענים את ספר הקבוצה — והוא הופך למצגת שעוקבת אחרי כל דובר, ב־₪0.</h2>
-          <p>
+          <span class="eyebrow" data-i18n="spotEyebrow">📖 הפיצ׳ר שהופך את קריאת הספר בזום לקלה באמת</span>
+          <h2 data-i18n="spotH2">טוענים את ספר הקבוצה — והוא הופך למצגת שעוקבת אחרי כל דובר, ב־₪0.</h2>
+          <p data-i18n="spotP">
             בפגישות רבות החלק המרכזי הוא קריאה משותפת של 15–25 דקות, כשכל מקריא קורא כמה דקות ברצף. במקום שיתוף מסך של PDF קטן שצריך לגלול ידנית, הדפדפן עצמו מפרק את העמודים שבחרת לשקופיות 16:9 גדולות וברורות ועוקב אחרי הקריאה בזמן אמת.
           </p>
-          <a href="./app.html" class="btn" style="background:var(--gold-light);color:#122822;">
+          <a href="./app.html" class="btn js-app-link" data-base="./app.html" style="background:var(--gold-light);color:#122822;" data-i18n="spotCta">
             📖 נסי עכשיו בתחנה 5 · קריאה בספר ←
           </a>
         </div>
@@ -582,22 +594,22 @@
           <div class="spot-step">
             <div class="spot-num">1</div>
             <div>
-              <strong>תומך ב־PDF, Word (.docx), TXT ו־Google Docs / Drive</strong>
-              <span>הספר נפתח ישירות מתוך המחשב שלך — אף מילה ממנו לא נשלחת לשום שרת.</span>
+              <strong data-i18n="sp1t">תומך ב־PDF, Word (.docx), TXT ו־Google Docs / Drive</strong>
+              <span data-i18n="sp1s">הספר נפתח ישירות מתוך המחשב שלך — אף מילה ממנו לא נשלחת לשום שרת.</span>
             </div>
           </div>
           <div class="spot-step">
             <div class="spot-num">2</div>
             <div>
-              <strong>בחירת עמודים מהסימנייה (למשל 15–20) + טעינת המשך בלחיצה</strong>
-              <span>כולל תיקון אוטומטי לעברית הפוכה ב־PDF וכפתור «+5 עמודים הבאים» מתוך המצגת.</span>
+              <strong data-i18n="sp2t">בחירת עמודים מהסימנייה (למשל 15–20) + טעינת המשך בלחיצה</strong>
+              <span data-i18n="sp2s">כולל תיקון אוטומטי לעברית הפוכה ב־PDF וכפתור «+5 עמודים הבאים» מתוך המצגת.</span>
             </div>
           </div>
           <div class="spot-step">
             <div class="spot-num">3</div>
             <div>
-              <strong>מעקב קולי חי בחינם (Web Speech API בעברית)</strong>
-              <span>מזהה את המקריא לאורך דקות ארוכות, עובר אוטומטית בין שקופיות, ונכבה בכניסה לשיתופים.</span>
+              <strong data-i18n="sp3t">מעקב קולי חי בחינם (Web Speech API בעברית ובאנגלית)</strong>
+              <span data-i18n="sp3s">מזהה את המקריא לאורך דקות ארוכות, עובר אוטומטית בין שקופיות, ונכבה בכניסה לשיתופים.</span>
             </div>
           </div>
         </div>
@@ -611,24 +623,24 @@
   <section id="how">
     <div class="container">
       <div class="sec-head">
-        <span class="eyebrow">בלי התקנה ובלי עקומת למידה</span>
-        <h2>מתחילים לעבוד תוך 30 שניות</h2>
+        <span class="eyebrow" data-i18n="howEyebrow">בלי התקנה ובלי עקומת למידה</span>
+        <h2 data-i18n="howH2">מתחילים לעבוד תוך 30 שניות</h2>
       </div>
       <div class="grid-3">
         <div class="mini-card">
           <div class="mini-num">01</div>
-          <h4>פותחים את הלינק בדפדפן</h4>
-          <p>ללא מייל, ללא סיסמה וללא הרשמה. אפשר גם לשמור למסך הבית בטלפון או במחשב כאפליקציה (PWA).</p>
+          <h4 data-i18n="h1t">פותחים את הלינק בדפדפן</h4>
+          <p data-i18n="h1p">ללא מייל, ללא סיסמה וללא הרשמה. אפשר גם לשמור למסך הבית בטלפון או במחשב כאפליקציה (PWA).</p>
         </div>
         <div class="mini-card">
           <div class="mini-num">02</div>
-          <h4>טוענים את הפורמט האישי של הקבוצה</h4>
-          <p>לוחצים «+ הוסף פורמט לקבוצה שלי», בוחרים תבנית חברותא או מעלים קובץ Word / PDF עם קישור מסורת 7 שלכם — ואפשר לשמור כמה קבוצות שרוצים.</p>
+          <h4 data-i18n="h2t">טוענים את הפורמט האישי של הקבוצה</h4>
+          <p data-i18n="h2p">לוחצים «+ הוסף פורמט לקבוצה שלי», בוחרים תבנית חברותא או מעלים קובץ Word / PDF עם קישור מסורת 7 שלכם — ואפשר לשמור כמה קבוצות שרוצים.</p>
         </div>
         <div class="mini-card">
           <div class="mini-num">03</div>
-          <h4>משתפים בזום או שומרים PDF אישי</h4>
-          <p>לוחצים «🎬 מצגת» ו־«🎙️ מעקב» לשיתוף מסך רגוע, או כותבים בבירור היומי ומורידים דף תשובות נקי ל־PDF.</p>
+          <h4 data-i18n="h3t">משתפים בזום או שומרים PDF אישי</h4>
+          <p data-i18n="h3p">לוחצים «🎬 מצגת» ו־«🎙️ מעקב» לשיתוף מסך רגוע, או כותבים בבירור היומי ומורידים דף תשובות נקי ל־PDF.</p>
         </div>
       </div>
     </div>
@@ -640,31 +652,31 @@
   <section id="privacy" style="padding-top:12px;">
     <div class="container">
       <div class="sec-head">
-        <span class="eyebrow">אנונימיות, פרטיות ומסורות 6, 7 ו־11</span>
-        <h2>בנוי מהיסוד סביב מוגנות, משיכה ולא קידום</h2>
-        <p>החלטות הארכיטקטורה כאן נועדו לכבד את רוח 12 הצעדים והמסורות — גם ברמת הקוד.</p>
+        <span class="eyebrow" data-i18n="privEyebrow">אנונימיות, פרטיות ומסורות 6, 7 ו־11</span>
+        <h2 data-i18n="privH2">בנוי מהיסוד סביב מוגנות, משיכה ולא קידום</h2>
+        <p data-i18n="privSub">החלטות הארכיטקטורה כאן נועדו לכבד את רוח 12 הצעדים והמסורות — גם ברמת הקוד.</p>
       </div>
 
       <div class="grid-4">
         <div class="mini-card">
           <div class="mini-num">🔒</div>
-          <h4>100% מקומי על המכשיר</h4>
-          <p>אין שרת, אין בסיס נתונים ואין Analytics. כל תשובה נשמרת רק ב־<code>localStorage</code> של הדפדפן שלך.</p>
+          <h4 data-i18n="p1t">100% מקומי על המכשיר</h4>
+          <p data-i18n-html="p1p">אין שרת, אין בסיס נתונים ואין Analytics. כל תשובה נשמרת רק ב־<code>localStorage</code> של הדפדפן שלך.</p>
         </div>
         <div class="mini-card">
           <div class="mini-num">🔇</div>
-          <h4>אפס הקלטה בשיתופים</h4>
-          <p>המעקב הקולי מיועד רק להקראת הפורמט והספר, ונכבה אוטומטית ברגע שמגיעים לחלק השיתופים האישיים.</p>
+          <h4 data-i18n="p2t">אפס הקלטה בשיתופים</h4>
+          <p data-i18n="p2p">המעקב הקולי מיועד רק להקראת הפורמט והספר, ונכבה אוטומטית ברגע שמגיעים לחלק השיתופים האישיים.</p>
         </div>
         <div class="mini-card">
           <div class="mini-num">📚</div>
-          <h4>כיבוד זכויות יוצרים</h4>
-          <p>המאגר אינו מכיל טקסטים של ספרות מוגנת (כגון ACA WSO). כל קבוצה וחבר/ה טוענים עותק חוקי משלהם מקומית.</p>
+          <h4 data-i18n="p3t">כיבוד זכויות יוצרים</h4>
+          <p data-i18n="p3p">המאגר אינו מכיל טקסטים של ספרות מוגנת (כגון ACA WSO). כל קבוצה וחבר/ה טוענים עותק חוקי משלהם מקומית.</p>
         </div>
         <div class="mini-card">
           <div class="mini-num">🌱</div>
-          <h4>חינם, MIT וללא שיוך</h4>
-          <p>כלי קוד פתוח עצמאי ללא פרסומות וללא לוגו במסך המצגת — אינו משויך ואינו ממומן ע״י שום ארגון 12 צעדים.</p>
+          <h4 data-i18n="p4t">חינם, MIT וללא שיוך</h4>
+          <p data-i18n="p4p">כלי קוד פתוח עצמאי ללא פרסומות וללא לוגו במסך המצגת — אינו משויך ואינו ממומן ע״י שום ארגון 12 צעדים.</p>
         </div>
       </div>
     </div>
@@ -676,43 +688,43 @@
   <section id="faq">
     <div class="container">
       <div class="sec-head">
-        <span class="eyebrow">שאלות שחוזרות ממנחים וקבוצות</span>
-        <h2>תשובות ברורות בלי אותיות קטנות</h2>
+        <span class="eyebrow" data-i18n="faqEyebrow">שאלות שחוזרות ממנחים וקבוצות</span>
+        <h2 data-i18n="faqH2">תשובות ברורות בלי אותיות קטנות</h2>
       </div>
 
       <div class="faq-list">
         <details class="faq" open>
-          <summary>האם כולם בקבוצה יכולים להשתמש באותו לינק בלי לראות תשובות של אחרים?</summary>
-          <p>
+          <summary data-i18n="fq1">האם כולם בקבוצה יכולים להשתמש באותו לינק בלי לראות תשובות של אחרים?</summary>
+          <p data-i18n="fa1">
             כן, לחלוטין. הדף הוא אפליקציה מקומית שרצה בתוך הדפדפן של כל משתתף בנפרד. כל מה שאדם כותב בבירור היומי או ב־12 הצעדים נשמר רק על הטלפון או המחשב שלו — אף אחד אחר בקבוצה, אף מנחה ושום שרת אינם יכולים לראות זאת.
           </p>
         </details>
 
         <details class="faq">
-          <summary>כמה עולה להשתמש במערכת, בהמרת הספר לשקופיות ובמעקב אחרי הדובר?</summary>
-          <p>
-            ₪0 לתמיד. המרת PDF ו־Word רצה ישירות בדפדפן באמצעות ספריות קוד פתוח, ומעקב הדיבור בעברית משתמש במנוע הדפדפן (Chrome / Edge / Safari) — בלי עלויות API, בלי שרתים ובלי מגבלת משתתפים.
+          <summary data-i18n="fq2">כמה עולה להשתמש במערכת, בהמרת הספר לשקופיות ובמעקב אחרי הדובר?</summary>
+          <p data-i18n="fa2">
+            ₪0 לתמיד. המרת PDF ו־Word רצה ישירות בדפדפן באמצעות ספריות קוד פתוח, ומעקב הדיבור בעברית ובאנגלית משתמש במנוע הדפדפן (Chrome / Edge / Safari) — בלי עלויות API, בלי שרתים ובלי מגבלת משתתפים.
           </p>
         </details>
 
         <details class="faq">
-          <summary>איך המעקב הקולי שומע משתתפים אחרים שמקריאים בזום?</summary>
-          <p>
+          <summary data-i18n="fq3">איך המעקב הקולי שומע משתתפים אחרים שמקריאים בזום?</summary>
+          <p data-i18n-html="fa3">
             כאשר המנחה משתפת מסך בזום ושומעת את המפגש דרך הרמקולים של המחשב (לא באוזניות), מיקרופון הדפדפן קולט את קול המקריא בזום, מאיר את השורה הפעילה ומעביר שקופיות אוטומטית. לחלופין, גם המקריא עצמו יכול לפתוח את הלינק אצלו. בכל עת אפשר גם ללחוץ על שורה או להשתמש בחיצים (<code>←</code> / <code>→</code> / <code>Space</code>).
           </p>
         </details>
 
         <details class="faq">
-          <summary>מה קורה לתשובות שלי אם אני מחליף/ה מחשב או מנקה דפדפן?</summary>
-          <p>
+          <summary data-i18n="fq4">מה קורה לתשובות שלי אם אני מחליף/ה מחשב או מנקה דפדפן?</summary>
+          <p data-i18n-html="fa4">
             כיוון שהכל נשמר מקומית למען פרטיותך, יש בכלי שני כפתורי שמירה קבועים: הורדת <strong>חוברת תשובות מעוצבת ל־PDF (A4)</strong> עם תאריך, וגם <strong>גיבוי/שחזור מלא בקובץ <code>.json</code></strong> שאפשר לשמור אצלך בתיקייה אישית או להעביר למכשיר חדש.
           </p>
         </details>
 
         <details class="faq">
-          <summary>האם אפשר להתאים את המצגת לקבוצת 12 צעדים אחרת (AA / OA / NA / Al-Anon / CoDA)?</summary>
-          <p>
-            בהחלט. בחדר «12 הצעדים» יש בחירת חברותא מובנית, ובתפריט «☰ עוד ← מחולל מצגות HTML5» אפשר להדביק או להעלות כל פורמט פגישה (Word / PDF / TXT), להפוך אותו למצגת 16:9 תוך שנייה, וליצור ממנו לינק ישיר לשליחה בווטסאפ הקבוצתי.
+          <summary data-i18n="fq5">האם אפשר להתאים את המצגת לקבוצת 12 צעדים אחרת (AA / OA / NA / Al-Anon / CoDA)?</summary>
+          <p data-i18n="fa5">
+            בהחלט. לכל קבוצה יש פורמט משלה — לוחצים «+ הוסף פורמט לקבוצה שלי», בוחרים תבנית חברותא או מעלים קובץ Word / PDF / TXT, והופכים אותו למצגת 16:9 עם לינק שיתוף קבוע לקבוצה.
           </p>
         </details>
       </div>
@@ -725,13 +737,13 @@
   <section style="padding-top:10px;">
     <div class="container">
       <div class="final-cta">
-        <h2>מוזמנים לפתוח, לנסות ולהעביר לכל קבוצה שזה יכול להקל עליה</h2>
-        <p>
+        <h2 data-i18n="ctaH2">מוזמנים לפתוח, לנסות ולהעביר לכל קבוצה שזה יכול להקל עליה</h2>
+        <p data-i18n="ctaP">
           בלי חשבון, בלי התחייבות ובלי עלות — פותחים בלחיצה אחת ורואים בעיניים איך הפגישה מרגישה כשהמסך שקט ומסודר.
         </p>
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-          <a href="./app.html" class="btn btn-primary btn-lg">🤝 כניסה למרחב הפגישה וההחלמה</a>
-          <a href="./app.html?present=1" class="btn btn-secondary btn-lg">🎬 פתיחה ישירה במצב מצגת זום</a>
+          <a href="./app.html" class="btn btn-primary btn-lg js-app-link" data-base="./app.html" data-i18n="cta1">🤝 כניסה למרחב הפגישה וההחלמה</a>
+          <a href="./app.html?present=1" class="btn btn-secondary btn-lg js-app-link" data-base="./app.html?present=1" data-i18n="cta2">🎬 פתיחה ישירה במצב מצגת זום</a>
         </div>
       </div>
     </div>
@@ -742,25 +754,173 @@
   <div class="container">
     <div class="foot-grid">
       <div style="max-width:640px;">
-        <strong style="color:var(--forest);">הבהרת אי־שיוך וקוד פתוח (מסורות 6, 7 ו־11):</strong>
-        זהו כלי קהילתי עצמאי בקוד פתוח (רישיון MIT) ואינו משויך, אינו ממומן ואינו מאושר רשמית ע״י ACA WSO או כל ארגון 12 צעדים. במסך המצגת בזום לעולם לא מוצגים פרסום, קישור או מיתוג.
+        <strong style="color:var(--forest);" data-i18n="footBold">הבהרת אי־שיוך וקוד פתוח (מסורות 6, 7 ו־11):</strong>
+        <span data-i18n="footBody">זהו כלי קהילתי עצמאי בקוד פתוח (רישיון MIT) ואינו משויך, אינו ממומן ואינו מאושר רשמית ע״י ACA WSO או כל ארגון 12 צעדים. במסך המצגת בזום לעולם לא מוצגים פרסום, קישור או מיתוג.</span>
         <div style="margin-top:8px;">
-          תשתית יצירה קהילתית פתוחה:
+          <span data-i18n="footInfra">תשתית יצירה קהילתית פתוחה:</span>
           <a href="https://www.gabios.ai" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;">Agada by Gabi</a>
-          · כל תמיכה וולונטרית בתחזוקת הקוד הפתוח נפרדת לחלוטין ממסורת 7 של הקבוצות.
+          · <span data-i18n="footSep">כל תמיכה וולונטרית בתחזוקת הקוד הפתוח נפרדת לחלוטין ממסורת 7 של הקבוצות.</span>
         </div>
       </div>
 
       <div class="foot-links">
-        <a href="./app.html">פתיחת האפליקציה</a>
-        <a href="./app.html?present=1">מצגת 16:9 לזום</a>
-        <a href="https://github.com/gabios-dev/loving-parent-companion" target="_blank" rel="noopener">קוד מקור (GitHub · MIT)</a>
+        <a href="./app.html" class="js-app-link" data-base="./app.html" data-i18n="footApp">פתיחת האפליקציה</a>
+        <a href="./app.html?present=1" class="js-app-link" data-base="./app.html?present=1" data-i18n="footPres">מצגת 16:9 לזום</a>
+        <a href="https://github.com/gabios-dev/loving-parent-companion" target="_blank" rel="noopener" data-i18n="footSrc">קוד מקור (GitHub · MIT)</a>
       </div>
     </div>
   </div>
 </footer>
 
 <script>
+  const SITE_I18N_EN = {
+    docTitle: 'Meeting & Recovery Companion · Free Open-Source 12-Step Zoom Presenter & Personal Workbook',
+    brandTitle: 'Meeting & Recovery Companion',
+    brandSub: 'Open Source · 12 Steps & Loving Parent',
+    navDoors: 'Hosts & Members',
+    navBook: 'Book-to-Slides',
+    navHow: 'How It Works',
+    navPrivacy: 'Privacy & Traditions',
+    navFaq: 'FAQ',
+    navPres: '🎬 Zoom Slides',
+    navEnter: 'Open App →',
+    heroEyebrow: '🌱 Open Source (MIT) · 100% Local in Browser · $0 Forever',
+    heroPre: 'Five minutes before the Zoom meeting—shoulders drop, the screen is calm, and every reading is in place.',
+    heroH1: 'One calm space to chair 12-Step Zoom meetings—and support daily personal recovery.',
+    heroLead: 'A steady 16:9 Zoom presentation with zero scrolling, a browser-local PDF/Word Book-to-Slides reader with live voice tracking, daily Loving Parent check-ins, and printable 12-Step PDF workbooks. No account, no server, free forever.',
+    heroCta1: '🤝 Open the Companion Now',
+    heroCta2: '🎬 Launch Zoom Slides (16:9)',
+    trust1: '🔒 Zero data sent to any server',
+    trust2: '🔇 Mic auto-stops during Shares',
+    trust3: '📱 Works on any computer or phone',
+    prevTop: '12-Step Meeting · Your Group’s Own Format · 8 / 16',
+    prevMic: '● Live Follow',
+    prevKicker: '📖 Shared Reading · Page 15 · Interactive Preview',
+    prevTitle: 'Clean 16:9 slide with automatic reader tracking',
+    prevL0: 'When reading together in a group, the active line glows gently with a quiet gold bar—no flashing, no clutter.',
+    prevL1: 'The browser listens directly to the reader ($0), follows their natural pace, and advances slides automatically.',
+    prevL2: 'The moment the meeting reaches Shares—the microphone shuts off automatically to protect full anonymity.',
+    prevHint: 'Click any line in the preview to see the calm highlight',
+    prevFs: 'Open Full Screen ⛶',
+    felLabel: 'Ready for any fellowship and any custom group script:',
+    felAca: 'ACA · Adult Children',
+    doorsEyebrow: 'Two Doors in One Calm Space',
+    doorsH2: 'Built for Zoom group service—and quiet daily recovery at home',
+    doorsSub: 'Every member who opens the link gets their own private workspace in their own browser. Nobody can ever see anyone else’s entries.',
+    d1Title: 'For Meeting Chairs & Zoom Service',
+    d1Sub: 'Everything ready for calm screen-sharing—no juggling Word docs, phone timers, donation links, and tiny PDFs.',
+    d1f1: '<strong>Steady 16:9 Zoom Slides:</strong> Transparent side arrows, fullscreen (F), and clean typography that never scrolls or cuts off.',
+    d1f2: '<strong>PDF / Word / Google Docs to Slides ($0):</strong> Pick a page range (e.g. pages 15–20), splice right into the meeting, and auto-save your weekly bookmark.',
+    d1f3: '<strong>Live Voice Follower (🎙️ Follow):</strong> Tracks 3–5 minute readers in English or Hebrew, highlights line-by-line, advances slides, and auto-mutes on Sharing slides.',
+    d1f4: '<strong>Built-in Calm Timers & Tradition 7 QR:</strong> 30-sec silence, 5-min reading, 3-min sharing bell, plus your group’s own Tradition 7 QR link.',
+    d1f5: '<strong>Every Group Has Its Own Format:</strong> Upload a Word/PDF script or start from a fellowship template (ACA, AA, OA, NA, Al-Anon, CoDA), save multiple groups, share via permanent link (<code>#deck=...</code>), or export standalone HTML5.',
+    d1Cta1: '🎬 Launch Zoom Slides',
+    d1Cta2: '🤝 Open Chair Desk',
+    d2Title: 'For Daily Personal Recovery Work',
+    d2Sub: 'A private, shame-free notebook stored solely on your own device—with clean A4 PDF workbook export anytime.',
+    d2f1: '<strong>Daily Loving Parent Check-In:</strong> One-tap feelings check-in, 4 Inner Family conversation rooms, and a gentle judgment-to-need translator.',
+    d2f2: '<strong>Universal 12-Step Study Desk:</strong> Structured reflection prompts for ACA, AA, OA, NA, Al-Anon & CoDA alongside your local PDF or Google Drive literature.',
+    d2f3: '<strong>Printable A4 Recovery Workbook (PDF):</strong> Download today’s check-in, any Step sheet, or your full dated binder for a folder or sponsor.',
+    d2f4: '<strong>Group Service Message Bank:</strong> Unlimited reusable WhatsApp/chat reminders with optional image attachment and daily browser reminders.',
+    d2f5: '<strong>Strictly Optional AI (OFF by default):</strong> For those who opt in—supports 100% offline Local SLM (Ollama / LM Studio) or personal BYOK key.',
+    d2Cta: '💛 Open Personal Space',
+    spotEyebrow: '📖 Making Zoom Book Readings Effortless',
+    spotH2: 'Load your group’s book locally—it turns into live voice-tracked slides for $0.',
+    spotP: 'Many meetings center on 15–25 minutes of shared reading. Instead of screen-sharing a tiny PDF and manually scrolling, your browser splits the pages you choose into crisp 16:9 slides and follows each reader in real time.',
+    spotCta: '📖 Try It Now in Station 5 · Book Reading →',
+    sp1t: 'Supports PDF, Word (.docx), TXT & Google Docs / Drive',
+    sp1s: 'The book opens straight from your device—not a single word is ever uploaded to a server.',
+    sp2t: 'Bookmark page picker (e.g. 15–20) + one-click “+5 Next Pages”',
+    sp2s: 'Handles both English LTR and Hebrew RTL PDFs cleanly, with next-page loading right inside the presentation.',
+    sp3t: 'Free Live Voice Tracking (Browser Web Speech API — EN & HE)',
+    sp3s: 'Follows long readings smoothly, advances slides automatically, and shuts off on the Sharing slide.',
+    howEyebrow: 'Zero setup · Zero learning curve',
+    howH2: 'Ready to run in 30 seconds',
+    h1t: 'Open the link in any browser',
+    h1p: 'No email, no password, no sign-up. You can also save it to your phone or desktop home screen (PWA).',
+    h2t: 'Load your group’s own format',
+    h2p: 'Click “+ Add My Group Format”, pick a fellowship starter or upload your Word/PDF script and Tradition 7 link—save as many groups as you serve.',
+    h3t: 'Screen-share on Zoom or print your PDF',
+    h3p: 'Hit “🎬 Slides” and “🎙️ Follow” for a calm Zoom room, or journal privately and export a dated A4 PDF.',
+    privEyebrow: 'Anonymity, Privacy & Traditions 6, 7 & 11',
+    privH2: 'Architected around safety, attraction rather than promotion',
+    privSub: 'Every technical choice honors 12-Step anonymity and group autonomy at the code level.',
+    p1t: '100% Local on Your Device',
+    p1p: 'No server, no database, no analytics. Every entry stays solely in your browser’s <code>localStorage</code>.',
+    p2t: 'Zero Listening During Shares',
+    p2p: 'Voice following exists only for literature & format reading and shuts off automatically when Shares begin.',
+    p3t: 'Full Copyright Respect',
+    p3p: 'This repository contains zero copyrighted fellowship literature (such as ACA WSO books). Every group loads its own licensed copy locally.',
+    p4t: 'Free, MIT & Unaffiliated',
+    p4p: 'Independent open-source tool with zero ads and zero logos on Zoom slides—not affiliated with or endorsed by any 12-Step organization.',
+    faqEyebrow: 'Common Questions from Chairs & Groups',
+    faqH2: 'Clear answers, zero fine print',
+    fq1: 'Can everyone in our group open the same link without seeing each other’s entries?',
+    fa1: 'Yes, completely. The app runs locally inside each person’s own browser. Everything written in Daily Check-In or the 12 Steps stays strictly on their own device—no group member, chair, or server can ever view it.',
+    fq2: 'How much does the app, Book-to-Slides, and live voice follower cost?',
+    fa2: '$0 forever. PDF/Word parsing runs locally in your browser using open-source libraries, and live voice following uses your browser’s built-in speech engine (Chrome / Edge / Safari)—no API fees, no servers, no member limits.',
+    fq3: 'How does live voice tracking hear other members reading over Zoom?',
+    fa3: 'When the chair shares their screen on Zoom using computer speakers (rather than headphones), the browser microphone hears the reader, highlights each line, and turns slides automatically. Alternatively, the reader can open the link directly. You can also click any line or use arrow keys (<code>←</code> / <code>→</code> / <code>Space</code>) anytime.',
+    fq4: 'What happens to my personal notes if I switch devices or clear my browser?',
+    fa4: 'Because everything stays local for privacy, two built-in save buttons are always ready: export a dated <strong>A4 Recovery Workbook PDF</strong>, or download a full <strong><code>.json</code> backup</strong> you can restore on any device.',
+    fq5: 'Can we customize it for AA, OA, NA, Al-Anon, CoDA, or our unique group format?',
+    fa5: 'Absolutely. Every group has its own format—click “+ Add My Group Format”, pick a starter template or upload your Word/PDF/TXT script, add your own Tradition 7 link, and share a permanent group link.',
+    ctaH2: 'Try it today and pass it along to any group it might serve',
+    ctaP: 'No account, no obligation, zero cost—open in one click and feel how calm a Zoom meeting is when the screen is steady.',
+    cta1: '🤝 Enter the Meeting & Recovery Companion',
+    cta2: '🎬 Launch Zoom Presentation Directly',
+    footBold: 'Non-Affiliation & Open-Source Notice (Traditions 6, 7 & 11):',
+    footBody: 'This is an independent, free open-source community tool (MIT License) and is not affiliated with, funded by, or officially endorsed by ACA WSO or any 12-Step organization. Zero ads, links, or branding ever appear on the Zoom presentation screen.',
+    footInfra: 'Open community creation infrastructure:',
+    footSep: 'Any voluntary open-source maintenance support is completely separate from group 7th Tradition.',
+    footApp: 'Open App',
+    footPres: '16:9 Zoom Slides',
+    footSrc: 'Source Code (GitHub · MIT)'
+  };
+
+  const SITE_I18N_HE = {};
+  document.querySelectorAll('[data-i18n]').forEach(el => { SITE_I18N_HE[el.dataset.i18n] = el.textContent; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { SITE_I18N_HE[el.dataset.i18nHtml] = el.innerHTML; });
+  SITE_I18N_HE.docTitle = document.title;
+
+  function detectSiteLang() {
+    const p = new URLSearchParams(window.location.search).get('lang');
+    if (p === 'en' || p === 'he') { localStorage.setItem('lpc_lang', p); return p; }
+    const saved = localStorage.getItem('lpc_lang');
+    return saved === 'en' ? 'en' : 'he';
+  }
+  let SITE_LANG = detectSiteLang();
+
+  function applySiteLang(lang) {
+    SITE_LANG = lang === 'en' ? 'en' : 'he';
+    localStorage.setItem('lpc_lang', SITE_LANG);
+    const isEn = SITE_LANG === 'en';
+    document.documentElement.lang = SITE_LANG;
+    document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+    const dict = isEn ? SITE_I18N_EN : SITE_I18N_HE;
+    document.title = dict.docTitle || SITE_I18N_HE.docTitle;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      if (dict[k] !== undefined) el.textContent = dict[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const k = el.dataset.i18nHtml;
+      if (dict[k] !== undefined) el.innerHTML = dict[k];
+    });
+    const btn = document.getElementById('langToggleBtn');
+    if (btn) btn.textContent = isEn ? '🌐 עברית' : '🌐 EN';
+    const aPrev = document.getElementById('prevArrowPrev');
+    const aNext = document.getElementById('prevArrowNext');
+    if (aPrev) aPrev.textContent = isEn ? '‹' : '›';
+    if (aNext) aNext.textContent = isEn ? '›' : '‹';
+    document.querySelectorAll('.js-app-link').forEach(a => {
+      const base = a.dataset.base || a.getAttribute('href');
+      if (!isEn) { a.href = base; return; }
+      a.href = base.includes('?') ? base + '&lang=en' : base + '?lang=en';
+    });
+  }
+  function toggleSiteLang() { applySiteLang(SITE_LANG === 'en' ? 'he' : 'en'); }
+
   let pIdx = 0;
   let autoTimer = null;
   function setPreviewLine(i) {
@@ -776,6 +936,7 @@
     setPreviewLine(pIdx + d);
   }
   autoTimer = setInterval(() => setPreviewLine(pIdx + 1), 3600);
+  applySiteLang(SITE_LANG);
 </script>
 </body>
 </html>
