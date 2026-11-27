@@ -292,6 +292,7 @@
     <button class="tab" onclick="openTab('daily', this)" data-i18n="tabDaily">💛 בירור יומי</button>
     <button class="tab" onclick="openTab('exercises', this)" data-i18n="tabExercises">🧭 תרגילי תהליך</button>
     <button class="tab" onclick="openTab('steps', this)" data-i18n="tabSteps">📚 12 הצעדים</button>
+    <button class="tab" onclick="openTab('quizzes', this)" data-i18n="tabQuizzes">🎯 חידונים</button>
     <button class="tab" onclick="openTab('whatsapp', this)" data-i18n="tabWhatsapp">📱 ווטסאפ</button>
   </nav>
 
@@ -300,6 +301,8 @@
     <div class="dropdown-wrap">
       <button class="ghost-menu-btn" onclick="toggleDropdown('mainMoreMenu')" data-i18n="moreBtn">☰ עוד ▾</button>
       <div class="dropdown-menu" id="mainMoreMenu">
+        <button class="dropdown-item" onclick="printWorkbookPdf('binder');closeDropdowns()" data-i18n="menuMapPdf">🗺️ ספר החלמה ומפה תהליכית (PDF)</button>
+        <button class="dropdown-item" onclick="copyProcessSnapshotForAi();closeDropdowns()" data-i18n="menuCopyAi">📋 העתק תמונת תהליך לקלוד / ספונסר</button>
         <button class="dropdown-item" onclick="openTab('converter');closeDropdowns()" data-i18n="menuConverter">🎬 מחולל מצגות HTML5 ולינק</button>
         <button class="dropdown-item" onclick="openTab('privacy');closeDropdowns()" data-i18n="menuPrivacy">🧠 AI (SLM / BYOK) · PDF · גיבוי</button>
         <a class="dropdown-item" id="menuHomeLink" href="./" style="text-decoration:none;display:block;" data-i18n="menuHome">🌿 דף הבית והסבר לקבוצות</a>
@@ -787,6 +790,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <span class="pill warm" id="exProgressPill">0 / 10</span>
+          <button class="btn sm warm" onclick="printWorkbookPdf('binder')" data-i18n="exMapPdfBtn">🗺️ מפה תהליכית וספר PDF</button>
           <a id="exGuidedFolderBtn" class="btn sm" href="#" target="_blank" rel="noopener" style="display:none;" data-i18n="exGuidedBtn">🎧 תיקיית תרגולים מונחים</a>
           <button class="btn sm primary" onclick="toggleCustomExerciseDrawer()" data-i18n="exAddCustomBtn">+ הוסף תרגיל מהספר שלי</button>
         </div>
@@ -825,6 +829,42 @@
       </div>
       <div class="card" id="exWorkCard"></div>
     </div>
+  </section>
+
+  <!-- ================================================================
+       TAB: MULTI-LEVEL LEARNING QUIZZES & TRIVIA (3 LEVELS × 5 TOPICS)
+       ================================================================ -->
+  <section id="view-quizzes" class="view">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div style="max-width:740px;">
+          <span class="pill" data-i18n="qzPill">חידוד לימוד ללא שיפוט · 3 רמות · 5 נושאים · מתאים גם לסדנאות בזום</span>
+          <h2 style="margin:6px 0 4px;" data-i18n="qzH2">🎯 חידונים וטריויה להחלמה — בקצב וברמה שלך</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);" data-i18n="qzSub">
+            לא כולם נמצאים באותו מקום בדרך — בחרי את הרמה שמרגישה לך נעימה היום (צעדים ראשונים, העמקה ביומיום או עומק ושירות), התאמני על תרחישים אמיתיים וקבלי הסבר חם אחרי כל שאלה, בלי ציונים ובלי אשמה.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="pill warm" id="qzExploredPill">0 / 30</span>
+          <button class="btn sm" onclick="shuffleQuizDeck()" data-i18n="qzShuffleBtn">🔀 ערבב שאלות</button>
+          <button class="btn sm primary" id="qzZoomModeBtn" onclick="toggleQuizStudyMode()" data-i18n="qzZoomBtn">🎬 מצב הקרנה לקבוצה</button>
+        </div>
+      </div>
+
+      <!-- Level selector (3 gentle non-hierarchical levels) -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--muted);" data-i18n="qzLevelLbl">בחרי רמה:</span>
+          <div id="qzLevelBar" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--muted);" data-i18n="qzTopicLbl">בחרי נושא:</span>
+          <div id="qzTopicBar" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="qzStageCard" style="max-width:860px;margin:0 auto;"></div>
   </section>
 
   <!-- ================================================================
@@ -876,7 +916,8 @@
       <h2 style="margin:8px 0;" data-i18n="bakH2">🔒 גיבוי וייצוא מקומי</h2>
       <p style="font-size:14px;color:var(--muted);" data-i18n="bakSub">הכל נשמר מקומית במחשב שלך בלבד. לינק השיתוף מקודד רק את פורמט המצגת הציבורי (לעולם לא את היומן האישי, התשובות או מפתח ה־API שלך!).</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-        <button class="btn primary" onclick="printWorkbookPdf('binder')" data-i18n="bakBinder">📚 הורד חוברת תשובות מלאה PDF (A4)</button>
+        <button class="btn primary" onclick="printWorkbookPdf('binder')" data-i18n="bakBinder">🗺️ הפק ספר החלמה ומפה תהליכית (PDF A4)</button>
+        <button class="btn warm" onclick="copyProcessSnapshotForAi()" data-i18n="bakCopyAi">📋 העתק תמונת תהליך לקלוד / Ollama / ספונסר</button>
         <button class="btn" onclick="exportBackupJson()" data-i18n="bakExport">⬇ גיבוי מלא (.json)</button>
         <label class="btn" style="cursor:pointer;">
           <span data-i18n="bakImport">⬆ שחזר גיבוי (.json)</span>
@@ -966,8 +1007,11 @@ const APP_I18N_EN = {
   tabDaily: '💛 Daily Check-In',
   tabExercises: '🧭 Process Exercises',
   tabSteps: '📚 12 Steps',
+  tabQuizzes: '🎯 Quizzes',
   tabWhatsapp: '📱 Group Chat',
   moreBtn: '☰ More ▾',
+  menuMapPdf: '🗺️ Process Map & Recovery Book (PDF)',
+  menuCopyAi: '📋 Copy Process Snapshot for Claude / Sponsor',
   menuConverter: '🎬 HTML5 Slide Generator & Link',
   menuPrivacy: '🧠 AI (SLM / BYOK) · PDF · Backup',
   menuHome: '🌿 Home & Group Guide',
@@ -1120,7 +1164,8 @@ const APP_I18N_EN = {
   bakPill: 'Traditions 6, 7 & 11 · 100% Local Privacy & Anonymity',
   bakH2: '🔒 Local Backup & Export',
   bakSub: 'Everything stays solely on your own device. Share links encode only your public meeting slides—never your private journal, step answers, or API key.',
-  bakBinder: '📚 Download Full Recovery Binder PDF (A4)',
+  bakBinder: '🗺️ Generate Process Map & Recovery Book (PDF A4)',
+  bakCopyAi: '📋 Copy Process Snapshot for Claude / Ollama / Sponsor',
   bakExport: '⬇ Full Backup (.json)',
   bakImport: '⬆ Restore Backup (.json)',
   bakMd: '📝 Export Markdown',
@@ -1167,7 +1212,15 @@ const APP_I18N_EN = {
   exCustRefPh: 'e.g. Page 84',
   exCustQLbl: 'Prompts or Steps (one prompt per line):',
   exCustQPh: 'Prompt 1 from your copy...\nPrompt 2 from your copy...',
-  exCustSave: '💾 Save Exercise to My Notebook'
+  exCustSave: '💾 Save Exercise to My Notebook',
+  exMapPdfBtn: '🗺️ Process Map & Book PDF',
+  qzPill: 'Shame-Free Learning · 3 Gentle Levels · 5 Topics · Great for Zoom Study Groups',
+  qzH2: '🎯 Recovery Quizzes & Trivia — At Your Own Stage & Pace',
+  qzSub: 'Not everyone is in the same place on the journey—pick the level that fits today (First Steps, Daily Practice, or Deepening & Service), explore real-life scenarios, and read a warm explanation after each choice with zero scores or judgment.',
+  qzShuffleBtn: '🔀 Shuffle Questions',
+  qzZoomBtn: '🎬 Group Projection Mode',
+  qzLevelLbl: 'Choose Level:',
+  qzTopicLbl: 'Choose Topic:'
 };
 
 const APP_I18N_HE = { docTitle: document.title };
@@ -1187,6 +1240,7 @@ const DEFAULT_STATE = {
   familyNotes: { child: [], teen: [], critical: [], loving: [] },
   processExercises: {},
   customExercises: [],
+  quizExplored: {},
   stepAnswers: {},
   groups: [{ name: 'פגישת ACA · מדריך להורה האוהב — חמישי 19:00', zoom: '' }],
   anchors: [
@@ -3976,6 +4030,478 @@ function renderProcessExercises() {
     ${roundsHtml}`;
 }
 
+/* ======================== MULTI-LEVEL LEARNING QUIZZES & TRIVIA (3 LEVELS × 5 TOPICS = 30 SCENARIOS) ======================== */
+const QUIZ_LEVELS = [
+  { id: 'all', labelHe: 'כל הרמות', labelEn: 'All Levels' },
+  { id: 'beginner', labelHe: '🌱 צעדים ראשונים', labelEn: '🌱 First Steps' },
+  { id: 'intermediate', labelHe: '🌿 העמקה ביומיום', labelEn: '🌿 Daily Practice' },
+  { id: 'advanced', labelHe: '🌳 עומק ושירות', labelEn: '🌳 Deepening & Service' }
+];
+
+const QUIZ_TOPICS = [
+  { id: 'all', labelHe: 'כל הנושאים', labelEn: 'All Topics' },
+  { id: 'traditions', labelHe: '🛡️ מסורות ומוגנות', labelEn: '🛡️ Traditions & Safety' },
+  { id: 'family', labelHe: '💛 המשפחה הפנימית', labelEn: '💛 Inner Family' },
+  { id: 'feelings', labelHe: '🌿 רגש מול שיפוט', labelEn: '🌿 Feelings vs. Judgments' },
+  { id: 'boundaries', labelHe: '🧭 גבולות וריצוי', labelEn: '🧭 Boundaries & Fawning' },
+  { id: 'steps', labelHe: '📚 רוח 12 הצעדים', labelEn: '📚 Spirit of 12 Steps' }
+];
+
+const QUIZ_BANK = [
+  // ── 1. TRADITIONS & SAFETY (6: 2 beginner, 2 intermediate, 2 advanced) ──
+  {
+    id: 'q_tr_b1', level: 'beginner', topic: 'traditions',
+    qHe: 'מישהו משתף בפגישה סיפור מרגש שנוגע בך מאוד. מה נכון לעשות בזמן השיתוף שלו?',
+    qEn: 'Someone shares a deeply moving story during the meeting. What best protects group safety?',
+    optsHe: ['לשלוח לב או מחיאות כפיים בזום כדי לעודד אותו', 'להקשיב בשקט, במיקרופון כבוי וללא תגובות צולבות', 'לכתוב לו בצ׳אט הציבורי עצה קטנה מניסיונך'],
+    optsEn: ['Send a heart or clapping emoji on Zoom to encourage them', 'Listen quietly with mic muted and zero crosstalk reactions', 'Write a helpful tip from your own experience in public chat'],
+    best: 1,
+    expHe: 'הקשבה שקטה ללא תגובות ודיבור צולב יוצרת מרחב שבו כל משתתף יכול לפגוש את הרגשות שלו בלי לצפות לאישור או לפחד מביקורת.',
+    expEn: 'Quiet listening without crosstalk or emoji reactions builds a room where everyone can feel their own feelings without seeking approval or fearing feedback.'
+  },
+  {
+    id: 'q_tr_b2', level: 'beginner', topic: 'traditions',
+    qHe: 'מה המשמעות המעשית של מסורת 7 בפגישת 12 צעדים?',
+    qEn: 'What does Tradition 7 mean in practical day-to-day group life?',
+    optsHe: ['יש דמי מנוי חודשיים קבועים לכל משתתף', 'כל קבוצה תומכת בעצמה מתרומות חבריה ומסרבת לתרומות מבחוץ (חדשים פטורים)', 'רק מנחי הפגישה תורמים לקופה'],
+    optsEn: ['Every member pays mandatory monthly dues', 'Each group is self-supporting through voluntary member contributions and declines outside funds (newcomers are exempt)', 'Only the meeting chair contributes'],
+    best: 1,
+    expHe: 'מסורת 7 שומרת על עצמאות הקבוצה ועל שוויון בין כולם — תרומה וולונטרית בלבד, וחדשים בפגישות הראשונות אורחים של הקבוצה.',
+    expEn: 'Tradition 7 keeps every group independent and equal—contributions are always voluntary, and newcomers are welcomed as guests.'
+  },
+  {
+    id: 'q_tr_i1', level: 'intermediate', topic: 'traditions',
+    qHe: 'בתורך לשתף, את רוצה להתייחס למשהו שחבר אחר אמר לפני חמש דקות כי זה ממש הזכיר לך את עצמך. מה הדרך השומרת על הגבול?',
+    qEn: 'When it is your turn to share, something another member said five minutes ago deeply resonated with you. How do you honor no-crosstalk?',
+    optsHe: ['לומר ״דני, ממש התחברתי למה שאמרת על אבא שלך״', 'לשתף בשפת «אני» על החוויה האישית שלך בלבד, בלי להזכיר שמות או להגיב לשיתוף של אחר', 'לפנות אליו בסוף השיתוף ולהציע לו ספר שעזר לך'],
+    optsEn: ['Say “Dan, I really related to what you shared about your father”', 'Share strictly in “I” statements about your own lived experience without naming or referencing another person’s share', 'Offer them a book recommendation at the end of your share'],
+    best: 1,
+    expHe: 'שפת «אני» שומרת על הביטחון של כולם: כל אחד מדבר על המסע שלו בלבד, בלי לנתח, לפרש או לתקן שיתוף של חבר אחר.',
+    expEn: 'Using pure “I” statements keeps the room safe: each person speaks solely about their own journey without commenting on or fixing another’s share.'
+  },
+  {
+    id: 'q_tr_i2', level: 'intermediate', topic: 'traditions',
+    qHe: 'חברה מספרת לך מחוץ לפגישה בהתלהבות שפגשה שכן משותף בקבוצת הזום. מה שומר על מסורת 12 (אנונימיות)?',
+    qEn: 'Outside the meeting, a friend mentions recognizing a mutual neighbor on the Zoom call. What upholds Tradition 12 (anonymity)?',
+    optsHe: ['לשמור את השם וההשתתפות של כל חבר לעצמנו — את מי שראית כאן, השאר/י כאן', 'מותר לספר רק לבני משפחה קרובים שדואגים לו', 'לשלוח לו הודעה פרטית בלי שביקש כדי להגיד שזיהיתם אותו'],
+    optsEn: ['Keep every member’s attendance and name strictly confidential—whom you see here stays here', 'It is fine to tell close family members who care about them', 'Message them privately right away to let them know you recognized them'],
+    best: 0,
+    expHe: 'אנונימיות היא היסוד הרוחני של כל המסורות — היא מבטיחה שלכל אדם יש מקום מוגן לבוא אליו בלי חשש מחשיפה.',
+    expEn: 'Anonymity is the spiritual foundation of all traditions—guaranteeing everyone a safe place without fear of exposure.'
+  },
+  {
+    id: 'q_tr_a1', level: 'advanced', topic: 'traditions',
+    qHe: 'יש מחלוקת בקבוצת השירות אם לשנות את פורמט הפגישה. איך מתקבלת החלטה לפי מסורת 2?',
+    qEn: 'Service members disagree on updating the weekly meeting script. How is a decision reached under Tradition 2?',
+    optsHe: ['המנחה הכי ותיקה מחליטה בשביל הקבוצה', 'באמצעות מצפון קבוצה מושכל שבו כל קול נשמע בכבוד ובלי לחץ', 'מי שפתח את קבוצת הווטסאפ קובע את הכללים'],
+    optsEn: ['The longest-tenured chair decides for everyone', 'Through an informed Group Conscience where every voice is heard respectfully', 'Whoever created the WhatsApp group sets the rules'],
+    best: 1,
+    expHe: 'במסורת 2 אין שליטים ואין בעלים לקבוצה — מנהיגינו הם משרתים מהימנים, וההחלטות נובעות ממצפון קבוצה משותף.',
+    expEn: 'Under Tradition 2, trusted servants do not govern—decisions emerge from an informed, respectful Group Conscience.'
+  },
+  {
+    id: 'q_tr_a2', level: 'advanced', topic: 'traditions',
+    qHe: 'מה המשמעות של «משיכה ולא קידום» (מסורת 11) כשמשתפים כלי טכנולוגי או מזמינים אנשים לפגישה?',
+    qEn: 'What does “attraction rather than promotion” (Tradition 11) look like when sharing a recovery tool or telling others about meetings?',
+    optsHe: ['להריץ מודעות ממומנות שמבטיחות ריפוי מהיר', 'להניח את הכלי זמין בשקט, בלי פרסום בתוך המצגת ובלי שכנוע — מי שזה תומך בו בוחר מרצונו', 'לשכנע קרובי משפחה שהם חייבים להגיע השבוע'],
+    optsEn: ['Running ads promising fast emotional healing', 'Offering tools quietly without ads or persuasion—allowing each person to choose freely if it serves them', 'Pressuring relatives to attend this week'],
+    best: 1,
+    expHe: 'משיכה ולא קידום מכבדת את הסוכנות של כל אדם: אנחנו מציעים שקט ודוגמה אישית, בלי לחץ ובלי שיווק אגרסיבי.',
+    expEn: 'Attraction rather than promotion honors personal agency: we offer calm service and personal example with zero pressure.'
+  },
+
+  // ── 2. INNER FAMILY VOICES (6: 2 beginner, 2 intermediate, 2 advanced) ──
+  {
+    id: 'q_fm_b1', level: 'beginner', topic: 'family',
+    qHe: 'עולה בראש משפט: ״שוב טעית, אתה אף פעם לא לומד, איזה חוסר אחריות!״ — איזה קול מדבר כאן?',
+    qEn: 'A voice says inside: “You messed up again, you never learn, so irresponsible!” Which inner voice is speaking?',
+    optsHe: ['ההורה האוהב', 'ההורה הביקורתי הפנימי', 'הילד החופשי'],
+    optsEn: ['The Loving Parent', 'The Critical Parent', 'The Free Child'],
+    best: 1,
+    expHe: 'שיפוט גורף, בושה ו״אף פעם / תמיד״ הם סימן ההיכר של ההורה הביקורתי. זיהוי הקול הוא כבר הצעד הראשון בהפרדה ממנו.',
+    expEn: 'Blanket blame, shame, and “always/never” are hallmarks of the Critical Parent. Simply naming the voice creates immediate breathing room.'
+  },
+  {
+    id: 'q_fm_b2', level: 'beginner', topic: 'family',
+    qHe: 'איזה משפט מייצג תגובה ממושב ההורה האוהב?',
+    qEn: 'Which sentence reflects a grounded response from the Loving Parent?',
+    optsHe: ['״תפסיק לבכות כבר ותהיה חזק״', '״אני רואה שהגוף שלך ממש מוצף עכשיו — בוא ננשום רגע, אני איתך״', '״בוא נתרחק מכולם כדי שאף אחד לא יפגע בנו שוב״'],
+    optsEn: ['“Stop crying already and toughen up”', '“I see your body feels really flooded right now—let us pause and breathe, I am right here with you”', '“Let us shut everyone out so nobody can hurt us again”'],
+    best: 1,
+    expHe: 'ההורה האוהב מביא נוכחות, אמפתיה וקרקוע רגוע — בלי לבטל את הרגש ובלי להיסחף לפאניקה.',
+    expEn: 'The Loving Parent brings presence, warmth, and steady grounding—neither dismissing feelings nor spiraling into panic.'
+  },
+  {
+    id: 'q_fm_i1', level: 'intermediate', topic: 'family',
+    qHe: 'אחרי שיחה מעליבה עולה דחף מיידי לענות בציניות חדה או לחסום את האדם ולהיעלם. איזה חלק במשפחה הפנימית מנסה להגן עלייך?',
+    qEn: 'After a stinging remark, an urge arises to snap back sarcastically or ghost the person completely. Which part is trying to protect you?',
+    optsHe: ['הנער/ה הפנימי/ת המגונן/ת', 'ההורה האוהב', 'המבקר הפנימי בלבד'],
+    optsEn: ['The protective Inner Teen', 'The Loving Parent', 'Only the Critical Parent'],
+    best: 0,
+    expHe: 'הנער/ה הפנימי/ת פיתח/ה מנגנוני הגנה חכמים (ציניות, התרחקות, התפרצות) כדי לשמור על הילד הפגוע. ההורה האוהב מודה לו על השמירה ולוקח את ההגה בעדינות.',
+    expEn: 'The Inner Teen built fierce survival shields (sarcasm, withdrawal, fighting) to guard the tender child inside. The Loving Parent thanks them for protecting and gently takes the wheel.'
+  },
+  {
+    id: 'q_fm_i2', level: 'intermediate', topic: 'family',
+    qHe: 'מה קורה כשמנסים «להשתיק» או «להעלים בכוח» את ההורה הביקורתי?',
+    qEn: 'What usually happens when we try to aggressively fight or silence the Critical Parent?',
+    optsHe: ['הוא נעלם לצמיתות תוך יום', 'המאבק הפנימי עצמו מייצר עוד ביקורת ומתח; עדיף לזהות את הפחד שלו ולהציב לו גבול רך וברור', 'סימן שלא עבדנו מספיק קשה בתוכנית'],
+    optsEn: ['It disappears permanently within a day', 'Fighting harshly creates a second layer of self-criticism; recognizing its old fear and setting a calm boundary works far better', 'It means we are failing recovery'],
+    best: 1,
+    expHe: 'אי אפשר לרפא ביקורת בעזרת עוד ביקורת. גבול רך ותקיף («שומע/ת שאתה דואג, היום ההורה האוהב מנהל את זה») מוריד את הדריכות.',
+    expEn: 'We cannot heal harshness with more harshness. A warm, firm boundary (“I hear you are worried; the Loving Parent has this today”) lowers the volume.'
+  },
+  {
+    id: 'q_fm_a1', level: 'advanced', topic: 'family',
+    qHe: 'בזמן לחץ גבוה את נשארת שקטה ומסודרת כלפי חוץ, ומבפנים את מנותקת לגמרי מהגוף ומהרגשות. מה ההורה האוהב בודק כאן?',
+    qEn: 'Under high stress you appear calm and composed outside while feeling totally numb inside. What does the Loving Parent check?',
+    optsHe: ['לשמוח שזה אומר שאין יותר רגשות קשים', 'לזהות בסקרנות שקיפאון/ניתוק הוא תגובת הישרדות ישנה, ולהזמין מגע פיזי רך אחד לחזור לגוף בקצב איטי', 'להכריח את עצמך לבכות מיד'],
+    optsEn: ['Celebrate because numbness means no difficult feelings remain', 'Notice gently that freeze/numbing is an old survival response, and invite one small physical anchor back into the body slowly', 'Force yourself to cry immediately'],
+    best: 1,
+    expHe: 'הורה אוהב בוגר מזהה גם שתיקה וניתוק כהגנה לגיטימית — ולא מאיץ בגוף, מציע קרקוע קטן ונוכחות סבלנית.',
+    expEn: 'A mature Loving Parent recognizes numbness as a protective freeze—never forcing emotion, simply offering gentle grounding and patience.'
+  },
+  {
+    id: 'q_fm_a2', level: 'advanced', topic: 'family',
+    qHe: 'מה ההבדל בין «הורה אוהב» אמיתי לבין «הורה מפנק בלי גבולות»?',
+    qEn: 'What distinguishes a true Loving Parent from a permissive parent with no boundaries?',
+    optsHe: ['אין הבדל — הורה אוהב תמיד מסכים לכל דחף', 'הורה אוהב משלב חמלה עמוקה עם מבנה וגבולות עדינים ששומרים על הרווחה שלנו (שינה, מנוחה, כנות)', 'הורה אוהב מקפיד רק על משמעת נוקשה'],
+    optsEn: ['No difference—a Loving Parent says yes to every impulse', 'A Loving Parent combines deep warmth with steady, caring boundaries that protect our wellbeing (sleep, rest, honesty)', 'A Loving Parent relies mainly on strict discipline'],
+    best: 1,
+    expHe: 'אהבה עצמית בוגרת כוללת גם רכות וגם גבול אוהב — לדעת להרגיע את הילד הפנימי וגם לעזור לו לישון, לאכול ולנוח.',
+    expEn: 'Mature self-love pairs compassion with loving structure—soothing the inner child while also protecting rest, health, and integrity.'
+  },
+
+  // ── 3. FEELINGS VS JUDGMENTS (6: 2 beginner, 2 intermediate, 2 advanced) ──
+  {
+    id: 'q_fl_b1', level: 'beginner', topic: 'feelings',
+    qHe: 'איזה מהמשפטים הבאים מתאר רגש גופני־אמיתי (ולא פרשנות על מישהו אחר)?',
+    qEn: 'Which statement names a genuine feeling (rather than an interpretation of someone else)?',
+    optsHe: ['״אני מרגישה שמתעלמים ממני בכוונה״', '״אני מרגישה עצובה ובודדה עכשיו״', '״אני מרגישה שהוא מזלזל בי״'],
+    optsEn: ['“I feel purposely ignored”', '“I feel sad and lonely right now”', '“I feel like they are disrespecting me”'],
+    best: 1,
+    expHe: '«מתעלמים ממני» ו«מזלזל בי» הם פרשנויות על כוונת האחר. «עצובה» ו«בודדה» הם רגשות אמיתיים שאפשר לטפל בהם ולבקש עבורם קרבה.',
+    expEn: '“Ignored” and “disrespected” are stories about another person’s intent. “Sad” and “lonely” are real feelings we can tend with care.'
+  },
+  {
+    id: 'q_fl_b2', level: 'beginner', topic: 'feelings',
+    qHe: 'למה עוזר כל כך לשים לב לתחושת הגוף (נשימה, בטן, כתפיים) לפני שמנסחים רגש?',
+    qEn: 'Why does noticing body sensations (breath, stomach, shoulders) first help us name feelings clearly?',
+    optsHe: ['כי הגוף משדר בזמן אמת לפני שהראש ממציא סיפורי אשמה והכללה', 'כי רגשות לא קיימים בגוף', 'רק כדי להעביר זמן'],
+    optsEn: ['Because the body signals truth in real time before the mind invents blame stories', 'Because feelings do not happen in the body', 'Only to pass time'],
+    best: 0,
+    expHe: 'הגוף הוא המצפן הישיר ביותר שלנו: כיווץ בחזה או בבטן נותן מידע נקי לפני שהמבקר הפנימי נכנס לפרשנות.',
+    expEn: 'The body is our clearest compass: tightness in the chest or belly gives honest signal before the critic writes a harsh story.'
+  },
+  {
+    id: 'q_fl_i1', level: 'intermediate', topic: 'feelings',
+    qHe: 'עולה מחשבה: ״אני מרגיש נטוש ודחוי״. מה התרגום הכי מדויק לשפת רגשות וצרכים?',
+    qEn: 'The thought arises: “I feel abandoned and rejected.” What is the clearest translation into feelings and needs?',
+    optsHe: ['״אני באמת דחוי ואף אחד לא רוצה אותי״', '״כשאני חושב שאני דחוי, אני בעצם מרגיש מפוחד וכואב כי אני זקוק מאוד לשייכות ולביטחון״', '״אסור לי להרגיש ככה, אני צריך להדחיק״'],
+    optsEn: ['“I really am rejected and unwanted”', '“When I tell myself I am rejected, I actually feel scared and tender because I deeply need belonging and safety”', '“I should not feel this way; push it down”'],
+    best: 1,
+    expHe: 'תרגום שיפוט לרגש וצורך מחזיר לנו כוח: אי אפשר «לתקן» תחושת דחייה גורפת, ואפשר להרגיע פחד ולבקש שייכות וחיבור.',
+    expEn: 'Translating a judgment into a feeling and need restores agency: you cannot fix a blanket label, and you can soothe fear and ask for connection.'
+  },
+  {
+    id: 'q_fl_i2', level: 'intermediate', topic: 'feelings',
+    qHe: 'מה קורה לעיתים קרובות כשמנסים לדלג מיד ל״הכול לטובה״ כשבפנים יש כעס או צער אמיתי?',
+    qEn: 'What often happens when we jump straight to “everything happens for a reason” while real anger or grief is alive inside?',
+    optsHe: ['הכאב נעלם באמת לתמיד', 'הילד הפנימי שוב מרגיש שלא רואים אותו — עקיפה רוחנית שמעמיקה את הבדידות', 'זו הדרך המהירה ביותר להחלמה'],
+    optsEn: ['The pain genuinely vanishes forever', 'The inner child feels unseen once more—spiritual bypassing deepens loneliness', 'It is the fastest path to recovery'],
+    best: 1,
+    expHe: 'רגשות שמקבלים הכרה ושם עוברים דרך הגוף ונרגעים. תפילה ותקווה עובדות עמוק הרבה יותר אחרי שנתנו מקום לאמת הרגשית.',
+    expEn: 'Feelings that are named and welcomed move through the body and settle. Hope lands much deeper after honest grief or anger is heard.'
+  },
+  {
+    id: 'q_fl_a1', level: 'advanced', topic: 'feelings',
+    qHe: 'בשיחה טעונה עם אדם קרוב את מזהה כעס חד. מה בדרך כלל יושב מתחת לשכבת הכעס כצורך עמוק?',
+    qEn: 'During a tense talk with someone close, sharp anger rises. What deeper need often sits beneath anger?',
+    optsHe: ['רק רצון לנצח בוויכוח', 'צורך בכבוד, בהקשבה, בביטחון או בגבול שנפרץ', 'חוסר הצלחה בתהליך ההחלמה'],
+    optsEn: ['Only wanting to win the argument', 'A deeper need for respect, being heard, safety, or a boundary that was crossed', 'Proof that recovery is not working'],
+    best: 1,
+    expHe: 'כעס הוא פעמים רבות «שומר הסף» של גבול שנחצה או של פגיעות. כשמקשיבים לצורך שמאחוריו, אפשר לבטא אותו בבהירות ובלי לפגוע.',
+    expEn: 'Anger is often the bodyguard of a crossed boundary or tender hurt. Listening to the need underneath lets us speak clearly without harming.'
+  },
+  {
+    id: 'q_fl_a2', level: 'advanced', topic: 'feelings',
+    qHe: 'איך מזהים שהצלחנו להחזיק גם רגש כואב וגם נוכחות אוהבת בו־זמנית («נוכחות כפולה»)?',
+    qEn: 'How do we recognize “dual awareness”—holding both a painful feeling and Loving Parent presence at the same time?',
+    optsHe: ['כשאין שום רגש קשה בכלל', 'כשאני מרגיש/ה את הכאב או הפחד בגוף, ובו־זמנית זוכר/ת שאני מבוגר/ת בטוח/ה שנשאר/ת לצד עצמי', 'כשאני מנתח/ת את הרגש רק בתיאוריה'],
+    optsEn: ['When zero painful feelings exist', 'When I feel sadness or fear in my body while simultaneously knowing I am a safe adult staying right beside myself', 'When I analyze the feeling strictly in theory'],
+    best: 1,
+    expHe: 'נוכחות כפולה היא לב ההורות מחדש: רגל אחת מרגישה את הרגש בכנות, ורגל שנייה נטועה בקרקע ההווה.',
+    expEn: 'Dual awareness is the heart of reparenting: one foot honestly feels the wave while the other stays planted in the safe present.'
+  },
+
+  // ── 4. BOUNDARIES & FAWNING (6: 2 beginner, 2 intermediate, 2 advanced) ──
+  {
+    id: 'q_bd_b1', level: 'beginner', topic: 'boundaries',
+    qHe: 'חברה מבקשת טובה גדולה כשאת כבר מותשת לגמרי. מהי תגובת גבול בריא ופשוט?',
+    qEn: 'A friend asks for a big favor when you are already exhausted. Which response models a healthy, simple boundary?',
+    optsHe: ['להגיד «בטח, אין בעיה!» ולהרגיש אחר כך טינה וכעס', 'להגיד ברוגע: «ממש הייתי שמחה לעזור, והערב אני צריכה לנוח — נדבר מחר?»', 'לא לענות בכלל מתוך אשמה'],
+    optsEn: ['Say “Sure, no problem!” and silently feel resentful afterward', 'Say calmly: “I care about you and tonight I need to rest—can we check in tomorrow?”', 'Ignore the message out of guilt'],
+    best: 1,
+    expHe: '«לא» ברור ועדין שומר גם על האנרגיה שלך וגם על הקשר — הוא מונע טינה שקטה שמרחיקה בין אנשים.',
+    expEn: 'A calm, honest “no” protects both your energy and the relationship—preventing the quiet resentment that creates distance.'
+  },
+  {
+    id: 'q_bd_b2', level: 'beginner', topic: 'boundaries',
+    qHe: 'מהו ההבדל העיקרי בין גבול בריא לבין חומה?',
+    qEn: 'What is the core difference between a healthy boundary and a defensive wall?',
+    optsHe: ['גבול מגדיר בבהירות מה מתאים לי כדי שאוכל להישאר בקשר בביטחון; חומה סוגרת ומנתקת את כולם מתוך פחד', 'גבול תמיד נאמר בכעס', 'אין הבדל ביניהם'],
+    optsEn: ['A boundary clarifies what feels safe so connection stays possible; a wall shuts everyone out from fear', 'A boundary is always spoken in anger', 'They are the same thing'],
+    best: 0,
+    expHe: 'גבול הוא דלת עם ידית שנמצאת בידיים שלך — הוא מאפשר אינטימיות אמיתית בלי להקריב את עצמך.',
+    expEn: 'A boundary is a door with a handle in your own hands—making real closeness possible without self-abandonment.'
+  },
+  {
+    id: 'q_bd_i1', level: 'intermediate', topic: 'boundaries',
+    qHe: 'אחרי שהצבת גבול עדין, הצד השני מאוכזב ומסתגר, ופתאום מציפה אותך אשמה חזקה. מה נכון לעשות?',
+    qEn: 'After you set a gentle boundary, the other person looks disappointed and strong guilt floods you. What supports recovery?',
+    optsHe: ['לבטל מיד את הגבול כדי להרגיע אותם', 'לנשום ולזכור: מותר להם להתאכזב ומותר לי לשמור על עצמי — אינני אחראית על הרגשות שלהם', 'להתגונן ולהאשים אותם שהם רגישים מדי'],
+    optsEn: ['Immediately take back your boundary to soothe them', 'Breathe and remember: they are allowed to feel disappointed and I am allowed to honor my limit—I am not responsible for managing their feelings', 'Get defensive and accuse them of being too sensitive'],
+    best: 1,
+    expHe: 'אשמה אחרי גבול היא תופעת לוואי מוכרת של יציאה מדפוס ריצוי. ההורה האוהב מחזיק את אי־הנוחות בלי לוותר על העצמי.',
+    expEn: 'Guilt after a boundary is a normal growing pain when stepping out of fawning. Your Loving Parent holds the discomfort without abandoning yourself.'
+  },
+  {
+    id: 'q_bd_i2', level: 'intermediate', topic: 'boundaries',
+    qHe: 'למה עודף הסברים והתנצלויות (JADE) מחליש לפעמים את הגבול שהצבנו?',
+    qEn: 'Why can over-explaining and over-apologizing sometimes weaken a clear boundary?',
+    optsHe: ['כי זה הופך גבול פשוט למשא־ומתן ומאותת שאנחנו מחפשים אישור כדי שמותר יהיה לנו להגיד לא', 'כי אסור להיות אדיבים', 'זה דווקא תמיד מחזק'],
+    optsEn: ['Because it turns a clear limit into a debate and signals we need permission to say no', 'Because kindness is wrong', 'Over-explaining always strengthens limits'],
+    best: 0,
+    expHe: 'משפט אחד חם ובהיר («זה לא מתאים לי השבוע») הוא גם הכי מכבד וגם הכי ברור לשני הצדדים.',
+    expEn: 'One warm, clear sentence (“That does not work for me this week”) is both kindest and clearest for everyone.'
+  },
+  {
+    id: 'q_bd_a1', level: 'advanced', topic: 'boundaries',
+    qHe: 'בשירות הקבוצתי את שמה לב שאת עושה כבר 3 תפקידים במקביל ומתחילה להרגיש שחיקה וטינה. מהי בחירת ההחלמה הבוגרת?',
+    qEn: 'In group service you notice you are covering 3 roles at once and quiet resentment is building. What is the grounded recovery choice?',
+    optsHe: ['להמשיך לשתוק כי «אף אחד אחר לא יעשה את זה»', 'לשתף בכנות בישיבת השירות ולשחרר תפקיד אחד — לסמוך על הקבוצה ועל הכוח העליון שיתמלא החלל', 'לעזוב את הקבוצה בבת אחת בלי להודיע'],
+    optsEn: ['Stay silent because “nobody else will step up”', 'Share honestly in the service group and release one role—trusting the fellowship and allowing others the gift of service', 'Vanish abruptly without telling anyone'],
+    best: 1,
+    expHe: 'שירות שמוביל לטינה הוא שליטת־יתר מחופשת לעזרה. שחרור תפקיד אחד פותח דלת לחבר אחר לתת שירות ולצמוח.',
+    expEn: 'Service fueled by resentment is over-responsibility in disguise. Releasing one role invites another member to grow through service.'
+  },
+  {
+    id: 'q_bd_a2', level: 'advanced', topic: 'boundaries',
+    qHe: 'מהו ההבדל בין «להציל» מישהו קרוב לבין «לתמוך» בו באמת?',
+    qEn: 'What distinguishes rescuing someone close from genuinely supporting them?',
+    optsHe: ['הצלה לוקחת ממנו את האחריות והבחירה כדי להרגיע את החרדה שלי; תמיכה נוכחת באהבה ומשאירה לו את הסוכנות על חייו', 'הצלה היא תמיד דבר חיובי', 'תמיכה משמעותה להישאר אדיש'],
+    optsEn: ['Rescuing takes over their responsibility to calm my own anxiety; support stays lovingly present while respecting their agency', 'Rescuing is always loving', 'Support means being cold and detached'],
+    best: 0,
+    expHe: 'תמיכה אמיתית מאמינה בכוחות של האדם שמולנו: אנחנו הולכים לצידו באמפתיה, בלי ללכת במקומו.',
+    expEn: 'True support trusts the dignity of the other person: we walk beside them with warmth without walking for them.'
+  },
+
+  // ── 5. SPIRIT OF THE 12 STEPS (6: 2 beginner, 2 intermediate, 2 advanced) ──
+  {
+    id: 'q_st_b1', level: 'beginner', topic: 'steps',
+    qHe: 'בצעד 1 מודים ב«חוסר אונים» — האם הכוונה שאנחנו חלשים או חסרי תקווה?',
+    qEn: 'Step 1 speaks of admitting “powerlessness.” Does that mean we are weak or hopeless?',
+    optsHe: ['כן, זה אומר שאין לנו שום השפעה על החיים', 'להיפך — זו כנות משחררת שמפסיקה מאבק אבוד במה שאינו בשליטתנו, ופותחת מקום לעזרה ולסוכנות אמיתית', 'זה שייך רק לשבוע הראשון'],
+    optsEn: ['Yes, it means we have no influence on our lives', 'The opposite—it is freeing honesty that drops unwinnable control battles and opens space for real support and agency', 'It only applies to week one'],
+    best: 1,
+    expHe: 'הודאה במגבלת השליטה היא רגע של אומץ ובהירות: משחררים את המלחמה במה שאי אפשר לשלוט בו, ומפנים אנרגיה למה שכן בידנו.',
+    expEn: 'Admitting the limits of control is courage and clarity: releasing unwinnable battles frees energy for what is truly ours to choose.'
+  },
+  {
+    id: 'q_st_b2', level: 'beginner', topic: 'steps',
+    qHe: 'מה הכוונה בביטוי הנפוץ בחברותא «התקדמות, לא שלמות»?',
+    qEn: 'What is the spirit behind the classic recovery saying “Progress, not perfection”?',
+    optsHe: ['שלא חשוב להתאמץ בכלל', 'שמותר ללמוד לאט, למעוד, לתקן ולחזור — ההחלמה נבנית בצעדים קטנים ויומיומיים ולא במבחן מושלם', 'שצריך להגיע לשלמות עד צעד 12'],
+    optsEn: ['That effort does not matter', 'That learning slowly, stumbling, repairing, and returning is how real recovery grows—one gentle step at a time', 'That we must reach perfection by Step 12'],
+    best: 1,
+    expHe: 'פרפקציוניזם הוא מנגנון הישרדות ישן. «התקדמות, לא שלמות» מזמינה עקביות רגועה וחמלה לאורך זמן.',
+    expEn: 'Perfectionism is an old survival shield. “Progress, not perfection” invites steady kindness and persistence over time.'
+  },
+  {
+    id: 'q_st_i1', level: 'intermediate', topic: 'steps',
+    qHe: 'למה חשוב כל כך לעשות את צעד 4 («רשימת ממצאים») ללא אשמה ובלי הלקאה עצמית?',
+    qEn: 'Why is it essential to approach Step 4 (personal inventory) without blame or self-punishment?',
+    optsHe: ['כי המטרה היא לראות בבהירות דפוסים, כאבים וגם חוזקות כדי לרפא — הלקאה עצמית רק מחזקת בושה וסודיות', 'כדי לא להסתכל על שום דבר קשה', 'כי צעד 4 עוסק רק באנשים אחרים'],
+    optsEn: ['Because the goal is clear sight of patterns, hurts, and strengths in order to heal—self-punishment only deepens shame and hiding', 'So we avoid looking at anything hard', 'Because Step 4 is only about other people'],
+    best: 0,
+    expHe: 'רשימת ממצאים אמיתית היא כמו פנס בחדר חשוך: היא מראה את האמת בחמלה, כולל האומץ והחוזקות שנשאו אותך עד כאן.',
+    expEn: 'An honest inventory is a warm flashlight in a dark room: illuminating truth with compassion, including the courage that carried you here.'
+  },
+  {
+    id: 'q_st_i2', level: 'intermediate', topic: 'steps',
+    qHe: 'איך נראה צעד 10 («חשבון נפש יומי») בריא ולא אובססיבי?',
+    qEn: 'What does a healthy, non-obsessive daily Step 10 check-in look like?',
+    optsHe: ['לשפוט את עצמך שעה כל לילה על כל טעות קטנה', 'עצירה קצרה וסקרנית: איפה הייתי נוכח/ת היום, איפה פעל דפוס ישן, ואיפה אפשר לתקן מהר ובפשטות', 'לחכות לסוף השנה כדי לבדוק'],
+    optsEn: ['Judging yourself for an hour every night over minor slips', 'A brief, curious pause: where was I grounded today, where did an old pattern show up, and is there a simple prompt repair?', 'Waiting until the end of the year'],
+    best: 1,
+    expHe: 'צעד 10 שומר שהעומס הרגשי לא יצטבר — הכרה מהירה בטעות, תיקון נקי והמשך קדימה בקלילות.',
+    expEn: 'Step 10 keeps emotional clutter from piling up—prompt honesty, clean repair, and moving forward lightly.'
+  },
+  {
+    id: 'q_st_a1', level: 'advanced', topic: 'steps',
+    qHe: 'בצעד 9 (כפרות ישירות) — מתי בוחרים *לא* ליצור קשר ישיר עם אדם מהעבר?',
+    qEn: 'In Step 9 (direct amends), when is it wisest NOT to make direct contact with someone from the past?',
+    optsHe: ['בכל פעם שמרגישים קצת מבוכה', 'כאשר הפנייה הישירה עלולה לפגוע בהם, בנו או באדם אחר — ואז בוחרים כפרה חיה (שינוי התנהגות בהווה)', 'אף פעם — תמיד חייבים ליצור קשר ישיר'],
+    optsEn: ['Whenever it feels slightly awkward', 'Whenever direct contact would injure them, ourselves, or others—choosing living amends (changed behavior today) instead', 'Never—direct contact is always required'],
+    best: 1,
+    expHe: 'הסייג המפורש של צעד 9 («פרט למקרים שבהם הדבר יפגע בהם או באחרים») מגן על כולם, כולל על הבטיחות הרגשית והפיזית שלך.',
+    expEn: 'Step 9’s built-in safeguard (“except when to do so would injure them or others”) protects everyone—including your own safety.'
+  },
+  {
+    id: 'q_st_a2', level: 'advanced', topic: 'steps',
+    qHe: 'איך מזהים שצעד 12 («נשיאת המסר») נובע ממקום בריא ולא מריצוי או רצון להציל?',
+    qEn: 'How can you tell Step 12 (“carrying the message”) flows from grounded recovery rather than rescuing or people-pleasing?',
+    optsHe: ['כשאנחנו משתפים מניסיוננו בכנות ובחופש, בלי צורך לשלוט בתוצאה של האדם שמולנו', 'כשאנחנו בודקים כל יום אם החבר החדש יישם את העצה שלנו', 'כשאנחנו מסכימים לכל בקשה גם על חשבון הבריאות שלנו'],
+    optsEn: ['When we share our lived experience freely and honestly without trying to control the other person’s choices or outcome', 'When we check daily whether the newcomer followed our advice', 'When we say yes to every request at the expense of our own health'],
+    best: 0,
+    expHe: 'נשיאת המסר היא שיתוף נדיב של תקווה וניסיון — אנחנו נושאים את המסר, לא את האדם.',
+    expEn: 'Carrying the message is generous sharing of experience and hope—we carry the message, never the person.'
+  }
+];
+
+let activeQzLevel = 'all';
+let activeQzTopic = 'all';
+let activeQzOrder = QUIZ_BANK.map(q => q.id);
+let activeQzIdx = 0;
+let activeQzPicked = null;
+let quizStudyMode = false;
+
+function getFilteredQuizList() {
+  const map = new Map(QUIZ_BANK.map(q => [q.id, q]));
+  return activeQzOrder
+    .map(id => map.get(id))
+    .filter(q => q && (activeQzLevel === 'all' || q.level === activeQzLevel) && (activeQzTopic === 'all' || q.topic === activeQzTopic));
+}
+
+function setQuizLevel(lvl) {
+  activeQzLevel = lvl;
+  activeQzIdx = 0;
+  activeQzPicked = null;
+  renderQuizzes();
+}
+function setQuizTopic(tp) {
+  activeQzTopic = tp;
+  activeQzIdx = 0;
+  activeQzPicked = null;
+  renderQuizzes();
+}
+function shuffleQuizDeck() {
+  activeQzOrder = [...activeQzOrder].sort(() => Math.random() - 0.5);
+  activeQzIdx = 0;
+  activeQzPicked = null;
+  renderQuizzes();
+  toast(T('🔀 השאלות עורבבו מחדש', '🔀 Questions shuffled'));
+}
+function toggleQuizStudyMode() {
+  quizStudyMode = !quizStudyMode;
+  const btn = document.getElementById('qzZoomModeBtn');
+  if (btn) btn.textContent = quizStudyMode ? T('✕ צא ממצב הקרנה', '✕ Exit Projection Mode') : T('🎬 מצב הקרנה לקבוצה', '🎬 Group Projection Mode');
+  renderQuizzes();
+}
+function pickQuizOption(idx) {
+  const list = getFilteredQuizList();
+  const q = list[activeQzIdx];
+  if (!q) return;
+  activeQzPicked = idx;
+  if (!STATE.quizExplored || typeof STATE.quizExplored !== 'object') STATE.quizExplored = {};
+  STATE.quizExplored[q.id] = true;
+  saveState();
+  renderQuizzes();
+}
+function stepQuiz(delta) {
+  const list = getFilteredQuizList();
+  if (!list.length) return;
+  activeQzIdx = (activeQzIdx + delta + list.length) % list.length;
+  activeQzPicked = null;
+  renderQuizzes();
+}
+
+function renderQuizzes() {
+  const exploredCount = Object.keys(STATE.quizExplored || {}).length;
+  const ep = document.getElementById('qzExploredPill');
+  if (ep) ep.textContent = T(`🌱 ${exploredCount} / ${QUIZ_BANK.length} תרחישים שנחקרו`, `🌱 ${exploredCount} / ${QUIZ_BANK.length} explored`);
+
+  const lvlBar = document.getElementById('qzLevelBar');
+  if (lvlBar) {
+    lvlBar.innerHTML = QUIZ_LEVELS.map(l =>
+      `<button type="button" class="step-chip ${activeQzLevel === l.id ? 'active' : ''}" style="padding:5px 12px;font-size:12px;" onclick="setQuizLevel('${l.id}')">${isEn() ? l.labelEn : l.labelHe}</button>`
+    ).join('');
+  }
+  const tpBar = document.getElementById('qzTopicBar');
+  if (tpBar) {
+    tpBar.innerHTML = QUIZ_TOPICS.map(t =>
+      `<button type="button" class="step-chip ${activeQzTopic === t.id ? 'active' : ''}" style="padding:5px 12px;font-size:12px;" onclick="setQuizTopic('${t.id}')">${isEn() ? t.labelEn : t.labelHe}</button>`
+    ).join('');
+  }
+
+  const stage = document.getElementById('qzStageCard');
+  if (!stage) return;
+  const list = getFilteredQuizList();
+  if (!list.length) {
+    stage.innerHTML = `<div class="notice">${T('לא נמצאו שאלות בסינון זה — נסי לבחור «כל הרמות» או «כל הנושאים».', 'No questions match this filter—try choosing “All Levels” or “All Topics”.')}</div>`;
+    return;
+  }
+  if (activeQzIdx >= list.length) activeQzIdx = 0;
+  const q = list[activeQzIdx];
+  const lvlMeta = QUIZ_LEVELS.find(l => l.id === q.level);
+  const tpMeta = QUIZ_TOPICS.find(t => t.id === q.topic);
+  const opts = isEn() ? q.optsEn : q.optsHe;
+  const revealed = activeQzPicked !== null;
+  const isBest = activeQzPicked === q.best;
+
+  stage.style.padding = quizStudyMode ? '36px 38px' : '24px';
+  stage.style.background = quizStudyMode ? 'linear-gradient(155deg,#18382f,#102620)' : 'var(--card)';
+  stage.style.color = quizStudyMode ? '#f7f3eb' : 'var(--ink)';
+
+  const optsHtml = opts.map((opt, i) => {
+    let style = quizStudyMode
+      ? 'background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.18);color:#fff;'
+      : 'background:#fbf9f5;border:1.5px solid var(--border);color:var(--ink);';
+    let prefix = `${i + 1}. `;
+    if (revealed) {
+      if (i === q.best) {
+        style = quizStudyMode
+          ? 'background:rgba(110,231,183,0.18);border:2px solid #6ee7b7;color:#fff;font-weight:700;'
+          : 'background:var(--accent-soft);border:2px solid var(--accent);color:var(--ink);font-weight:700;';
+        prefix = '✓ ';
+      } else if (i === activeQzPicked) {
+        style = quizStudyMode
+          ? 'background:rgba(229,196,115,0.16);border:1.5px solid #e5c473;color:#f7f3eb;'
+          : 'background:#fff6eb;border:1.5px solid #d9822b;color:var(--ink);';
+        prefix = '○ ';
+      } else {
+        style += 'opacity:0.55;';
+      }
+    }
+    return `<button type="button" onclick="pickQuizOption(${i})" style="width:100%;text-align:start;padding:${quizStudyMode ? '16px 20px' : '13px 16px'};border-radius:14px;font:inherit;font-size:${quizStudyMode ? '19px' : '15px'};cursor:pointer;transition:0.15s;${style}">${prefix}${opt}</button>`;
+  }).join('');
+
+  const feedbackHtml = revealed
+    ? `<div style="margin-top:16px;padding:16px 18px;border-radius:16px;${quizStudyMode ? 'background:rgba(255,255,255,0.1);border:1px solid rgba(229,196,115,0.45);color:#fff;' : 'background:var(--accent-soft);border:1px solid rgba(44,94,80,0.28);color:var(--ink);'}">
+         <div style="font-weight:800;font-size:${quizStudyMode ? '17px' : '14.5px'};margin-bottom:6px;color:${quizStudyMode ? '#e5c473' : 'var(--accent)'};">
+           ${isBest ? T('💛 מדויק ברוח ההחלמה!', '💛 Right in the spirit of recovery!') : T('🌿 תגובה אנושית ונפוצה — בואי נדייק יחד:', '🌿 Very common human instinct — let us explore together:')}
+         </div>
+         <div style="font-size:${quizStudyMode ? '17px' : '14.5px'};line-height:1.65;">${isEn() ? q.expEn : q.expHe}</div>
+       </div>` : '';
+
+  stage.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span class="pill" style="${quizStudyMode ? 'background:rgba(229,196,115,0.2);color:#e5c473;' : ''}">${lvlMeta ? (isEn() ? lvlMeta.labelEn : lvlMeta.labelHe) : ''}</span>
+        <span class="pill warm" style="${quizStudyMode ? 'background:rgba(255,255,255,0.12);color:#fff;' : ''}">${tpMeta ? (isEn() ? tpMeta.labelEn : tpMeta.labelHe) : ''}</span>
+      </div>
+      <span style="font-size:13px;font-weight:700;opacity:0.75;">${activeQzIdx + 1} / ${list.length}</span>
+    </div>
+    <h3 style="margin:0 0 18px;font-size:${quizStudyMode ? '26px' : '20px'};line-height:1.4;color:${quizStudyMode ? '#fff' : 'var(--ink)'};">${isEn() ? q.qEn : q.qHe}</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">${optsHtml}</div>
+    ${feedbackHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid ${quizStudyMode ? 'rgba(255,255,255,0.14)' : 'var(--border)'};">
+      <button type="button" class="btn sm" onclick="stepQuiz(-1)">${T('→ שאלה קודמת', '← Previous')}</button>
+      <span style="font-size:12px;opacity:0.7;">${T('בלי ציונים · רק התבוננות ודיוק', 'Zero scores · calm reflection only')}</span>
+      <button type="button" class="btn sm primary" onclick="stepQuiz(1)">${T('שאלה הבאה ←', 'Next Question →')}</button>
+    </div>`;
+}
+
 let activeWaId = null;
 let currentWaImageDataUrl = '';
 
@@ -4462,6 +4988,190 @@ function formatHebrewToday() {
 function escapeHtml(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>');
 }
+/* ======================== UNIFIED PROCESS MAP DATA (100% DETERMINISTIC · ZERO AI) ======================== */
+function computeProcessMapStats() {
+  const allEx = getAllProcessExercises();
+  const phaseDefs = PROCESS_PHASES.filter(p => p.id !== 'all' && p.id !== 'custom');
+  const phases = phaseDefs.map(p => {
+    const items = allEx.filter(e => e.phase === p.id);
+    const done = items.filter(e => {
+      const r = getExerciseRecord(e.id);
+      return r.status === 'completed' || (r.rounds && r.rounds.length > 0);
+    }).length;
+    return { ...p, total: items.length, done, pct: items.length ? Math.round((done / items.length) * 100) : 0 };
+  });
+
+  const totalRounds = allEx.reduce((acc, e) => acc + ((getExerciseRecord(e.id).rounds || []).length), 0);
+  const completedSteps = new Set();
+  Object.entries(STATE.stepAnswers || {}).forEach(([k, v]) => {
+    if ((v || '').trim()) {
+      const m = k.match(/-(\d+)$/);
+      if (m) completedSteps.add(parseInt(m[1], 10));
+    }
+  });
+
+  const emoCounts = {};
+  const partCounts = {};
+  (STATE.checkins || []).forEach(c => {
+    (c.emotions || []).forEach(em => { emoCounts[em] = (emoCounts[em] || 0) + 1; });
+    (c.who || []).forEach(w => { partCounts[w] = (partCounts[w] || 0) + 1; });
+  });
+  const topEmotions = Object.entries(emoCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const topParts = Object.entries(partCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const familyCount = Object.values(STATE.familyNotes || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+
+  return {
+    phases,
+    totalRounds,
+    checkinsCount: (STATE.checkins || []).length,
+    familyCount,
+    completedSteps,
+    topEmotions,
+    topParts,
+    quizzesCount: Object.keys(STATE.quizExplored || {}).length
+  };
+}
+
+function copyProcessSnapshotForAi() {
+  const en = isEn();
+  const st = computeProcessMapStats();
+  const allEx = getAllProcessExercises();
+  const lines = [
+    en
+      ? 'You are a warm, non-judgmental Loving Parent & 12-Step reflection partner. Below is my structured personal recovery journey snapshot exported privately from my local workbook. Please reflect back 3 gentle patterns of growth you see, 2 recurring emotional needs, and 1 small loving step for next week (no medical advice, no blame):'
+      : 'אתה מלווה עדין, חם וללא שיפוט ברוח ההורה האוהב ו־12 הצעדים. להלן תמונת המסע האישית שלי שיוצאה מקומית מהמחברת שלי. אשמח שתשקף לי בעדינות: 3 דפוסי צמיחה וחוזק שניכרים כאן, 2 צרכים רגשיים חוזרים, וצעד רך אחד לשבוע הקרוב (ללא אבחון רפואי וללא שיפוט):',
+    '',
+    `=== ${T('סיכום מפה תהליכית', 'PROCESS MAP SUMMARY')} (${formatHebrewToday()}) ===`,
+    `${T('בירורים יומיים', 'Daily Check-ins')}: ${st.checkinsCount} | ${T('סבבי תרגילי תהליך', 'Process Exercise Rounds')}: ${st.totalRounds} | ${T('שיחות משפחה פנימית', 'Inner Family Notes')}: ${st.familyCount} | ${T('צעדים שנכתבו', 'Steps Worked')}: ${[...st.completedSteps].sort((a,b)=>a-b).join(', ') || '—'}`,
+    st.topEmotions.length ? `${T('רגשות חוזרים', 'Recurring Feelings')}: ${st.topEmotions.map(([e, n]) => `${e} (${n})`).join(', ')}` : '',
+    '',
+    `=== ${T('העוגנים האישיים שלי', 'MY PERSONAL ANCHORS')} ===`,
+    ...(STATE.anchors || []).map(a => `- ${a}`),
+    '',
+    `=== ${T('תרגילי תהליך (סבבים מתוארכים)', 'PROCESS EXERCISES (DATED ROUNDS)')} ===`
+  ];
+  allEx.forEach(ex => {
+    const r = getExerciseRecord(ex.id);
+    if (r.rounds?.length) {
+      lines.push(`\n[${ex.num} · ${en ? ex.titleEn : ex.titleHe}]`);
+      r.rounds.slice(0, 3).forEach(rd => {
+        lines.push(`(${rd.date})`);
+        (rd.items || []).forEach(it => lines.push(`- ${it.q} -> ${it.a}`));
+      });
+    }
+  });
+  lines.push('', `=== ${T('בירורים אחרונים', 'RECENT CHECK-INS')} ===`);
+  (STATE.checkins || []).slice(0, 8).forEach(c => {
+    lines.push(`- ${c.date} | ${(c.who||[]).join(', ')} | ${(c.emotions||[]).join(', ')} | ${c.care || ''}`);
+  });
+  lines.push('', `=== ${T('עבודת 12 הצעדים', '12-STEP REFLECTIONS')} ===`);
+  Object.entries(STATE.stepAnswers || {}).forEach(([k, v]) => {
+    if ((v || '').trim()) lines.push(`[${k}]\n${v.trim()}`);
+  });
+  navigator.clipboard?.writeText(lines.filter(Boolean).join('\n')).catch(() => {});
+  toast(T('📋 תמונת התהליך המלאה הועתקה! אפשר להדביק ישירות ב־Claude / Ollama או לשלוח לספונסר.', '📋 Structured process snapshot copied! Paste directly into Claude, local Ollama, or share with a sponsor.'));
+}
+
+function buildUnifiedBinderHtml(today, en) {
+  const st = computeProcessMapStats();
+  const phaseCards = st.phases.map((p, idx) => `
+    <div class="map-node ${p.done === p.total && p.total > 0 ? 'done' : p.done > 0 ? 'mid' : ''}">
+      <div class="map-step-num">${idx + 1}</div>
+      <div class="map-title">${escapeHtml(en ? p.labelEn : p.labelHe)}</div>
+      <div class="map-bar"><div class="map-bar-fill" style="width:${p.pct}%"></div></div>
+      <div class="map-meta">${p.done} / ${p.total} ${T('תרגילים', 'exercises')} (${p.pct}%)</div>
+    </div>`).join('');
+
+  const stepDots = Array.from({ length: 12 }, (_, i) => {
+    const n = i + 1;
+    const on = st.completedSteps.has(n);
+    return `<div class="step-dot ${on ? 'on' : ''}">${n}</div>`;
+  }).join('');
+
+  const emoHtml = st.topEmotions.length
+    ? st.topEmotions.map(([e, c]) => `<span class="tag-pill">${escapeHtml(e)} <strong>×${c}</strong></span>`).join('')
+    : `<span class="muted">${T('יתמלא אוטומטית ככל שתשמרי בירורים עצמיים', 'Populates automatically as you save check-ins')}</span>`;
+
+  const partsHtml = st.topParts.length
+    ? st.topParts.map(([w, c]) => `<span class="tag-pill warm">${escapeHtml(w)} <strong>×${c}</strong></span>`).join('')
+    : `<span class="muted">${T('טרם סומנו חלקי משפחה פנימית בבירורים', 'No inner family parts tagged yet')}</span>`;
+
+  let out = `
+    <div class="map-hero">
+      <div class="map-eyebrow">🗺️ ${T('המפה התהליכית שלי · מחוברת אוטומטית מכל המחברות שלך (ללא AI)', 'MY VISUAL PROCESS MAP · AUTO-UNIFIED FROM ALL NOTEBOOKS (ZERO AI)')}</div>
+      <div class="kpi-row">
+        <div class="kpi"><strong>${st.checkinsCount}</strong><span>${T('בירורים יומיים', 'Check-Ins')}</span></div>
+        <div class="kpi"><strong>${st.totalRounds}</strong><span>${T('סבבי תהליך', 'Process Rounds')}</span></div>
+        <div class="kpi"><strong>${st.familyCount}</strong><span>${T('שיחות פנימיות', 'Inner Dialogues')}</span></div>
+        <div class="kpi"><strong>${st.completedSteps.size} / 12</strong><span>${T('צעדים שנכתבו', 'Steps Worked')}</span></div>
+        <div class="kpi"><strong>${st.quizzesCount}</strong><span>${T('חידוני לימוד', 'Quizzes Explored')}</span></div>
+      </div>
+
+      <div class="map-subhead">${T('מסלול 4 שלבי ההורות מחדש:', '4-Phase Reparenting Arc:')}</div>
+      <div class="map-grid">${phaseCards}</div>
+
+      <div class="map-subhead">${T('מפת 12 הצעדים:', '12-Step Journey Strip:')}</div>
+      <div class="steps-ribbon">${stepDots}</div>
+
+      <div class="map-split">
+        <div class="map-mini-box"><div class="map-subhead" style="margin-top:0;">${T('רגשות שכיחים בבירורים שלי:', 'Recurring Feelings in My Check-Ins:')}</div><div>${emoHtml}</div></div>
+        <div class="map-mini-box"><div class="map-subhead" style="margin-top:0;">${T('מי ביקש תשומת לב במשפחה הפנימית:', 'Inner Family Parts Present Most:')}</div><div>${partsHtml}</div></div>
+      </div>
+    </div>`;
+
+  // Chapter 1: Personal Anchors
+  if ((STATE.anchors || []).length) {
+    out += `<h2>⚓ ${T('פרק 1 · העוגנים האישיים שלי', 'Chapter 1 · My Personal Recovery Anchors')}</h2><div class="sheet-card"><ul style="margin:4px 0;padding-inline-start:20px;">` +
+      STATE.anchors.map(a => `<li style="margin:6px 0;font-size:14px;">${escapeHtml(a)}</li>`).join('') + `</ul></div>`;
+  }
+
+  // Chapter 2: Process Reparenting Exercises
+  out += `<h2>🧭 ${T('פרק 2 · תרגילי התהליך והסבבים המתוארכים שלי', 'Chapter 2 · Process Reparenting Exercises & Dated Rounds')}</h2>`;
+  const exWithWork = getAllProcessExercises().filter(e => {
+    const r = getExerciseRecord(e.id);
+    return (r.rounds && r.rounds.length) || (Array.isArray(r.draft) && r.draft.some(Boolean));
+  });
+  out += exWithWork.length
+    ? exWithWork.map(e => {
+        const r = getExerciseRecord(e.id);
+        const list = r.rounds?.length ? r.rounds : [{ date: today, items: (en ? e.promptsEn : e.promptsHe).map((q, i) => ({ q, a: (r.draft || [])[i] || '' })).filter(x => x.a) }];
+        return `<h3>${e.num} · ${escapeHtml(en ? e.titleEn : e.titleHe)}</h3>` + list.map((rd, idx) =>
+          `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(rd.date)} · ${T(`סבב ${list.length - idx}`, `Round ${list.length - idx}`)}</div>` +
+          (rd.items || []).map(it => `<div class="q-row"><strong>${escapeHtml(it.q)}</strong><div class="ans">${escapeHtml(it.a)}</div></div>`).join('') +
+          `</div>`
+        ).join('');
+      }).join('')
+    : `<p class="muted">${T('טרם נשמרו סבבים בתרגילי התהליך.', 'No process exercise rounds saved yet.')}</p>`;
+
+  // Chapter 3: Inner Family Dialogues
+  out += `<h2>🧸 ${T('פרק 3 · שיחות המשפחה הפנימית', 'Chapter 3 · Inner Family Dialogues')}</h2>`;
+  const rooms = en ? FAMILY_ROOMS_EN : FAMILY_ROOMS;
+  let hasFam = false;
+  for (const [k, room] of Object.entries(rooms)) {
+    const notes = STATE.familyNotes[k] || [];
+    if (notes.length) {
+      hasFam = true;
+      out += `<h3>${room.label}</h3>` + notes.map(n => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans">${escapeHtml(n.text)}</div></div>`).join('');
+    }
+  }
+  if (!hasFam) out += `<p class="muted">${T('טרם נשמרו שיחות בחדרי המשפחה הפנימית.', 'No inner family dialogues saved yet.')}</p>`;
+
+  // Chapter 4: 12-Step Study
+  out += `<h2>📚 ${T('פרק 4 · עבודת 12 הצעדים שלי', 'Chapter 4 · My 12-Step Reflections')}</h2>`;
+  const stepEntries = Object.entries(STATE.stepAnswers || {}).filter(([, v]) => (v || '').trim());
+  out += stepEntries.length
+    ? stepEntries.map(([k, v]) => `<div class="sheet-card"><div class="sheet-meta">${escapeHtml(k)}</div><div class="ans tall">${escapeHtml(v)}</div></div>`).join('')
+    : `<p class="muted">${T('טרם נשמרו תשובות ב־12 הצעדים.', 'No Step answers saved yet.')}</p>`;
+
+  // Chapter 5: Daily Check-Ins Timeline
+  out += `<h2>💛 ${T('פרק 5 · ציר זמן של בירורים יומיים (Check-In)', 'Chapter 5 · Daily Check-Ins Timeline')}</h2>`;
+  out += (STATE.checkins || []).length
+    ? STATE.checkins.map(c => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(c.date)}${c.who?.length ? ' · ' + escapeHtml(c.who.join(', ')) : ''}</div>${c.emotions?.length ? `<div style="font-size:13px;margin-bottom:4px;"><strong>${T('רגשות:', 'Feelings:')}</strong> ${escapeHtml(c.emotions.join(' · '))}</div>` : ''}<div class="ans">${escapeHtml(c.care || c.body || c.breath || '')}</div></div>`).join('')
+    : `<p class="muted">${T('טרם נשמרו בירורים עצמיים.', 'No daily check-ins saved yet.')}</p>`;
+
+  return out;
+}
+
 function printWorkbookPdf(mode) {
   const en = isEn();
   const today = formatHebrewToday();
@@ -4520,39 +5230,8 @@ function printWorkbookPdf(mode) {
       <div class="prompt-box"><strong>${T('שאלות התבוננות:', 'Reflection Prompts:')}</strong><ul>${cur.q.map(q=>`<li>${escapeHtml(q)}</li>`).join('')}</ul></div>
       <div class="sheet-card"><div class="sheet-meta">📅 ${today} · ${fel} · ${T('צעד ','Step ')}${cur.n}</div><div class="ans xtall">${escapeHtml(ans)}</div></div>`;
   } else {
-    docTitle = T('קלסר החלמה אישי · חוברת תשובות מלאה', 'Personal Recovery Binder · Full Workbook');
-    sectionsHtml += `<h2>💛 ${T('בירורים עצמיים (Check-in)', 'Daily Self Check-Ins')}</h2>` + (STATE.checkins.length
-      ? STATE.checkins.map(c => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(c.date)}</div><div><strong>${T('רגשות:', 'Feelings:')}</strong> ${escapeHtml((c.emotions||[]).join(', '))}</div><div class="ans">${escapeHtml(c.care)}</div></div>`).join('')
-      : `<p class="muted">${T('טרם נשמרו בירורים עצמיים.', 'No check-ins saved yet.')}</p>`);
-    sectionsHtml += `<h2>🧸 ${T('שיחות המשפחה הפנימית', 'Inner Family Dialogues')}</h2>`;
-    const rooms = en ? FAMILY_ROOMS_EN : FAMILY_ROOMS;
-    for (const [k, room] of Object.entries(rooms)) {
-      const notes = STATE.familyNotes[k] || [];
-      if (notes.length) {
-        sectionsHtml += `<h3>${room.label}</h3>` + notes.map(n => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans">${escapeHtml(n.text)}</div></div>`).join('');
-      }
-    }
-    sectionsHtml += `<h2>🧭 ${T('תרגילי תהליך — הורות מחדש', 'Process Reparenting Exercises')}</h2>`;
-    const exWithWork = getAllProcessExercises().filter(e => {
-      const r = getExerciseRecord(e.id);
-      return (r.rounds && r.rounds.length) || (Array.isArray(r.draft) && r.draft.some(Boolean));
-    });
-    sectionsHtml += exWithWork.length
-      ? exWithWork.map(e => {
-          const r = getExerciseRecord(e.id);
-          const list = r.rounds?.length ? r.rounds : [{ date: today, items: (en ? e.promptsEn : e.promptsHe).map((q, i) => ({ q, a: (r.draft || [])[i] || '' })).filter(x => x.a) }];
-          return `<h3>${e.num} · ${escapeHtml(en ? e.titleEn : e.titleHe)}</h3>` + list.map(rd =>
-            `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(rd.date)}</div>` +
-            (rd.items || []).map(it => `<div class="q-row"><strong>${escapeHtml(it.q)}</strong><div class="ans">${escapeHtml(it.a)}</div></div>`).join('') +
-            `</div>`
-          ).join('');
-        }).join('')
-      : `<p class="muted">${T('טרם נשמרו סבבים בתרגילי התהליך.', 'No process exercise rounds saved yet.')}</p>`;
-    sectionsHtml += `<h2>📚 ${T('עבודת 12 הצעדים', '12-Step Study')}</h2>`;
-    const stepEntries = Object.entries(STATE.stepAnswers).filter(([,v]) => (v||'').trim());
-    sectionsHtml += stepEntries.length
-      ? stepEntries.map(([k, v]) => `<div class="sheet-card"><div class="sheet-meta">${escapeHtml(k)}</div><div class="ans tall">${escapeHtml(v)}</div></div>`).join('')
-      : `<p class="muted">${T('טרם נשמרו תשובות ב־12 הצעדים.', 'No Step answers saved yet.')}</p>`;
+    docTitle = T('ספר ההחלמה והמפה התהליכית שלי · 12 הצעדים והורה אוהב', 'My Recovery Book & Visual Process Map · 12 Steps & Loving Parent');
+    sectionsHtml = buildUnifiedBinderHtml(today, en);
   }
 
   const win = window.open('', '_blank');
@@ -4560,14 +5239,37 @@ function printWorkbookPdf(mode) {
   win.document.write(`<!doctype html><html lang="${en ? 'en' : 'he'}" dir="${en ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"/><title>${docTitle}</title>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @page { size: A4; margin: 16mm; }
+    @page { size: A4; margin: 15mm; }
     * { box-sizing: border-box; }
-    body { font-family: 'Heebo', system-ui, sans-serif; color: #1e2d29; background: #fff; margin: 0; padding: 18px; line-height: 1.65; }
+    body { font-family: 'Heebo', system-ui, sans-serif; color: #1e2d29; background: #fff; margin: 0; padding: 18px; line-height: 1.65; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2c5e50; padding-bottom: 10px; margin-bottom: 18px; }
     .top-bar h1 { margin: 0; font-size: 20px; color: #2c5e50; }
     .top-bar .date { font-size: 13px; font-weight: 700; color: #566862; }
     .print-actions { margin-bottom: 14px; display: flex; gap: 8px; }
     @media print { .print-actions { display: none; } body { padding: 0; } }
+    .map-hero { background: #f8f5ef; border: 1.5px solid #d7d0c3; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; page-break-inside: avoid; }
+    .map-eyebrow { font-size: 11.5px; font-weight: 800; color: #9a5b4e; letter-spacing: 0.02em; margin-bottom: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid #e4ddd0; border-radius: 10px; padding: 8px; text-align: center; }
+    .kpi strong { display: block; font-size: 17px; color: #2c5e50; }
+    .kpi span { font-size: 11px; color: #566862; font-weight: 600; }
+    .map-subhead { font-size: 12px; font-weight: 800; color: #2c5e50; margin: 12px 0 6px; }
+    .map-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .map-node { background: #fff; border: 1px solid #d7d0c3; border-radius: 12px; padding: 10px; }
+    .map-node.done { border-color: #2c5e50; background: #edf5f2; }
+    .map-node.mid { border-color: #c99a45; background: #fdfaf3; }
+    .map-step-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: #2c5e50; color: #fff; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
+    .map-title { font-size: 11.5px; font-weight: 800; color: #1e2d29; min-height: 30px; }
+    .map-bar { height: 6px; background: #e8e2d6; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+    .map-bar-fill { height: 100%; background: #2c5e50; border-radius: 999px; }
+    .map-meta { font-size: 10.5px; color: #566862; font-weight: 700; }
+    .steps-ribbon { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+    .step-dot { height: 26px; border-radius: 8px; border: 1px solid #d7d0c3; background: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; color: #6c7a75; }
+    .step-dot.on { background: #2c5e50; border-color: #2c5e50; color: #fff; }
+    .map-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .map-mini-box { background: #fff; border: 1px solid #e4ddd0; border-radius: 10px; padding: 10px 12px; }
+    .tag-pill { display: inline-block; background: #edf5f2; color: #2c5e50; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; margin: 2px; }
+    .tag-pill.warm { background: #f8ebe8; color: #9a5b4e; }
     .prompt-box { background: #f5f2eb; border-inline-start: 4px solid #2c5e50; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13.5px; }
     .sheet-card { border: 1px solid #d7d0c3; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; page-break-inside: avoid; }
     .sheet-meta { font-size: 12px; font-weight: 800; color: #9a5b4e; margin-bottom: 8px; }
@@ -4649,6 +5351,7 @@ function applyAppLanguage(lang, rerender = true) {
     renderEmotions();
     renderFamily();
     renderProcessExercises();
+    renderQuizzes();
     initTranslator();
     renderStepsWorkbench();
     renderConverterStatus();
@@ -4676,7 +5379,7 @@ function bootAll() {
       }
     } catch {}
   }
-  renderMeeting(); renderEmotions(); renderCheckinHistory(); renderFamily(); renderProcessExercises(); initTranslator();
+  renderMeeting(); renderEmotions(); renderCheckinHistory(); renderFamily(); renderProcessExercises(); renderQuizzes(); initTranslator();
   renderStepsWorkbench(); loadWaTemplate('daily-promise'); renderGroupsAndAnchors(); hydrateAiUi(); applySpeedToAllAudio();
   const d = getActiveDeck();
   document.getElementById('convTitle').value = d.title;
