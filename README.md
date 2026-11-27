@@ -2,8 +2,11 @@
 
 כלי קוד פתוח (MIT) חינמי ופרטי לחלוטין לניהול פגישות 12 צעדים בזום (מצגת 16:9 מלאה) ולעבודה יומיומית ברוח ההורה האוהב ו־12 הצעדים.
 
-🌐 **כניסה ישירה (ללא הרשמה, ללא שרת):**  
+🌐 **דף הבית והסבר לקבוצות (Landing Page):**  
 **https://gabios-dev.github.io/loving-parent-companion/**
+
+🤝 **כניסה ישירה לאפליקציה (ללא הרשמה, ללא שרת):**  
+**https://gabios-dev.github.io/loving-parent-companion/app.html**
 
 🎬 **פתיחה ישירה במצב מצגת 16:9 לזום:**  
 **https://gabios-dev.github.io/loving-parent-companion/?present=1**

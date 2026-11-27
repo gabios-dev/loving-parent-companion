@@ -2,7 +2,7 @@
   "name": "מרחב פגישה והחלמה · 12 הצעדים והורה אוהב",
   "short_name": "מרחב החלמה",
   "description": "כלי קוד פתוח מקומי לניהול פגישות 12 צעדים בזום (HTML5) והחלמה יומיומית ברוח הורה אוהב.",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "display": "standalone",
   "background_color": "#f8f5ef",
   "theme_color": "#2c5e50",

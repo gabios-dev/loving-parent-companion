@@ -1,0 +1,2480 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>מרחב פגישה והחלמה · הורה אוהב ו־12 הצעדים (HTML5 · מצגת · פרטי)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231c4237'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%92%9B%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.json" />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f5ef;
+    --card: #ffffff;
+    --soft: #f2ece2;
+    --ink: #1e2d29;
+    --muted: #566862;
+    --accent: #2c5e50;
+    --accent-soft: #e6f1ed;
+    --warm: #9a5b4e;
+    --warm-soft: #f8ebe8;
+    --gold: #c99a45;
+    --border: rgba(30, 45, 41, 0.11);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.65;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,0.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(30,45,41,0.08);
+    padding: 9px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, #2c5e50, #1c4237); color: #f7f3eb;
+    display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  .brand span { font-size: 11px; color: var(--muted); display: block; white-space: nowrap; }
+  .tabs {
+    display: inline-flex; flex-wrap: nowrap; gap: 2px;
+    background: #f1ece3; padding: 3px; border-radius: 999px; border: 1px solid rgba(30,45,41,0.07);
+    overflow-x: auto;
+  }
+  .tab {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: 0.16s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(30,45,41,0.1); }
+  .ghost-menu-btn {
+    border: 1px solid rgba(30,45,41,0.12); background: #fff; color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: 0.15s; white-space: nowrap;
+  }
+  .ghost-menu-btn:hover { background: var(--soft); }
+  .present-launch-btn {
+    border: 0; background: #1e3f36; color: #fff;
+    padding: 7px 15px; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: 0.15s;
+  }
+  .present-launch-btn:hover { background: #2c5e50; }
+  .dropdown-wrap { position: relative; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 8px); left: 0; min-width: 225px; z-index: 60;
+    background: rgba(255,255,255,0.98); backdrop-filter: blur(16px);
+    border: 1px solid rgba(30,45,41,0.1); border-radius: 16px; padding: 6px;
+    box-shadow: 0 20px 50px rgba(20,30,27,0.16); display: none; flex-direction: column; gap: 2px;
+  }
+  .dropdown-menu.open { display: flex; }
+  .dropdown-item {
+    text-align: right; border: 0; background: transparent; color: var(--ink);
+    padding: 9px 12px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .dropdown-item:hover { background: var(--soft); }
+  .pres-overlay .dropdown-menu { background: rgba(18,40,34,0.96); border-color: rgba(255,255,255,0.16); box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+  .pres-overlay .dropdown-item { color: rgba(247,243,235,0.92); }
+  .pres-overlay .dropdown-item:hover { background: rgba(255,255,255,0.1); }
+
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 24px 18px 80px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; box-shadow: 0 10px 30px -22px rgba(30,45,41,0.2); margin-bottom: 18px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent);
+  }
+  .pill.warm { background: var(--warm-soft); color: var(--warm); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 10px 18px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: 0.15s; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); background: var(--soft); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .btn.warm { background: var(--warm); color: #fff; border-color: var(--warm); }
+  .btn.lg { padding: 13px 24px; font-size: 16px; border-radius: 14px; }
+  .btn.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; }
+
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .step-chip {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 7px 13px; border-radius: 11px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .step-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .step-chip.done { background: var(--accent-soft); color: var(--accent); border-color: rgba(44,94,80,0.3); }
+
+  .reading-line {
+    padding: 10px 14px; border-radius: 12px; margin: 6px 0; cursor: pointer; transition: 0.15s;
+    border: 1px solid transparent; background: #fbf9f5; font-size: 16.5px;
+  }
+  .reading-line.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; color: var(--ink); }
+  .reading-line.checked { opacity: 0.52; text-decoration: line-through; }
+
+  .timer-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 20px; border-radius: 16px; background: var(--accent-soft); border: 2px solid rgba(44,94,80,0.22);
+    margin: 14px 0; transition: 0.3s;
+  }
+  .timer-box.warn { background: #fff4e0; border-color: #d9822b; }
+  .timer-box.done { background: var(--warm-soft); border-color: var(--warm); }
+  .timer-digits { font-family: ui-monospace, monospace; font-size: 36px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink); }
+
+  .audio-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 14px; background: var(--soft); border: 1px solid var(--border); margin: 10px 0 16px;
+  }
+  .audio-bar audio { height: 34px; flex: 1; min-width: 200px; }
+
+  textarea, input[type="text"], input[type="time"], input[type="url"], select {
+    width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: #fcfaf7; font: inherit; font-size: 14.5px; color: var(--ink);
+  }
+  textarea:focus, input:focus, select:focus { outline: 2px solid rgba(44,94,80,0.3); border-color: var(--accent); background: #fff; }
+  label.fld { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+  .emotion-chip {
+    display: inline-block; border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin: 3px;
+  }
+  .emotion-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .emotion-chip.unmet.on { background: var(--warm); color: #fff; border-color: var(--warm); }
+  .pdf-frame { width: 100%; height: 500px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+  .notice {
+    font-size: 12.5px; color: var(--muted); background: var(--soft); border-radius: 12px; padding: 10px 14px;
+    border: 1px solid var(--border);
+  }
+
+  /* =====================================================================
+     FULL-SCREEN CINEMATIC PRESENTATION MODE (16:9 ZOOM SHARE)
+     ===================================================================== */
+  .pres-overlay {
+    position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+    background: radial-gradient(circle at top right, #1f443a 0%, #122822 55%, #0c1b17 100%);
+    color: #f7f3eb;
+  }
+  .pres-overlay.open { display: flex; }
+  .pres-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 22px; background: transparent; flex-shrink: 0;
+  }
+  .pres-progress { height: 2px; background: rgba(255,255,255,0.08); width: 100%; flex-shrink: 0; }
+  .pres-progress-fill { height: 100%; background: rgba(229,196,115,0.85); transition: width 0.3s ease; }
+  .pres-stage {
+    position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 8px 56px 18px; overflow: hidden;
+  }
+  .pres-slide {
+    width: min(92vw, calc((100vh - 70px) * 16 / 9));
+    height: min(calc(100vh - 70px), calc(92vw * 9 / 16));
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.13); border-radius: 26px;
+    padding: clamp(22px, 3.2vh, 40px) clamp(28px, 3.6vw, 52px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 32px 90px rgba(0,0,0,0.42);
+    display: flex; flex-direction: column; justify-content: flex-start;
+    overflow: hidden;
+    animation: fadeSlide 0.2s ease;
+  }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .pres-kicker {
+    display: inline-block; align-self: flex-start; font-size: clamp(12px, 1.5vh, 14px); font-weight: 700; letter-spacing: 0.03em;
+    color: rgba(229,196,115,0.9); margin-bottom: clamp(6px, 1vh, 12px); flex-shrink: 0;
+  }
+  .pres-title { margin: 0 0 clamp(12px, 2vh, 20px); font-size: clamp(24px, 4vh, 44px); font-weight: 800; line-height: 1.18; color: #fff; flex-shrink: 0; }
+  .pres-body-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; width: 100%; }
+  .pres-line {
+    padding: clamp(10px, 1.6vh, 16px) 18px; border-radius: 12px; margin: clamp(4px, 0.7vh, 8px) 0; cursor: pointer;
+    background: transparent; border: 1px solid transparent; border-right: 3px solid transparent;
+    color: rgba(247,243,235,0.74);
+    font-size: clamp(18px, 2.7vh, 29px); line-height: 1.48; transition: all 0.2s ease;
+  }
+  .pres-line:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.92); }
+  .pres-line.read-past { opacity: 0.42; }
+  .pres-line.active {
+    background: rgba(255,255,255,0.11);
+    border-right: 3px solid #e5c473;
+    color: #ffffff; font-weight: 700;
+  }
+  .pres-slide.auto-advancing { box-shadow: 0 0 0 2px rgba(110,231,183,0.75), 0 32px 90px rgba(0,0,0,0.45); }
+  .zoom-live-badge {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px;
+    background: rgba(12,27,23,0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: rgba(247,243,235,0.85); font-size: 12px; font-weight: 600; pointer-events: none;
+  }
+  .zoom-live-badge.on { display: inline-flex; }
+  .pres-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.2vh, 12px); width: 100%; }
+  .pres-grid-2 .pres-line { margin: 0; font-size: clamp(15px, 2.15vh, 22px); padding: clamp(8px, 1.25vh, 13px) 14px; line-height: 1.4; }
+  .pres-grid-2.dense .pres-line { font-size: clamp(14px, 1.9vh, 19px); padding: clamp(6px, 0.95vh, 10px) 12px; line-height: 1.36; }
+  @media (max-width: 780px) {
+    .pres-stage { padding: 8px 12px 48px; }
+    .pres-slide { width: 96vw; height: calc(100vh - 110px); }
+    .pres-grid-2 { grid-template-columns: 1fr; }
+  }
+  .speed-cycle-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--accent);
+    padding: 3px 9px; border-radius: 999px; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .speed-cycle-btn:hover { background: var(--accent-soft); }
+  .pres-overlay .speed-cycle-btn { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: #e5c473; }
+  /* Transparent floating side arrows on presentation */
+  .pres-nav-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 20;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(12,27,23,0.32); backdrop-filter: blur(8px);
+    color: rgba(255,255,255,0.75); font-size: 22px; line-height: 1;
+    display: grid; place-items: center; cursor: pointer;
+    opacity: 0.45; transition: all 0.2s ease;
+  }
+  .pres-nav-arrow:hover { opacity: 1; background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.35); }
+  .pres-nav-arrow.disabled { opacity: 0.14; pointer-events: none; }
+  .pres-nav-arrow.prev { right: 12px; }
+  .pres-nav-arrow.next { left: 12px; }
+  .pres-btn {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: rgba(247,243,235,0.88);
+    padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: 0.15s; white-space: nowrap;
+  }
+  .pres-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .pres-btn.listening { background: rgba(220,38,38,0.85); border-color: #f87171; color: #fff; animation: pulseMic 1.4s infinite; }
+  @keyframes pulseMic { 0%,100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+  .pres-line.checked { opacity: 0.42; text-decoration: line-through; }
+  .pres-timer-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(110,231,183,0.1); border: 1px solid rgba(110,231,183,0.28);
+    padding: 3px 9px; border-radius: 999px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; color: #a7f3d0;
+    white-space: nowrap;
+  }
+  .pres-timer-pill.warn { background: rgba(251,191,36,0.22); border-color: #fbbf24; color: #fde68a; }
+  .pres-timer-pill.done { background: rgba(248,113,113,0.22); border-color: #f87171; color: #fecaca; }
+  .toast {
+    position: fixed; bottom: 20px; left: 20px; z-index: 200;
+    background: #122822; color: #fff; border: 1px solid rgba(229,196,115,0.4);
+    padding: 11px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 700; display: none;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="./" class="brand" style="text-decoration:none;color:inherit;" title="חזרה לדף המידע של המערכת">
+    <div class="logo">💛</div>
+    <div>
+      <h1>מרחב פגישה והחלמה</h1>
+      <span><strong id="topDateLabel" style="color:var(--accent);"></strong></span>
+    </div>
+  </a>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="openTab('meeting', this)">🤝 פגישה</button>
+    <button class="tab" onclick="openTab('daily', this)">💛 בירור יומי</button>
+    <button class="tab" onclick="openTab('steps', this)">📚 12 הצעדים</button>
+    <button class="tab" onclick="openTab('whatsapp', this)">📱 ווטסאפ</button>
+  </nav>
+
+  <div style="display:flex;align-items:center;gap:6px;">
+    <div class="dropdown-wrap">
+      <button class="ghost-menu-btn" onclick="toggleDropdown('mainMoreMenu')">☰ עוד ▾</button>
+      <div class="dropdown-menu" id="mainMoreMenu">
+        <button class="dropdown-item" onclick="openTab('converter');closeDropdowns()">🎬 מחולל מצגות HTML5 ולינק</button>
+        <button class="dropdown-item" onclick="openTab('privacy');closeDropdowns()">🧠 AI (SLM / BYOK) · PDF · גיבוי</button>
+        <a class="dropdown-item" href="./" style="text-decoration:none;display:block;">🌿 דף הבית והסבר לקבוצות</a>
+      </div>
+    </div>
+    <button class="present-launch-btn" onclick="openPresentation(0)">🎬 מצגת</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================================================================
+       TAB 1: THURSDAY 19:00 MEETING CHAIR
+       ================================================================ -->
+  <section id="view-meeting" class="view active">
+    <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <span class="pill">פורמט פגישת ACA · מדריך להורה האוהב · יום חמישי 19:00</span>
+        <p style="margin:6px 0 0;font-size:13.5px;color:var(--muted);">
+          אפשר להנחות מכאן או לעבור בלחיצה אחת ל<strong>מצב מצגת 16:9 מלאה לשיתוף מסך בזום</strong>, להוריד קובץ HTML5 עצמאי או לשתף בלינק.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn sm primary" onclick="openPresentation(0)">🎬 הפעל מצגת מלאה</button>
+        <button class="btn sm warm" onclick="copyShareLink()">🔗 שתף מלינק</button>
+        <button class="btn sm" onclick="exportStandaloneHtml5()">⬇ המר והורד HTML5</button>
+        <button class="btn sm" onclick="resetMeeting()">↺ פגישה חדשה</button>
+      </div>
+    </div>
+
+    <div class="stepper" id="meetingStepper"></div>
+    <div class="card" id="meetingStage"></div>
+
+    <div style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;">
+      <button class="btn lg" id="prevStageBtn" onclick="moveStage(-1)">→ תחנה קודמת</button>
+      <button class="btn lg primary" id="nextStageBtn" onclick="moveStage(1)">תחנה הבאה ←</button>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TAB 2: AUTO FORMAT -> PRESENTATION + SHARE LINK + HTML5 EXPORTER
+       ================================================================ -->
+  <section id="view-converter" class="view">
+    <div class="card">
+      <span class="pill">המרה אוטומטית למצגת · שיתוף מלינק · ייצוא HTML5 עצמאי</span>
+      <h2 style="margin:8px 0 6px;">🎬 מחולל מצגות אוטומטי מכל פורמט פגישה (כולל Google Drive)</h2>
+      <p style="margin:0 0 14px;font-size:14px;color:var(--muted);">
+        הדביקי כל פורמט של כל קבוצת 12 צעדים (ACA / AA / OA / NA / CoDA) או טעני קובץ <code>.txt</code> — והמערכת מפרקת אותו אוטומטית לשקופיות מצגת נקיות עם טיימרים, יוצרת <strong>לינק לשיתוף</strong> ומייצאת <strong>קובץ HTML5 עצמאי</strong> שכל מנחה יכולה לפתוח בדאבל-קליק מ־Google Drive!
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label class="fld">כותרת המצגת / שם הקבוצה:
+            <input type="text" id="convTitle" value="פורמט פגישת ACA – מדריך להורה האוהב · חמישי 19:00" />
+          </label>
+          <label class="fld">קישור תיקיית Google Drive של הקבוצה (אופציונלי — מוצג בספרות ובשיתוף):
+            <input type="url" id="convDriveUrl" placeholder="https://drive.google.com/drive/folders/..." dir="ltr" oninput="STATE.driveFolderUrl=this.value;saveState();" />
+          </label>
+          <label class="fld">טקסט הפורמט להמרה אוטומטית לשקופיות (שורה ריקה או <code>---</code> פותחת שקופית חדשה):
+            <textarea id="convSource" rows="11" placeholder="הדביקי כאן כל פורמט פגישה..."></textarea>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn primary" onclick="convertCustomFormatToDeck(true)">✨ המר אוטומטית למצגת והצג דמו</button>
+            <button class="btn sm" onclick="loadDefaultThursdayIntoConverter()">↺ טען את פורמט חמישי 19:00</button>
+            <label class="btn sm" style="cursor:pointer;">
+              📂 טען קובץ (.docx / .pdf / .txt / .md)
+              <input type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="loadTxtIntoConverter(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="background:var(--accent-soft);border:1px solid rgba(44,94,80,0.22);border-radius:16px;padding:18px;">
+            <h3 style="margin:0 0 8px;">1. שיתוף מלינק (ללא שרת — פרטי 100%) 🔗</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+              כל המצגת מקודדת בתוך הלינק עצמו (<code>#deck=...</code>). מי שפותחת את הלינק רואה מיד את המצגת המלאה, בלי להעלות כלום לשום שרת!
+            </p>
+            <input type="text" id="shareLinkBox" readonly dir="ltr" style="font-family:monospace;font-size:11.5px;margin-bottom:8px;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn primary sm" onclick="copyShareLink()">🔗 צור והעתק לינק לשיתוף</button>
+              <button class="btn sm" onclick="shareLinkOnWhatsApp()">💬 שלח לינק בווטסאפ</button>
+            </div>
+          </div>
+
+          <div style="background:var(--warm-soft);border:1px solid rgba(154,91,78,0.24);border-radius:16px;padding:18px;">
+            <h3 style="margin:0 0 8px;">2. המרה והורדה ל־HTML5 עצמאי 📄</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+              יוצר קובץ <code>.html</code> אחד יפהפה ונקי שכולל את כל השקופיות, הטיימרים, פופקורן 1–12 ו־QR מסורת 7 — אפשר להעלות ל־Google Drive של הקבוצה או לשלוח בווטסאפ!
+            </p>
+            <button class="btn warm" onclick="exportStandaloneHtml5()">⬇ המר והורד כקובץ HTML5 עצמאי (.html)</button>
+          </div>
+
+          <div class="notice">
+            <strong>שקופיות שזוהו במצגת הפעילה (<span id="deckCountLabel">0</span> שקופיות):</strong>
+            <div id="deckMiniList" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TAB 3: DAILY LOVING PARENT CHECK-IN & INNER FAMILY
+       ================================================================ -->
+  <section id="view-daily" class="view">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <span class="pill">פרק 9 + נספח ג׳ ו־ד׳ · בירור עצמי להורות מחדש</span>
+          <h2 style="margin:6px 0 4px;">גיליון בירור עצמי (Check-in) — 4 שלבים רכים</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">🔒 כל מה שכתבת כאן נשמר אך ורק אצלך במכשיר — אף אחד לא רואה את זה. ניתן להוריד בכל רגע כדף חוברת PDF מעוצב.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn sm warm" onclick="playClip('audio/03-grounding-checkin.mp3')">🔊 הנחיית התקרקעות</button>
+          <button class="btn sm primary" onclick="printWorkbookPdf('checkin')">🖨️ הורד דף בירור עצמי PDF</button>
+        </div>
+      </div>
+
+      <div class="audio-bar" id="dailyAudioBar" style="display:none;">
+        <strong>🔊 הנחיית התקרקעות:</strong>
+        <audio id="dailyAudioEl" controls src="audio/03-grounding-checkin.mp3"></audio>
+        <button class="speed-cycle-btn" onclick="cycleAudioSpeed()" title="מהירות הקראה">1×</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div>
+          <label class="fld">1. התקרקעות · איך הנשימה שלי עכשיו?
+            <input type="text" id="ciBreath" placeholder="רדודה / מהירה / מתרככת / עמוקה..." />
+          </label>
+          <label class="fld">תחושות פיזיות בגוף:
+            <input type="text" id="ciBody" placeholder="כיווץ בבטן / כתפיים מורמות / לחץ בגרון / חמימות..." />
+          </label>
+          <label class="fld">2. מי במשפחה הפנימית זקוק/ה לתשומת לב עכשיו?</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <label class="btn sm"><input type="checkbox" id="ciChild"> 🧸 הילד/ה הפנימי/ת</label>
+            <label class="btn sm"><input type="checkbox" id="ciTeen"> 🎧 הנער/ה הפנימי/ת</label>
+            <label class="btn sm"><input type="checkbox" id="ciUnsure"> 🌫️ לא יודע/ת</label>
+          </div>
+          <label class="fld">3. מה הפעיל חלק זה בי?
+            <select id="ciTriggerType">
+              <option value="critical">הורה ביקורתי / חשיבה מעוותת</option>
+              <option value="external">אנשים, מקומות או דברים</option>
+              <option value="both">גם וגם</option>
+              <option value="unsure">לא יודע/ת</option>
+            </select>
+          </label>
+          <textarea id="ciTriggerDesc" rows="2" placeholder="תיאור קצר של הטריגר או הדיבור הפנימי..."></textarea>
+        </div>
+
+        <div>
+          <label class="fld">רגשות שעולים (מתוך נספח ד׳ — לחצי לבחירה):</label>
+          <div style="margin-bottom:8px;font-size:12px;color:var(--warm);font-weight:700;">כאשר צרכים לא מסופקים:</div>
+          <div id="emotionsUnmet"></div>
+          <div style="margin:8px 0 4px;font-size:12px;color:var(--accent);font-weight:700;">כאשר צרכים מסופקים:</div>
+          <div id="emotionsMet"></div>
+
+          <label class="fld" style="margin-top:12px;">4. טיפול של ההורה האוהב (בדיקה: האם אני בסקרנות, חמלה ופתיחות?)
+            <textarea id="ciCare" rows="3" placeholder="אמפתיה + הרגעה + גבול עדין: ״אני רואה כמה מבוהל/ת את/ה עכשיו, אני לא משאיר/ה אותך לבד...״"></textarea>
+          </label>
+          <button class="btn primary" onclick="saveCheckin()">💾 שמור בירור עצמי ביומן הפרטי</button>
+        </div>
+      </div>
+
+      <div id="checkinHistory" style="margin-top:18px;"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="pill">פרקים 5–8 · המשפחה הפנימית</span>
+        <h3 style="margin:8px 0 10px;">4 חדרי שיחה (כתיבה מודרכת אישית)</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="familyTabs"></div>
+        <div id="familyPrompt" class="notice" style="margin-bottom:10px;"></div>
+        <textarea id="familyText" rows="5" placeholder="כתבי כאן בחופשיות — אפשר לכתוב שורה של ההורה האוהב ושורה של החלק הפנימי..."></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary sm" onclick="saveFamilyNote()">💾 שמור שיחה מקומית</button>
+          <button class="btn warm sm" onclick="askAiReflection('family')">✨ שיקוף עדין מ־AI (SLM / BYOK)</button>
+          <button class="btn sm" onclick="printWorkbookPdf('family')">🖨️ הורד דף שיחה PDF</button>
+          <button class="btn sm" onclick="exportAllNotesMd()">⬇ Markdown</button>
+        </div>
+        <div id="familyAiReply" class="notice" style="display:none;margin-top:10px;background:var(--accent-soft);color:var(--ink);"></div>
+        <div id="familyHistory" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <span class="pill warm">נספח ה׳ · תרגיל לבד או עם שותף/ה</span>
+        <h3 style="margin:8px 0 10px;">מתרגם שיפוטים ← רגשות וצרכים</h3>
+        <label class="fld">בחרי שיפוט או פרשנות:
+          <select id="trJudgment" onchange="updateTranslation()"></select>
+        </label>
+        <label class="fld">הרגש שמתחתיו:
+          <input type="text" id="trFeeling" value="פוחד/ת או כועס/ת" oninput="updateTranslation()" />
+        </label>
+        <label class="fld">הצורך האמיתי שלי:
+          <input type="text" id="trNeed" value="להישמע ולהרגיש מוגן/ת" oninput="updateTranslation()" />
+        </label>
+        <div id="trResult" style="background:var(--accent-soft);border:1px solid rgba(44,94,80,0.25);border-radius:14px;padding:14px;font-size:15.5px;font-weight:700;color:var(--ink);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TAB 4: UNIVERSAL DEEP 12-STEP STUDY (+ GOOGLE DRIVE + LOCAL PDF)
+       ================================================================ -->
+  <section id="view-steps" class="view">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <span class="pill">לימוד מעמיק אוניברסלי · ACA · AA · OA · NA · Al-Anon · CoDA</span>
+          <h2 style="margin:6px 0 4px;">שולחן לימוד 12 הצעדים + חיבור ל־Google Drive וספרות מקומית</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+            כדי לשמור על זכויות היוצרים של כל חברותא (ספר אדום / כחול / חוברת צהובה), פתחי מ־Google Drive או טעני PDF מקומית לצד מחברת התשובות האישית שלך.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="fellowshipSelect" onchange="renderStepsWorkbench()" style="width:auto;">
+            <option value="ACA">ACA · ילדים בוגרים</option>
+            <option value="AA">AA · אלכוהוליסטים אנונימיים</option>
+            <option value="OA">OA · אכלני יתר אנונימיים</option>
+            <option value="NA">NA · מכורים אנונימיים</option>
+            <option value="Al-Anon">Al-Anon · משפחות</option>
+            <option value="CoDA">CoDA · תלות שיתופית</option>
+          </select>
+          <label class="btn sm primary" style="cursor:pointer;">
+            📂 טען ספר PDF מקומי
+            <input type="file" accept="application/pdf" style="display:none;" onchange="loadLocalPdf(event, 'stepsPdfFrame')" />
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+        <input type="url" id="driveBookLinkInp" placeholder="הדביקי לינק לספר / תיקייה ב־Google Drive (למשל הספר האדום / המדריך להורה האוהב)..." dir="ltr" style="flex:1;min-width:260px;" />
+        <button class="btn sm primary" onclick="openDriveBookLink()">☁️ פתח מדרייב</button>
+      </div>
+    </div>
+
+    <div class="stepper" id="stepNumberPicker"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div id="stepHeader"></div>
+        <div id="stepPrompts"></div>
+        <label class="fld" style="margin-top:12px;">כתיבת התשובות והממצאים שלי לצעד זה:
+          <textarea id="stepAnswerBox" rows="9" placeholder="כתבי את התשובות שלך בכנות, בקצב שלך, ללא אשמה..."></textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn primary" onclick="saveStepAnswer()">💾 שמור תשובות לצעד</button>
+          <button class="btn sm primary" onclick="printWorkbookPdf('step')">🖨️ הורד דף צעד PDF (לחוברת)</button>
+          <button class="btn warm sm" onclick="askAiReflection('step')">✨ 2 שאלות העמקה מ־AI</button>
+          <button class="btn sm" onclick="copyStepForSponsor()">📋 העתק לספונסר</button>
+        </div>
+        <div id="stepAiReply" class="notice" style="display:none;margin-top:10px;background:var(--accent-soft);color:var(--ink);"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>📖 תצוגת הספר (PDF מקומי או Google Drive)</strong>
+          <label class="btn sm" style="cursor:pointer;">
+            📂 החלף PDF
+            <input type="file" accept="application/pdf" style="display:none;" onchange="loadLocalPdf(event, 'stepsPdfFrame')" />
+          </label>
+        </div>
+        <iframe id="stepsPdfFrame" class="pdf-frame" title="קריאה מקומית בספר"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TAB 5: DAILY WHATSAPP GROUP DISPATCH & AUTOMATIONS
+       ================================================================ -->
+  <section id="view-whatsapp" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <span class="pill">אוטומציית שירות לקבוצה · ללא הגבלת הודעות + תמונה</span>
+        <h2 style="margin:8px 0 6px;">📱 בנק הודעות ווטסאפ לקבוצה (ללא הגבלה + 🖼️ תמונה)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">
+          שמרי כמה הודעות שתרצי (תזכורת פגישה, קריאת בוקר, שירות, חדשים, מסורת 7, שיתוף תמונה) — עריכה, הוספת תמונה ושליחה ב־1 קליק.
+        </p>
+
+        <div id="waTemplatesBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <label class="fld" style="margin-bottom:4px;">שם התבנית / קטגוריה:
+            <input type="text" id="waTitleInp" placeholder="לדוגמה: בוקר טוב · קריאה יומית / פתיחת שבוע" />
+          </label>
+          <label class="fld" style="margin-bottom:4px;">תזמון / תדירות (לתזכורת):
+            <input type="text" id="waScheduleInp" placeholder="כל בוקר 08:30 / חמישי 17:00" />
+          </label>
+        </div>
+
+        <label class="fld">נוסח ההודעה:
+          <textarea id="waDraft" rows="6"></textarea>
+        </label>
+
+        <!-- Image attachment for WhatsApp -->
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 12px;">
+          <label class="btn sm" style="cursor:pointer;">
+            🖼️ צרף תמונה להודעה
+            <input type="file" accept="image/*" style="display:none;" onchange="attachWaImage(event)" />
+          </label>
+          <button class="btn sm" id="waClearImgBtn" style="display:none;" onclick="clearWaImage()">✕ הסר תמונה</button>
+          <button class="btn sm" id="waDownloadImgBtn" style="display:none;" onclick="downloadWaImage()">⬇ הורד תמונה</button>
+        </div>
+        <div id="waImgPreviewWrap" style="display:none;margin-bottom:12px;">
+          <img id="waImgPreview" alt="תצוגה מקדימה לתמונה בווטסאפ" style="max-height:200px;max-width:100%;border-radius:14px;border:1px solid var(--border);object-fit:contain;" />
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <button class="btn primary sm" onclick="saveCurrentWaTemplate()">💾 שמור / הוסף לבנק ההודעות</button>
+          <button class="btn sm" onclick="newWaTemplate()">+ הודעה חדשה</button>
+          <button class="btn primary" onclick="copyWaDraft()">📋 העתק טקסט</button>
+          <button class="btn warm" onclick="shareWaNativeOrWeb()">💬 שלח לווטסאפ (כולל תמונה בנייד/Mac)</button>
+        </div>
+        <div class="notice" style="margin-top:14px;">
+          <strong>⏰ תזכורת יומית לשליחה:</strong>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+            <input type="time" id="waReminderTime" value="08:30" style="width:130px;" />
+            <button class="btn sm primary" onclick="enableDailyNotifications()">🔔 הפעל התראה יומית</button>
+            <span id="notifStatus" style="font-size:12px;color:var(--accent);font-weight:700;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="pill warm">אוטומציות החלמה</span>
+        <h2 style="margin:8px 0 6px;">🗓️ לוח קבוצות, עוגנים ושיחות חברותא</h2>
+        <div style="margin-bottom:16px;">
+          <h4 style="margin:0 0 8px;">הקבוצות שלי:</h4>
+          <div id="groupsList"></div>
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="text" id="newGroupName" placeholder="שם הקבוצה (חמישי 19:00)" />
+            <input type="url" id="newGroupZoom" placeholder="קישור זום" dir="ltr" />
+          </div>
+          <button class="btn sm primary" style="margin-top:8px;" onclick="addGroup()">+ הוסף קבוצה</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+        <div>
+          <h4 style="margin:0 0 8px;">⚓ העוגנים האישיים שלי:</h4>
+          <div id="anchorsList"></div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input type="text" id="newAnchor" placeholder="עוגן אישי חדש..." />
+            <button class="btn sm primary" onclick="addAnchor()">+ הוסף</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TAB 6: PRIVACY & BACKUP
+       ================================================================ -->
+  <section id="view-privacy" class="view">
+    <div class="card">
+      <span class="pill warm">אופציונלי לגמרי · פועל רק אם בחרת להדליק</span>
+      <h2 style="margin:8px 0 6px;">🧠 מלווה AI פרטי — Local SLM (אופליין מלא) או BYOK (מפתח אישי)</h2>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
+        ברירת המחדל היא <strong>ללא AI</strong>. מי שבוחרת להדליק יכולה להריץ מודל מקומי אופליין על המחשב שלה (<strong>Ollama / LM Studio</strong> — אפס נתונים יוצאים החוצה!) או לחבר מפתח API אישי שלה (<strong>BYOK</strong>: Gemini / OpenAI / Claude) ישירות מהדפדפן. המלווה משקף בעדינות בלבד, אינו מאבחן ואינו מחליף פגישה או ספונסר.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label class="fld">מצב מנוע AI:
+            <select id="aiMode" onchange="saveAiConfig()">
+              <option value="off">כבוי — כתיבה אישית בלבד (ברירת מחדל)</option>
+              <option value="ollama">🧠 Local SLM · Ollama (100% אופליין על המחשב)</option>
+              <option value="lmstudio">🧠 Local SLM · LM Studio (100% אופליין על המחשב)</option>
+              <option value="gemini">🔑 BYOK · Google Gemini (מפתח אישי)</option>
+              <option value="openai">🔑 BYOK · OpenAI (מפתח אישי)</option>
+              <option value="claude">🔑 BYOK · Anthropic Claude (מפתח אישי)</option>
+            </select>
+          </label>
+          <label class="fld">כתובת שרת מקומי (ל־Ollama / LM Studio):
+            <input type="url" id="aiEndpoint" dir="ltr" placeholder="http://localhost:11434" oninput="saveAiConfig()" />
+          </label>
+          <label class="fld">שם מודל (למשל <code>llama3.2</code> / <code>gemma2</code> / <code>gemini-2.5-flash</code> / <code>gpt-4o-mini</code>):
+            <input type="text" id="aiModel" dir="ltr" placeholder="llama3.2" oninput="saveAiConfig()" />
+          </label>
+        </div>
+
+        <div>
+          <label class="fld">מפתח API אישי (ל־BYOK בלבד — נשמר מקומית בדפדפן שלך בלבד):
+            <input type="text" id="aiApiKey" dir="ltr" placeholder="sk-... / AIza... (ריק כשעובדים עם Ollama אופליין)" oninput="saveAiConfig()" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn primary sm" onclick="testLocalSlm()">🔍 בדוק חיבור ל־Ollama / LM Studio</button>
+            <button class="btn sm" onclick="STATE.ai.apiKey='';document.getElementById('aiApiKey').value='';saveState();toast('מפתח ה־API נמחק מהדפדפן')">🗑️ נקה מפתח</button>
+          </div>
+          <div id="aiTestResult" class="notice" style="margin-top:10px;">סטטוס: כבוי (כתיבה אישית בלבד)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="pill">מסורות 6, 7 ו־11 · אנונימיות ופרטיות מקומית 100%</span>
+      <h2 style="margin:8px 0;">🔒 גיבוי וייצוא מקומי</h2>
+      <p style="font-size:14px;color:var(--muted);">הכל נשמר מקומית במחשב שלך בלבד. לינק השיתוף מקודד רק את פורמט המצגת הציבורי (לעולם לא את היומן האישי, התשובות או מפתח ה־API שלך!).</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn primary" onclick="printWorkbookPdf('binder')">📚 הורד חוברת תשובות מלאה PDF (A4)</button>
+        <button class="btn" onclick="exportBackupJson()">⬇ גיבוי מלא (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          ⬆ שחזר גיבוי (.json)
+          <input type="file" accept="application/json" style="display:none;" onchange="importBackupJson(event)" />
+        </label>
+        <button class="btn" onclick="exportAllNotesMd()">📝 ייצא ל־Markdown</button>
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--soft);">
+      <span class="pill">קוד פתוח (MIT) · שקיפות מלאה · משיכה ולא קידום</span>
+      <h3 style="margin:8px 0 6px;">🌱 אודות הפרויקט ותמיכה בתחזוקת הקוד הפתוח</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px;">
+        <strong>הבהרת אי־שיוך (מסורת 6 ו־11):</strong> זהו כלי קוד פתוח עצמאי וחינמי לחלוטין — אינו משויך, אינו ממומן ואינו מאושר רשמית ע״י ACA WSO או כל ארגון 12 צעדים. במסך המצגת של הפגישה לעולם לא מוצג פרסום או קישור חיצוני.
+      </p>
+      <p style="font-size:13px;color:var(--muted);margin:0;">
+        נבנה כתרומת קהילה פתוחה לשימוש חופשי · תשתית יצירה:
+        <a href="https://www.gabios.ai" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Agada by Gabi</a>.
+        <br/>
+        <em>מודל קוד פתוח (כמו Linux / Signal):</em> השימוש חינם לתמיד לכל קבוצה וחבר/ה. קוד המקור פתוח לבדיקה ושימוש ב־<a href="https://github.com/gabios-dev/loving-parent-companion" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">GitHub (MIT)</a> — כל תמיכה עתידית בתחזוקת הקוד היא וולונטרית ובנפרד לחלוטין ממסורת 7 של הקבוצה.
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- =====================================================================
+     FULL-SCREEN AUTOMATIC PRESENTATION OVERLAY (16:9 ZOOM READY)
+     ===================================================================== -->
+<div class="pres-overlay" id="presOverlay" role="dialog" aria-modal="true">
+  <div class="pres-header">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <strong id="presDeckTitle" style="font-size:13px;font-weight:700;color:rgba(247,243,235,0.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw;">פורמט פגישת ACA · חמישי 19:00</strong>
+      <span id="presDateLabel" style="font-size:11.5px;color:rgba(229,196,115,0.82);white-space:nowrap;"></span>
+      <span id="presCounter" style="font-size:11.5px;color:rgba(255,255,255,0.5);white-space:nowrap;"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="pres-timer-pill" id="presTimerPill" style="display:none;">
+        <span>⏱</span>
+        <span id="presTimerDigits">03:00</span>
+        <button class="pres-btn" style="padding:1px 6px;font-size:11px;border:0;background:transparent;" onclick="startPresTimerFromCurrent()" title="הפעל טיימר">▶</button>
+        <button class="pres-btn" style="padding:1px 5px;font-size:11px;border:0;background:transparent;" onclick="stopPresTimer()" title="עצור">■</button>
+      </div>
+      <div id="presAudioWrap" style="display:none;align-items:center;gap:4px;">
+        <audio id="presAudio" controls style="height:26px;max-width:165px;"></audio>
+        <button class="speed-cycle-btn" onclick="cycleAudioSpeed()" title="מהירות הקראה">1×</button>
+      </div>
+      <button class="pres-btn" id="presVoiceFollowBtn" onclick="toggleVoiceFollow()" title="מעקב קולי אוטומטי והרצת שקפים">🎙️ מעקב</button>
+      <button class="pres-btn" id="presFsBtn" onclick="togglePresFullscreen()" title="מסך מלא (F)">⛶</button>
+      <div class="dropdown-wrap">
+        <button class="pres-btn" onclick="toggleDropdown('presMoreMenu')" title="אפשרויות נוספות">⋮</button>
+        <div class="dropdown-menu" id="presMoreMenu">
+          <button class="dropdown-item" id="presSimBtn" onclick="toggleDemoAutoPace();closeDropdowns()">▶ הדגמת הרצה אוטומטית (דמו)</button>
+          <button class="dropdown-item" onclick="copyShareLink();closeDropdowns()">🔗 העתק לינק לשיתוף</button>
+          <button class="dropdown-item" onclick="exportStandaloneHtml5();closeDropdowns()">⬇ הורד מצגת HTML5</button>
+        </div>
+      </div>
+      <button class="pres-btn" onclick="closePresentation()" title="סגור מצגת (Esc)">✕</button>
+    </div>
+  </div>
+  <div class="pres-progress"><div class="pres-progress-fill" id="presProgressFill"></div></div>
+  <div class="pres-stage">
+    <button class="pres-nav-arrow prev" id="presNavPrev" onclick="stepPres(-1)" title="שקופית קודמת (→)" aria-label="שקופית קודמת">›</button>
+    <div class="pres-slide" id="presSlideCard"></div>
+    <button class="pres-nav-arrow next" id="presNavNext" onclick="stepPres(1)" title="שקופית הבאה (←)" aria-label="שקופית הבאה">‹</button>
+    <span class="zoom-live-badge" id="zoomLiveBadge"></span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'loving_parent_companion_v2';
+const DEFAULT_STATE = {
+  stageIdx: 0,
+  alternateMode: 'tonyA',
+  bookBookmark: 'עמוד 15 · פרק 1 — היכרות עם הורות מחדש של המשפחה הפנימית',
+  activeReader: 1,
+  promisesRead: [],
+  checkins: [],
+  familyNotes: { child: [], teen: [], critical: [], loving: [] },
+  stepAnswers: {},
+  groups: [{ name: 'פגישת ACA · מדריך להורה האוהב — חמישי 19:00', zoom: '' }],
+  anchors: [
+    'אני עוצרת רגע, מניחה יד על הלב ונשארת עם עצמי בלי שיפוט.',
+    'זו לא אותה סיטואציה מהילדות — היום יש בי הורה אוהב ששומר עליי.',
+    'התקדמות, לא שלמות. צעד אחד רך ליום אחד.'
+  ],
+  waReminderTime: '08:30',
+  payboxUrl: 'https://links.payboxapp.com/LunpRMOgXVb',
+  driveFolderUrl: '',
+  customDeck: null,
+  audioSpeed: 1,
+  ai: { mode: 'off', endpoint: 'http://localhost:11434', model: 'llama3.2', apiKey: '' },
+  waTemplates: [
+    { id: 't1', title: '✨ הבטחת היום + עוגן', schedule: 'כל בוקר 08:30', text: 'בוקר טוב חברותא יקרה 💛\n\n✨ הבטחת היום:\nאנו נגלה את הזהות האמיתית שלנו הודות לכך שנאהב ונקבל את עצמנו.\n\n⚓ עוגן ליום הזה:\nאני עוצרת רגע, מניחה יד על הלב ונשארת עם עצמי בלי שיפוט.\n\nיום רגוע ליום אחד.', imageDataUrl: '' },
+    { id: 't2', title: '📅 תזכורת חמישי 19:00', schedule: 'חמישי 17:00', text: 'תזכורת חמה 💛\nהיום יום חמישי בשעה 19:00 פגישת ACA — «המדריך להורה האוהב».\nמוזמנים להצטרף בזמן ולפתוח מצלמה לזמן קצר. המשיכו לבוא — זה עובד!', imageDataUrl: '' },
+    { id: 't3', title: '💛 תזכורת בירור עצמי', schedule: 'אחה״צ / ערב', text: 'עצירה רכה של דקה 🌿\nאיך הנשימה שלך עכשיו? האם ההורה האוהב במושב הנהג?\nקח/י רגע לבירור עצמי קטן — בלי שיפוט, רק נוכחות.', imageDataUrl: '' },
+    { id: 't4', title: '🙏 מסורת 7 · Paybox', schedule: 'בסיום הפגישה', text: 'מסורת 7 🙏\nכל קבוצת ACA תומכת בעצמה לחלוטין. תרומה מומלצת 5 ₪ לפגישת זום (חדשים בפגישתם הראשונה פטורים):\nhttps://links.payboxapp.com/LunpRMOgXVb', imageDataUrl: '' },
+    { id: 't5', title: '🌱 ברוכים הבאים לחדשים', schedule: 'כשמצטרף חבר חדש', text: 'ברוכים הבאים לחברותא שלנו 💛\nשמחים מאוד שהגעת. בפגישות הראשונות מספיק רק להקשיב, בלי שום לחץ לשתף ובלי לתרום במסורת 7. המשיכו לבוא!', imageDataUrl: '' },
+    { id: 't6', title: '🤝 קריאה לשירות בקבוצה', schedule: 'רביעי בערב', text: 'חברותא יקרה, פתוחים תפקידי שירות לפגישת חמישי ב־19:00: מנחה, שומר/ת זמן רוחני/ת ומקריאים (5 דק׳). מי מרגיש/ה קריאה לתת שירות השבוע? 🙏', imageDataUrl: '' }
+  ]
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+let STATE = loadState();
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 3000);
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+/* ======================== MEETING CANONICAL TEXTS ======================== */
+const TRADITIONS_12 = [
+  '1. טובתנו המשותפת קודמת; החלמה אישית תלויה באחדות ACA.',
+  '2. לקבוצתנו סמכות אולטימטיבית אחת – "אלוהים" אוהב כפי שמתבטא במצפון הקבוצה. מנהיגנו הם רק משרתים מהימנים, הם לא שולטים.',
+  '3. הדרישה היחידה לחברות ב-ACA היא הרצון להחלים מההשפעות של הגדילה במשפחה אלכוהוליסטית או לא מתפקדת אחרת.',
+  '4. כל קבוצה היא אוטונומית למעט בעניינים שמשפיעים על קבוצות אחרות או על ACA בכללה. אנחנו משתפים פעולה עם כל שאר תוכניות 12 הצעדים.',
+  '5. לכל קבוצה יש רק מטרה עיקרית אחת – לשאת את המסר שלה לילד הבוגר שעדיין סובל.',
+  '6. קבוצת ACA לעולם לא תתמוך, תממן או תיתן את השם של ACA למוסדות קשורים או ליוזמות חיצוניות.',
+  '7. כל קבוצת ACA חייבת לתמוך בעצמה לחלוטין ולסרב לתרומות מבחוץ.',
+  '8. על ACA להישאר תמיד בלתי מקצועית, אבל מרכזי השירות שלנו יכולים להעסיק עובדים מיוחדים.',
+  '9. ACA, לכשעצמה, לעולם לא תאורגן, אבל אנחנו יכולים ליצור גופי שירות וועדות האחראיים לאלה שאותם הם משרתים.',
+  '10. ל-ACA אין דעה על עניינים חיצוניים; לעולם אין לערב את שמה של ACA במחלוקות ציבוריות.',
+  '11. מדיניות יחסי הציבור שלנו מבוססת על משיכה במקום על קידום; אנו שומרים על אנונימיות אישית.',
+  '12. אנונימיות היא היסוד הרוחני לכל המסורות שלנו ומזכירה לנו תמיד שהעקרונות קודמים לאישיות.'
+];
+const TONY_A_STEPS = [
+  '1. הודינו שהיינו חסרי אונים בנוגע להשפעות של החיים עם אלכוהוליזם (או חוסר תפקוד) ושחיינו הפכו בלתי ניתנים לניהול.',
+  '2. הגענו לאמונה שכוח גדול מאיתנו יכול להביא לנו בהירות.',
+  '3. קיבלנו החלטה לתרגל אהבה-עצמית ולבטוח בכוח עליון לפי הבנתנו.',
+  '4. ערכנו רשימת ממצאים (inventory) מעמיקה ונטולת האשמה של הורינו כי, במהות, הפכנו להיות הם.',
+  '5. הודינו בפני הכוח העליון שלנו, עצמנו ואדם אחר מה היה טבעה המדויק של הנטישה שחווינו בילדות.',
+  '6. היינו נכונים לחלוטין להתחיל בתהליך הריפוי עם העזרה של הכוח העליון שלנו.',
+  '7. ביקשנו בענווה מהכוח העליון שלנו לעזור לנו בתהליך הריפוי שלנו.',
+  '8. הגענו לנכונות לפתוח את עצמנו לקבל את האהבה ללא תנאי של הכוח העליון שלנו.',
+  '9. היינו נכונים לקבל את אהבתנו-עצמנו ללא תנאי, בהביננו שהורינו לא יכלו לאהוב אותנו עד שיאהבו את עצמם.',
+  '10. המשכנו לקחת אחריות אישית ולאהוב ולקבל את עצמנו ללא תנאי.',
+  '11. המשכנו לחפש דרך תפילה ומדיטציה לשפר את הקשר המודע שלנו עם אלוהים כפי שאנו מבינים אותו.',
+  '12. משחווינו התעוררות רוחנית כתוצאה מצעדים אלה, אנו ממשיכים לאהוב את עצמנו ולתרגל עקרונות אלה בכל עניינינו.'
+];
+const LAUNDRY_LIST = [
+  '1. נהיינו אנשים מבודדים ומפוחדים מאנשים ומדמויות סמכות.',
+  '2. הפכנו למבקשי אישור ואיבדנו את זהותנו בתהליך.',
+  '3. אנחנו מפוחדים מאנשים כועסים ומכל ביקורת אישית.',
+  '4. או שהפכנו לאלכוהוליסטים, או שנישאנו לאחד, או שניהם – או שמצאנו אישיות כפייתית אחרת.',
+  '5. אנו חיים את החיים מנקודת מבט של קורבן ונמשכים לחולשה בקשרי האהבה והחברות שלנו.',
+  '6. יש לנו חוש אחריות מפותח מדי וקל לנו יותר לדאוג לאחרים מאשר לעצמנו.',
+  '7. אנחנו מרגישים אשמה כשאנחנו עומדים על שלנו במקום לוותר לאחרים.',
+  '8. הפכנו למכורים לריגושים.',
+  '9. אנו מבלבלים בין אהבה לרחמים ונוטים "לאהוב" אנשים שאנו יכולים לרחם עליהם ולהציל אותם.',
+  '10. "החנקנו" את רגשותינו מילדותנו הטראומטית ואיבדנו את היכולת להרגיש או לבטא אותם.',
+  '11. אנו שופטים את עצמנו בחומרה ויש לנו הערכה עצמית נמוכה מאוד.',
+  '12. אנו אישיויות תלותיות שמפחדות מנטישה ונעשה הכל כדי להחזיק בקשר.',
+  '13. אלכוהוליזם הוא מחלה משפחתית, והפכנו לפרה-אלכוהוליסטים שלקחו על עצמם את מאפייני המחלה.',
+  '14. פרה-אלכוהוליסטים הם מגיבים ולא יוזמים.'
+];
+const PROMISES_12 = [
+  '1. אנו נגלה את הזהות האמיתית שלנו הודות לכך שנאהב ונקבל את עצמנו.',
+  '2. ההערכה העצמית שלנו תגדל תוך שנעניק לעצמנו אישורים וחיזוקים על בסיס יומיומי.',
+  '3. פחד מדמויות סמכות והצורך לרצות אנשים יעזבו אותנו.',
+  '4. היכולת שלנו לחלוק אינטימיות תגדל בתוכנו.',
+  '5. ההבנה וההתמודדות עם אתגרי הנטישה שלנו תוביל לכך שנימשך למעלות של אחרים ונהיה סובלניים יותר לחולשות שלהם.',
+  '6. אנו נהנה מתחושת יציבות, שלווה וביטחון כלכלי.',
+  '7. נלמד כיצד לשחק וליהנות מחיינו.',
+  '8. נבחר לאהוב אנשים שיכולים לאהוב ולהיות אחראיים על עצמם.',
+  '9. יהיה לנו קל יותר להציב גבולות בריאים.',
+  '10. פחד מכישלון ומהצלחה יעזבו אותנו ואינטואיטיבית נעשה בחירות בריאות יותר.',
+  '11. עם העזרה של קבוצת התמיכה שלנו ב-ACA, אנו נשחרר לאט את ההתנהגויות הבלתי מתפקדות שלנו.',
+  '12. בהדרגה, עם עזרת הכוח העליון שלנו, אנו נלמד לצפות לטוב ביותר ולקבל את הטוב ביותר.'
+];
+
+/* ======================== ZERO-COST CLIENT-SIDE BOOK-TO-SLIDES ENGINE (₪0 FOREVER) ======================== */
+let LIVE_BOOK_PDF = null;        // PDF.js document in RAM only (never uploaded or stored permanently)
+let LIVE_BOOK_NAME = '';
+let LIVE_BOOK_TOTAL_PAGES = 0;
+let LIVE_BOOK_SLIDES = [];       // Generated 16:9 slides spliced into Stage 5 of presentation
+let LIVE_BOOK_LAST_RANGE = { from: 15, to: 20 };
+let LIVE_BOOK_FLIP_HE = false;   // Optional manual RTL character-order flip for unusual Hebrew PDFs
+let LIVE_BOOK_RAW_PAGES = [];    // [{ pageNum, text }] for instant flip / re-chunk
+
+function loadExternalScriptOnce(src, globalCheck) {
+  return new Promise((resolve, reject) => {
+    if (globalCheck()) return resolve();
+    const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+    if (existing) {
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', reject);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.dataset.lazySrc = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Failed to load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensurePdfJs() {
+  await loadExternalScriptOnce(
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    () => Boolean(window.pdfjsLib)
+  );
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return window.pdfjsLib;
+}
+
+async function ensureMammoth() {
+  await loadExternalScriptOnce(
+    'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js',
+    () => Boolean(window.mammoth)
+  );
+  return window.mammoth;
+}
+
+/** Detect visually-reversed Hebrew PDF text and normalize to logical RTL reading order */
+function reverseHebrewTokensInLine(line) {
+  return line
+    .split(/\s+/)
+    .reverse()
+    .map(tok => (/[\u0590-\u05FF]/.test(tok) ? [...tok].reverse().join('') : tok))
+    .join(' ');
+}
+
+function scoreLogicalHebrew(text) {
+  const words = text.replace(/[^\u0590-\u05FF\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const commonNormal = new Set(['של','את','על','לא','עם','אני','הוא','היא','אנו','שלנו','הורה','אוהב','הילד','רגש','כדי','אבל','גם','זה','מה','כאשר','בתוך','לעצמנו','חיים']);
+  const commonRev = new Set(['לש','תא','לע','אל','םע','ינא','אוה','איה','ונא','ונלש','הרוה','בהוא','דליה','שגר','ידכ','לבא','םג','הז','המ','רשאכ','ךותב','ונמצעל','םייח']);
+  let normal = 0, rev = 0;
+  for (const w of words) {
+    if (commonNormal.has(w)) normal += 3;
+    if (commonRev.has(w)) rev += 3;
+    if (w.length >= 2) {
+      if (/[ךםןףץ]$/.test(w)) normal += 2;
+      if (/^[ךםןףץ]/.test(w)) rev += 3;
+    }
+  }
+  return { normal, rev };
+}
+
+function normalizeHebrewPdfText(text, forceFlip = false) {
+  const { normal, rev } = scoreLogicalHebrew(text);
+  const shouldFlip = forceFlip ? (normal >= rev) : (rev > normal + 2);
+  if (!shouldFlip) return text;
+  return text.split('\n').map(l => reverseHebrewTokensInLine(l)).join('\n');
+}
+
+async function extractPdfPageText(pdfDoc, pageNum) {
+  const page = await pdfDoc.getPage(pageNum);
+  const tc = await page.getTextContent();
+  const rows = new Map();
+  for (const it of tc.items) {
+    if (!it.str || !it.str.trim()) continue;
+    const y = Math.round(it.transform[5] / 5) * 5;
+    const x = it.transform[4];
+    if (!rows.has(y)) rows.set(y, []);
+    rows.get(y).push({ x, str: it.str });
+  }
+  const sortedYs = [...rows.keys()].sort((a, b) => b - a);
+  const lines = sortedYs.map(y => {
+    const items = rows.get(y).sort((a, b) => b.x - a.x); // Right-to-left for Hebrew
+    return items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+  }).filter(Boolean);
+  return lines.join('\n');
+}
+
+/** Split raw book text cleanly into 16:9 Zoom-readable slides (3–4 calm lines per slide) */
+function chunkTextIntoBookSlides(pageEntries, bookLabel) {
+  const slides = [];
+  const MAX_LINE_CHARS = 165;
+  const LINES_PER_SLIDE = 4;
+
+  for (const entry of pageEntries) {
+    const raw = normalizeHebrewPdfText(entry.text || '', LIVE_BOOK_FLIP_HE)
+      .replace(/\r/g, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!raw) continue;
+
+    // Rejoin broken PDF line-wraps into sentences, preserving paragraph breaks
+    const paragraphs = raw.split(/\n\s*\n/).map(p => p.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const sentences = [];
+    for (const para of paragraphs) {
+      const parts = para.split(/(?<=[.?!׃:;])\s+/).filter(Boolean);
+      let buf = '';
+      for (const part of parts) {
+        if (!buf) {
+          buf = part;
+        } else if ((buf + ' ' + part).length <= MAX_LINE_CHARS) {
+          buf += ' ' + part;
+        } else {
+          sentences.push(buf);
+          buf = part;
+        }
+      }
+      if (buf) sentences.push(buf);
+    }
+
+    // If any single sentence is still super long, wrap softly on words
+    const cleanLines = [];
+    for (const s of sentences) {
+      if (s.length <= MAX_LINE_CHARS + 45) {
+        cleanLines.push(s);
+      } else {
+        const words = s.split(/\s+/);
+        let cur = '';
+        for (const w of words) {
+          if ((cur + ' ' + w).length > MAX_LINE_CHARS && cur) { cleanLines.push(cur.trim()); cur = w; }
+          else cur += (cur ? ' ' : '') + w;
+        }
+        if (cur.trim()) cleanLines.push(cur.trim());
+      }
+    }
+
+    const totalParts = Math.max(1, Math.ceil(cleanLines.length / LINES_PER_SLIDE));
+    for (let p = 0; p < cleanLines.length; p += LINES_PER_SLIDE) {
+      const partIdx = Math.floor(p / LINES_PER_SLIDE) + 1;
+      const pageTag = entry.pageNum
+        ? `עמוד ${entry.pageNum}${LIVE_BOOK_TOTAL_PAGES ? ' מתוך ' + LIVE_BOOK_TOTAL_PAGES : ''}${totalParts > 1 ? ` · חלק ${partIdx}/${totalParts}` : ''}`
+        : `חלק ${slides.length + 1}`;
+      slides.push({
+        kicker: `📖 קריאה משותפת · ${pageTag}`,
+        title: `${bookLabel || 'המדריך להורה האוהב'}${entry.pageNum ? ' · עמוד ' + entry.pageNum : ''}`,
+        timerSec: 300,
+        timerLabel: 'מקריא/ה (5 דק׳)',
+        isBookReading: true,
+        bookPage: entry.pageNum || null,
+        lines: cleanLines.slice(p, p + LINES_PER_SLIDE)
+      });
+    }
+  }
+  return slides;
+}
+
+function guessBookmarkPageNum() {
+  const m = (STATE.bookBookmark || '').match(/(\d{1,3})/);
+  return m ? Math.max(1, parseInt(m[1], 10)) : 15;
+}
+
+async function handleMeetingBookFile(ev) {
+  const f = ev.target.files?.[0];
+  if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  LIVE_BOOK_NAME = f.name.replace(/\.[^.]+$/, '');
+  LIVE_BOOK_PDF = null;
+  LIVE_BOOK_TOTAL_PAGES = 0;
+
+  try {
+    if (ext === 'pdf') {
+      const frame = document.getElementById('meetingPdfFrame');
+      if (frame) { frame.src = URL.createObjectURL(f); frame.style.display = 'block'; }
+      toast('⏳ טוען את הספר בדפדפן (מקומי לחלוטין, ₪0)…');
+      const pdfjs = await ensurePdfJs();
+      const buf = await f.arrayBuffer();
+      LIVE_BOOK_PDF = await pdfjs.getDocument({ data: buf }).promise;
+      LIVE_BOOK_TOTAL_PAGES = LIVE_BOOK_PDF.numPages;
+      const startP = Math.min(guessBookmarkPageNum(), LIVE_BOOK_TOTAL_PAGES);
+      const endP = Math.min(startP + 4, LIVE_BOOK_TOTAL_PAGES);
+      LIVE_BOOK_LAST_RANGE = { from: startP, to: endP };
+      renderMeeting();
+      toast(`📖 נטען מקומית: ${LIVE_BOOK_NAME} (${LIVE_BOOK_TOTAL_PAGES} עמודים) — בחרי עמודים ולחצי להמרה למצגת!`);
+    } else if (ext === 'docx') {
+      toast('⏳ קורא קובץ Word (.docx) מקומית בדפדפן (₪0)…');
+      const mammoth = await ensureMammoth();
+      const buf = await f.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      const text = (res.value || '').trim();
+      if (!text) { toast('לא נמצא טקסט בקובץ Word'); return; }
+      LIVE_BOOK_RAW_PAGES = [{ pageNum: null, text }];
+      LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+      renderMeeting();
+      toast(`✨ נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מ־${f.name}! לחצי להפעלת המצגת והמעקב.`);
+    } else {
+      const text = (await f.text()).replace(/<[^>]+>/g, ' ').trim();
+      if (!text) { toast('הקובץ ריק'); return; }
+      LIVE_BOOK_RAW_PAGES = [{ pageNum: null, text }];
+      LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+      renderMeeting();
+      toast(`✨ נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מ־${f.name}!`);
+    }
+  } catch (err) {
+    toast('שגיאה בקריאת הקובץ: ' + (err?.message || err));
+  }
+}
+
+async function convertLoadedPdfPagesToSlides(openNow = true, customFrom = null, customTo = null) {
+  if (!LIVE_BOOK_PDF) {
+    toast('טעני קודם קובץ PDF, Word או הדביקי טקסט מהספר');
+    return;
+  }
+  const fromEl = document.getElementById('bookPageFrom');
+  const toEl = document.getElementById('bookPageTo');
+  const from = Math.max(1, Math.min(LIVE_BOOK_TOTAL_PAGES, customFrom ?? (parseInt(fromEl?.value, 10) || LIVE_BOOK_LAST_RANGE.from)));
+  const to = Math.max(from, Math.min(LIVE_BOOK_TOTAL_PAGES, customTo ?? (parseInt(toEl?.value, 10) || from + 4)));
+  if (to - from > 25) {
+    toast('לנוחות הפגישה מומלץ להמיר עד 25 עמודים בכל פעם (אפשר לטעון +5 עמודים נוספים בלחיצה מתוך המצגת)');
+    return;
+  }
+  LIVE_BOOK_LAST_RANGE = { from, to };
+  toast(`⏳ מחלץ טקסט עברי מעמודים ${from}–${to} בדפדפן (₪0)…`);
+  try {
+    const pages = [];
+    for (let p = from; p <= to; p++) {
+      const txt = await extractPdfPageText(LIVE_BOOK_PDF, p);
+      if (txt.trim()) pages.push({ pageNum: p, text: txt });
+    }
+    if (!pages.length) {
+      toast('העמודים שנבחרו נראים סרוקים כתמונה (ללא שכבת טקסט). נסי עמוד אחר או הדביקי טקסט מ־Google Docs / Word.');
+      return;
+    }
+    LIVE_BOOK_RAW_PAGES = pages;
+    LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(pages, LIVE_BOOK_NAME || 'המדריך להורה האוהב');
+    STATE.bookBookmark = `עמוד ${from} · ${LIVE_BOOK_NAME || 'המדריך להורה האוהב'}`;
+    saveState();
+    renderMeeting();
+    renderConverterStatus();
+    toast(`🎬 נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה (עמודים ${from}–${to}) — מוכן למעקב חי אחרי הדובר!`);
+    if (openNow) openPresentation(7); // Jump straight to first book slide inside Thursday deck!
+  } catch (err) {
+    toast('שגיאה בחילוץ עמודי ה־PDF: ' + (err?.message || err));
+  }
+}
+
+async function loadNextBookPagesInPres() {
+  if (!LIVE_BOOK_PDF) return;
+  const nextFrom = Math.min(LIVE_BOOK_TOTAL_PAGES, LIVE_BOOK_LAST_RANGE.to + 1);
+  if (nextFrom > LIVE_BOOK_TOTAL_PAGES) { toast('הגענו לסוף הספר! 💛'); return; }
+  const nextTo = Math.min(LIVE_BOOK_TOTAL_PAGES, nextFrom + 4);
+  await convertLoadedPdfPagesToSlides(true, nextFrom, nextTo);
+}
+
+function flipHebrewBookOrder() {
+  LIVE_BOOK_FLIP_HE = !LIVE_BOOK_FLIP_HE;
+  if (LIVE_BOOK_RAW_PAGES.length) {
+    LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME || 'המדריך להורה האוהב');
+    renderMeeting();
+    if (document.getElementById('presOverlay')?.classList.contains('open')) renderPresentationSlide();
+    toast('⇄ סדר האותיות בעברית הוחלף בכל שקופיות הספר');
+  }
+}
+
+function convertPastedBookTextToSlides(openNow = true) {
+  const ta = document.getElementById('meetingBookPasteBox');
+  const txt = (ta?.value || '').trim();
+  if (!txt) { toast('הדביקי קודם טקסט מפרק הספר או מ־Google Docs'); return; }
+  LIVE_BOOK_NAME = 'קריאה משותפת · המדריך להורה האוהב';
+  LIVE_BOOK_RAW_PAGES = [{ pageNum: guessBookmarkPageNum(), text: txt }];
+  LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+  renderMeeting();
+  renderConverterStatus();
+  toast(`🎬 נוצרו ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מהטקסט שהודבק!`);
+  if (openNow) openPresentation(7);
+}
+
+async function openMeetingDriveBookLink() {
+  const inp = document.getElementById('meetingDriveBookInp');
+  const url = (inp?.value || '').trim();
+  if (!url) { toast('הדביקי קישור לקובץ ב־Google Drive או Google Docs'); return; }
+  STATE.driveFolderUrl = url; saveState();
+
+  const docMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+  const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  const frame = document.getElementById('meetingPdfFrame');
+
+  if (docMatch) {
+    const docId = docMatch[1];
+    if (frame) { frame.src = `https://docs.google.com/document/d/${docId}/preview`; frame.style.display = 'block'; }
+    toast('⏳ מנסה לייבא טקסט ישירות מ־Google Docs (₪0)…');
+    try {
+      const resp = await fetch(`https://docs.google.com/document/d/${docId}/export?format=txt`);
+      if (resp.ok) {
+        const txt = (await resp.text()).trim();
+        if (txt && txt.length > 30) {
+          LIVE_BOOK_NAME = 'Google Docs · המדריך להורה האוהב';
+          LIVE_BOOK_RAW_PAGES = [{ pageNum: null, text: txt }];
+          LIVE_BOOK_SLIDES = chunkTextIntoBookSlides(LIVE_BOOK_RAW_PAGES, LIVE_BOOK_NAME);
+          renderMeeting();
+          toast(`✨ המסמך יובא מ־Google Docs והפך ל־${LIVE_BOOK_SLIDES.length} שקופיות קריאה!`);
+          return;
+        }
+      }
+    } catch {}
+    toast('☁️ המסמך נפתח בתצוגת Drive! להפיכה לשקופיות מעקב: העתיקי את פרק היום והדביקי בתיבת ההדבקה למטה (או הורידי כ־DOCX/PDF).');
+  } else if (fileMatch) {
+    const fid = fileMatch[1];
+    if (frame) { frame.src = `https://drive.google.com/file/d/${fid}/preview`; frame.style.display = 'block'; }
+    toast('☁️ הספר נפתח מ־Google Drive! להפיכה אוטומטית לשקופיות עם מעקב דובר — טעני עותק PDF/DOCX מקומי או הדביקי את הפרק למטה.');
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+function clearLiveBookSlides() {
+  LIVE_BOOK_SLIDES = []; LIVE_BOOK_RAW_PAGES = []; LIVE_BOOK_PDF = null; LIVE_BOOK_TOTAL_PAGES = 0;
+  renderMeeting(); renderConverterStatus();
+  toast('שקופיות הספר נוקו מהזיכרון');
+}
+
+/* ======================== BUILD AUTOMATIC PRESENTATION DECK ======================== */
+function buildDefaultThursdayDeck() {
+  const isTony = STATE.alternateMode === 'tonyA';
+  return {
+    title: 'פורמט פגישת ACA – מדריך להורה האוהב · חמישי 19:00',
+    payboxUrl: STATE.payboxUrl,
+    driveFolderUrl: STATE.driveFolderUrl || '',
+    slides: [
+      {
+        kicker: 'שקופית 1 · פתיחה ותפילת השלווה',
+        title: 'ברוכים הבאים לפגישת ACA · מדריך להורה האוהב',
+        audio: 'audio/01-serenity-prayer.mp3',
+        timerSec: 30, timerLabel: 'רגע של שקט',
+        lines: [
+          'שלום, שמי _________ ואני ילד/ה בוגר/ת והמנחה של הפגישה.',
+          'בבקשה הצטרפו אליי לרגע של שקט, ולאחריו נאמר את תפילת השלווה:',
+          '״אלי תן בי את השלווה לקבל את הדברים שאין ביכולתי לשנותם,',
+          'האומץ לשנות את אשר ביכולתי,',
+          'והתבונה להבחין בין השניים.״'
+        ]
+      },
+      {
+        kicker: 'שקופית 2 · מוגנות ומהות ACA',
+        title: 'יוצרים יחד מרחב בטוח ומחבר',
+        lines: [
+          'תוך שמירה על המוגנות, אם תוכלו לתת שירות ולפתוח מצלמה אפילו לזמן קצר — כדי שנוכל להכיר ולברך אתכם.',
+          'נבקשכם לכבות מיקרופון כשאינכם משתפים או מקריאים.',
+          'ב־ACA אנו נפגשים לשתף בחוויות שהיו לנו כילדים שגדלו בבתים לא מתפקדים, וכיצד החוויות הללו משפיעות עלינו כיום.'
+        ]
+      },
+      {
+        kicker: 'שקופית 3 · שירות קריאה (1–6)',
+        title: '12 המסורות של ACA (חלק א׳)',
+        lines: TRADITIONS_12.slice(0, 6)
+      },
+      {
+        kicker: 'שקופית 4 · שירות קריאה (7–12)',
+        title: '12 המסורות של ACA (חלק ב׳)',
+        lines: TRADITIONS_12.slice(6, 12)
+      },
+      {
+        kicker: 'שקופית 5 · לסירוגין בכל שבוע (חלק א׳)',
+        title: isTony ? '12 הצעדים של טוני A (1–6)' : 'רשימת המאפיינים – הבעיה (1–7)',
+        lines: isTony ? TONY_A_STEPS.slice(0, 6) : LAUNDRY_LIST.slice(0, 7)
+      },
+      {
+        kicker: 'שקופית 6 · לסירוגין בכל שבוע (חלק ב׳)',
+        title: isTony ? '12 הצעדים של טוני A (7–12)' : 'רשימת המאפיינים – הבעיה (8–14)',
+        lines: isTony ? TONY_A_STEPS.slice(6, 12) : LAUNDRY_LIST.slice(7, 14)
+      },
+      {
+        kicker: 'שקופית 7 · קריאה בספר (15 דק׳ · 3×5)',
+        title: 'קריאה בספר «המדריך להורה האוהב»',
+        timerSec: 300, timerLabel: 'מקריא/ה (5 דק׳)',
+        isBookIntro: true,
+        lines: [
+          'נקרא מתוך הספר «המדריך להורה האוהב» למשך 15 דקות (3 מקריאים × 5 דקות לכל אחד).',
+          'אין צורך להציג את עצמכם לפני ההקראה.',
+          '🔖 סימנייה פעילה: ' + STATE.bookBookmark,
+          LIVE_BOOK_SLIDES.length
+            ? `📖 טעונות ${LIVE_BOOK_SLIDES.length} שקופיות קריאה מהספר — עברו שמאלה (←) והפעילו «🎙️ מעקב» כדי שיעקוב אחרי כל דובר.`
+            : 'מי רוצה לתת שירות ולקרוא? ומי מוכן/ה למדוד זמן?'
+        ]
+      },
+      ...LIVE_BOOK_SLIDES,
+      {
+        kicker: 'שקופית 8 · גבולות המוגנות לפני שיתופים',
+        title: 'חלק השיתופים · שומר/ת זמן רוחני/ת (3 דקות)',
+        audio: 'audio/02-safety-boundaries.mp3',
+        isSharing: true,
+        timerSec: 180, timerLabel: 'טיימר שיתוף (3 דק׳)',
+        lines: [
+          'ציינו שסיימתם באמירה «תודה על ההקשבה» או «אני מסיימ/ת».',
+          'שמרו על מיקרופון כבוי · השתמשו בשפת «אני, אותי, לי».',
+          'אפס דיבור צולב — לא מגיבים לשיתופים של אחרים (גם לא דרך כפתורי התגובה של הזום).',
+          'מקשיבים בלי ביקורת ובלי עצות · כל מה שנשמע בפגישה — נשאר בפגישה.'
+        ]
+      },
+      {
+        kicker: 'שקופית 9 · מסורת 7 והודעות',
+        title: 'תם זמן השיתופים · מסורת 7 והודעות ACA',
+        audio: 'audio/04-tradition-7.mp3',
+        qrUrl: STATE.payboxUrl,
+        lines: [
+          '״כל קבוצת ACA חייבת לתמוך בעצמה לחלוטין ולסרב לתרומות מבחוץ.״',
+          'תרומה מומלצת: 5 ₪ לכל חבר/ה לפגישת זום (חדשים בפגישה הראשונה פטורים).',
+          'האם הייתה הפרה של המסורות בפגישה? האם יש הודעות ACA?'
+        ]
+      },
+      {
+        kicker: 'שקופית 10 · פופקורן וסיום',
+        title: 'הבטחות ACA בשיטת הפופקורן (לחצו לסימון ✓)',
+        popcorn: true,
+        lines: PROMISES_12
+      },
+      {
+        kicker: 'שקופית 11 · סיום הפגישה · תפילת השלווה',
+        title: 'נסיים יחד בתפילת השלווה (מוזמנים לפתוח מיקרופונים)',
+        audio: 'audio/01-serenity-prayer.mp3',
+        serenityHero: true,
+        lines: [
+          '״אלי תן בי את השלווה',
+          'לקבל את הדברים שאין ביכולתי לשנותם,',
+          'האומץ לשנות את אשר ביכולתי,',
+          'והתבונה להבחין בין השניים.״',
+          'תודה לכל נותני השירות הערב — המקריאים, מודדי הזמנים, אחראי/ת המוגנות והמנחה. המשיכו לבוא. זה עובד! 💛'
+        ]
+      }
+    ]
+  };
+}
+
+function getActiveDeck() { return STATE.customDeck || buildDefaultThursdayDeck(); }
+
+/* ======================== AUTO-CONVERTER FROM ANY FORMAT TEXT ======================== */
+function parseRawFormatToDeck(title, rawText) {
+  const blocks = rawText.split(/\n\s*---\s*\n|\n{2,}/).map(b => b.trim()).filter(Boolean);
+  const slides = blocks.map((blk, i) => {
+    const rawLines = blk.split('\n').map(l => l.trim()).filter(Boolean);
+    const heading = rawLines[0] || `שקופית ${i + 1}`;
+    const bodyLines = rawLines.length > 1 ? rawLines.slice(1) : [heading];
+    let timerSec = 0, timerLabel = '';
+    if (/15\s*דקות|5\s*דקות/.test(blk)) { timerSec = 300; timerLabel = 'טיימר קריאה (5 דק׳)'; }
+    else if (/3\s*דקות|שיתופים/.test(blk)) { timerSec = 180; timerLabel = 'טיימר שיתוף (3 דק׳)'; }
+    else if (/רגע של שקט/.test(blk)) { timerSec = 30; timerLabel = 'רגע של שקט'; }
+    return {
+      kicker: `שקופית ${i + 1} מתוך ${blocks.length}`,
+      title: heading.slice(0, 72),
+      lines: bodyLines,
+      timerSec: timerSec || undefined,
+      timerLabel: timerLabel || undefined,
+      popcorn: /פופקורן|הבטחות/.test(blk)
+    };
+  });
+  return { title: title || 'מצגת פגישה', payboxUrl: STATE.payboxUrl, driveFolderUrl: STATE.driveFolderUrl || '', slides };
+}
+
+function convertCustomFormatToDeck(launchNow) {
+  const title = document.getElementById('convTitle').value.trim();
+  const txt = document.getElementById('convSource').value.trim();
+  if (!txt) { STATE.customDeck = null; saveState(); renderConverterStatus(); if (launchNow) openPresentation(0); return; }
+  STATE.customDeck = parseRawFormatToDeck(title, txt);
+  saveState();
+  renderConverterStatus();
+  updateShareLinkPreview();
+  toast(`הומר אוטומטית ל־${STATE.customDeck.slides.length} שקופיות מצגת! 🎬`);
+  if (launchNow) openPresentation(0);
+}
+
+function loadDefaultThursdayIntoConverter() {
+  STATE.customDeck = null; saveState();
+  const d = buildDefaultThursdayDeck();
+  document.getElementById('convTitle').value = d.title;
+  document.getElementById('convSource').value = d.slides.map(s => s.title + '\n' + s.lines.join('\n')).join('\n\n---\n\n');
+  renderConverterStatus(); updateShareLinkPreview();
+  toast('פורמט חמישי 19:00 נטען למחולל המצגות');
+}
+async function loadTxtIntoConverter(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  const title = f.name.replace(/\.[^.]+$/, '');
+  try {
+    let text = '';
+    if (ext === 'docx') {
+      toast('⏳ קורא קובץ Word (.docx) בדפדפן (₪0)…');
+      const mammoth = await ensureMammoth();
+      const res = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+      text = (res.value || '').trim();
+    } else if (ext === 'pdf') {
+      toast('⏳ מחלץ טקסט מ־PDF בדפדפן (₪0)…');
+      const pdfjs = await ensurePdfJs();
+      const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+      const limit = Math.min(doc.numPages, 15);
+      const chunks = [];
+      for (let p = 1; p <= limit; p++) {
+        const pt = normalizeHebrewPdfText(await extractPdfPageText(doc, p), LIVE_BOOK_FLIP_HE);
+        if (pt.trim()) chunks.push(`עמוד ${p}\n${pt}`);
+      }
+      text = chunks.join('\n\n---\n\n');
+      if (doc.numPages > 15) toast(`חולצו 15 העמודים הראשונים (מתוך ${doc.numPages}). לספר שלם עדיף לטעון בתחנה 5 «קריאה בספר» ולבחור טווח עמודים.`);
+    } else {
+      text = await f.text();
+    }
+    document.getElementById('convSource').value = text;
+    document.getElementById('convTitle').value = title;
+    convertCustomFormatToDeck(false);
+  } catch (err) {
+    toast('שגיאה בטעינת הקובץ: ' + (err?.message || err));
+  }
+}
+function renderConverterStatus() {
+  const deck = getActiveDeck();
+  document.getElementById('deckCountLabel').textContent = deck.slides.length;
+  document.getElementById('deckMiniList').innerHTML = deck.slides.map((s, i) =>
+    `<button class="btn sm" onclick="openPresentation(${i})">${i+1}. ${s.title.slice(0,22)}</button>`
+  ).join('');
+}
+
+/* ======================== SHAREABLE LINK (#deck=...) ======================== */
+function encodeDeckToHash(deck) {
+  const json = JSON.stringify(deck);
+  const bytes = new TextEncoder().encode(json);
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeDeckFromHash(str) {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function buildShareUrl() {
+  const deck = getActiveDeck();
+  const base = window.location.href.split('#')[0].split('?')[0];
+  return `${base}?present=1#deck=${encodeDeckToHash(deck)}`;
+}
+function updateShareLinkPreview() {
+  const el = document.getElementById('shareLinkBox');
+  if (el) el.value = buildShareUrl();
+}
+function copyShareLink() {
+  const url = buildShareUrl();
+  updateShareLinkPreview();
+  navigator.clipboard?.writeText(url).catch(()=>{});
+  toast('🔗 לינק השיתוף למצגת הועתק! מי שיפתח אותו יראה מיד את המצגת (ללא שרת).');
+}
+function shareLinkOnWhatsApp() {
+  const url = buildShareUrl();
+  const text = `🎬 מצגת פגישת ${getActiveDeck().title}:\n${url}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+/* ======================== 1-CLICK STANDALONE HTML5 EXPORTER ======================== */
+function exportStandaloneHtml5() {
+  const deck = getActiveDeck();
+  const safeDeckJson = JSON.stringify(deck).replace(/<\/script/gi, '<\\/script');
+  const html = `<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${deck.title} · מצגת HTML5</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font-family:'Heebo',system-ui,sans-serif;background:radial-gradient(circle at top right,#1f443a,#122822 60%,#0c1b17);color:#f7f3eb;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 22px;background:transparent}
+.bar{height:2px;background:rgba(255,255,255,.08)}.fill{height:100%;background:rgba(229,196,115,.85);transition:.3s}
+main{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:8px 56px 18px;overflow:hidden}
+.slide{width:min(92vw,calc((100vh - 70px)*16/9));height:min(calc(100vh - 70px),calc(92vw*9/16));background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:26px;padding:clamp(22px,3.2vh,40px) clamp(28px,3.6vw,52px);box-shadow:0 32px 90px rgba(0,0,0,.42);display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.kicker{font-size:clamp(12px,1.5vh,14px);font-weight:700;color:rgba(229,196,115,.9);margin-bottom:8px;flex-shrink:0}
+h1{margin:0 0 14px;font-size:clamp(24px,4vh,42px);line-height:1.18;flex-shrink:0}
+.bwrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;width:100%}
+.line{padding:clamp(9px,1.5vh,15px) 18px;border-radius:12px;margin:4px 0;background:transparent;border-right:3px solid transparent;color:rgba(247,243,235,.74);font-size:clamp(17px,2.6vh,28px);line-height:1.48;cursor:pointer;transition:.2s}
+.line:hover{background:rgba(255,255,255,.05);color:#fff}
+.line.active{background:rgba(255,255,255,.11);border-right:3px solid #e5c473;color:#fff;font-weight:700}
+.line.past{opacity:.42}.line.done{opacity:.42;text-decoration:line-through}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .line{margin:0;font-size:clamp(14.5px,2.1vh,21px);padding:8px 13px;line-height:1.4}@media(max-width:760px){main{padding:8px 12px 44px}.slide{width:96vw;height:calc(100vh - 100px)}.g2{grid-template-columns:1fr}}
+.btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:rgba(247,243,235,.88);padding:5px 11px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(12,27,23,.32);backdrop-filter:blur(8px);color:rgba(255,255,255,.78);font-size:22px;display:grid;place-items:center;cursor:pointer;opacity:.45;transition:.2s}
+.nav:hover{opacity:1;background:rgba(255,255,255,.16);color:#fff}.nav.off{opacity:.14;pointer-events:none}
+.nav.prev{right:12px}.nav.next{left:12px}
+.timer{font-family:monospace;font-size:12.5px;font-weight:700;color:#a7f3d0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.28)}
+</style></head><body>
+<header><div style="display:flex;align-items:center;gap:10px"><strong style="font-size:13px;color:rgba(247,243,235,.86)">${deck.title}</strong><span id="cnt" style="font-size:11.5px;color:rgba(255,255,255,.5)"></span></div><div style="display:flex;gap:6px;align-items:center"><span id="tWrap" class="timer" style="display:none"><span>⏱</span><span id="tDig">03:00</span><button class="btn" style="padding:1px 6px;border:0;background:transparent" onclick="runT()">▶</button><button class="btn" style="padding:1px 5px;border:0;background:transparent" onclick="stopT()">■</button></span><button class="btn" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="מסך מלא">⛶</button></div></header>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<main><button class="nav prev" id="nPrev" onclick="go(-1)" aria-label="קודמת">›</button><div class="slide" id="card"></div><button class="nav next" id="nNext" onclick="go(1)" aria-label="הבאה">‹</button></main>
+<script>
+const DECK=${safeDeckJson};let idx=0,li=0,doneSet=new Set(),ti=null,rem=0;
+function stopT(){clearInterval(ti);ti=null}
+function runT(){stopT();const s=DECK.slides[idx];rem=s.timerSec||180;tick();ti=setInterval(()=>{rem--;tick();if(rem<=0)stopT()},1000)}
+function tick(){document.getElementById('tDig').textContent=String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0')}
+function render(){stopT();li=0;const s=DECK.slides[idx];document.getElementById('cnt').textContent=(idx+1)+' / '+DECK.slides.length;
+document.getElementById('fill').style.width=((idx+1)/DECK.slides.length*100)+'%';
+document.getElementById('nPrev').classList.toggle('off',idx===0);document.getElementById('nNext').classList.toggle('off',idx===DECK.slides.length-1);
+const tw=document.getElementById('tWrap');if(s.timerSec){tw.style.display='inline-flex';rem=s.timerSec;tick();}else tw.style.display='none';
+const qr=s.qrUrl?'<div style="margin-top:16px;text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent(s.qrUrl)+'" style="border-radius:10px;background:#fff;padding:6px"/></div>':'';
+const body=s.serenityHero?'<blockquote style="background:rgba(229,196,115,.14);border:1.5px solid rgba(229,196,115,.45);border-radius:20px;padding:24px;text-align:center;font-size:clamp(22px,3.5vh,38px);font-weight:800;line-height:1.55">״אלי תן בי את השלווה<br/>לקבל את הדברים שאין ביכולתי לשנותם,<br/>האומץ לשנות את אשר ביכולתי,<br/>והתבונה להבחין בין השניים.״</blockquote><div style="text-align:center;font-size:18px;margin-top:12px">תודה לכל נותני השירות הערב · <strong style="color:#e5c473">המשיכו לבוא. זה עובד! 💛</strong></div>':'<div class="'+(s.lines.length>=6?'g2':'')+'">'+s.lines.map((l,i)=>'<div class="line '+(i===0?'active':'')+(s.popcorn&&doneSet.has(i)?' done':'')+'" onclick="hit('+i+')">'+(s.popcorn&&doneSet.has(i)?'✓ ':'')+l+'</div>').join('')+'</div>';
+document.getElementById('card').innerHTML='<div class="kicker">'+(s.kicker||'')+'</div><h1>'+s.title+'</h1><div class="bwrap">'+body+qr+'</div>';}
+function hit(i){const s=DECK.slides[idx];if(s.popcorn){doneSet.has(i)?doneSet.delete(i):doneSet.add(i);render();return;}li=i;document.querySelectorAll('.line').forEach((e,k)=>{e.classList.toggle('active',k===i);e.classList.toggle('past',k<i);})}
+function go(d){const n=idx+d;if(n>=0&&n<DECK.slides.length){idx=n;render()}}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(1);else if(e.key==='ArrowRight')go(-1);else if(e.code==='Space'){e.preventDefault();const n=DECK.slides[idx].lines.length;hit((li+1)%n)}});
+render();
+<\/script></body></html>`;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'meeting-presentation-html5.html';
+  a.click();
+  toast('⬇ קובץ מצגת HTML5 עצמאי הורד! אפשר להעלות ל־Google Drive ולפתוח בדאבל-קליק.');
+}
+
+/* ======================== FULL-SCREEN PRESENTATION CONTROLLER ======================== */
+let presIdx = 0, presLineIdx = 0, presTimerInt = null, presRemaining = 0;
+
+function openPresentation(startIndex = 0) {
+  const deck = getActiveDeck();
+  presIdx = Math.max(0, Math.min(startIndex, deck.slides.length - 1));
+  document.getElementById('presOverlay').classList.add('open');
+  renderPresentationSlide();
+}
+function closePresentation() {
+  stopPresTimer();
+  stopVoiceFollow();
+  stopDemoAutoPace();
+  const au = document.getElementById('presAudio');
+  au.pause();
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  document.getElementById('presOverlay').classList.remove('open');
+}
+function togglePresFullscreen() {
+  const el = document.getElementById('presOverlay');
+  if (!document.fullscreenElement) {
+    (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{});
+  } else {
+    (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{});
+  }
+}
+document.addEventListener('fullscreenchange', () => {
+  const b = document.getElementById('presFsBtn');
+  if (b) b.textContent = document.fullscreenElement ? '🗗' : '⛶';
+});
+function stopPresTimer() { clearInterval(presTimerInt); presTimerInt = null; }
+function startPresTimerFromCurrent() {
+  const slide = getActiveDeck().slides[presIdx];
+  if (!slide?.timerSec) return;
+  stopPresTimer();
+  presRemaining = slide.timerSec;
+  const update = () => {
+    const pill = document.getElementById('presTimerPill');
+    document.getElementById('presTimerDigits').textContent =
+      `${String(Math.floor(presRemaining/60)).padStart(2,'0')}:${String(presRemaining%60).padStart(2,'0')}`;
+    pill.classList.remove('warn', 'done');
+    if (presRemaining <= 0) { pill.classList.add('done'); stopPresTimer(); gentleChime(); }
+    else if (presRemaining <= 30) pill.classList.add('warn');
+  };
+  update();
+  presTimerInt = setInterval(() => { presRemaining--; update(); }, 1000);
+}
+
+function renderPresentationSlide() {
+  stopPresTimer();
+  presLineIdx = 0;
+  const deck = getActiveDeck();
+  const s = deck.slides[presIdx];
+  document.getElementById('presDeckTitle').textContent = deck.title;
+  document.getElementById('presCounter').textContent = `${presIdx + 1} / ${deck.slides.length}`;
+  document.getElementById('presProgressFill').style.width = `${((presIdx + 1) / deck.slides.length) * 100}%`;
+  document.getElementById('presNavPrev')?.classList.toggle('disabled', presIdx === 0);
+  document.getElementById('presNavNext')?.classList.toggle('disabled', presIdx === deck.slides.length - 1);
+
+  const tPill = document.getElementById('presTimerPill');
+  if (s.timerSec) {
+    tPill.style.display = 'inline-flex';
+    tPill.classList.remove('warn', 'done');
+    tPill.title = s.timerLabel || 'טיימר';
+    document.getElementById('presTimerDigits').textContent =
+      `${String(Math.floor(s.timerSec/60)).padStart(2,'0')}:${String(s.timerSec%60).padStart(2,'0')}`;
+  } else { tPill.style.display = 'none'; }
+
+  const au = document.getElementById('presAudio');
+  const auWrap = document.getElementById('presAudioWrap');
+  if (s.audio) { auWrap.style.display = 'inline-flex'; au.src = s.audio; }
+  else { au.pause(); auWrap.style.display = 'none'; }
+  // Auto-save weekly bookmark page while advancing through book reading slides
+  if (s.isBookReading && s.bookPage) {
+    STATE.bookBookmark = `עמוד ${s.bookPage} · ${LIVE_BOOK_NAME || 'המדריך להורה האוהב'}`;
+    saveState();
+  }
+
+  // Auto-pause voice follower during Sharing slide (12-Step anonymity!)
+  if (s.isSharing && VOICE_FOLLOW_ON) {
+    stopVoiceFollow();
+    toast('🔒 האזנה אוטומטית כובתה בחלק השיתופים לשמירה על אנונימיות מלאה');
+  }
+
+  const qrHtml = s.qrUrl
+    ? `<div style="margin-top:18px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,0.08);padding:14px;border-radius:16px;">
+         <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(s.qrUrl)}" style="border-radius:10px;background:#fff;padding:5px;" width="130" height="130"/>
+         <div style="font-size:15px;">סריקה מהמסך לתרומת מסורת 7 (Paybox)<br/><a href="${s.qrUrl}" target="_blank" style="color:#e5c473;">${s.qrUrl}</a></div>
+       </div>` : '';
+
+  const nextSlide = deck.slides[presIdx + 1];
+  const isLastBookSlide = Boolean(s.isBookReading && (!nextSlide || !nextSlide.isBookReading));
+  const bookToolsHtml = s.isBookIntro
+    ? `<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+         <button class="pres-btn" onclick="closePresentation();openTab('meeting');STATE.stageIdx=4;saveState();renderMeeting()">📖 טען עמודי ספר למצגת (PDF / Word / דרייב)</button>
+         ${deck.driveFolderUrl ? `<a href="${deck.driveFolderUrl}" target="_blank" class="pres-btn" style="text-decoration:none;">☁️ פתח ב־Google Drive</a>` : ''}
+       </div>`
+    : s.isBookReading
+      ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;opacity:0.78;">
+           ${isLastBookSlide && LIVE_BOOK_PDF && LIVE_BOOK_LAST_RANGE.to < LIVE_BOOK_TOTAL_PAGES
+             ? `<button class="pres-btn" onclick="loadNextBookPagesInPres()">📖 טען +5 עמודים הבאים (${LIVE_BOOK_LAST_RANGE.to + 1}–${Math.min(LIVE_BOOK_TOTAL_PAGES, LIVE_BOOK_LAST_RANGE.to + 5)})</button>` : ''}
+           <button class="pres-btn" onclick="flipHebrewBookOrder()" title="אם האותיות ב-PDF יצאו הפוכות">⇄ הפוך עברית</button>
+         </div>`
+      : '';
+
+  const useGrid = !s.isBookReading && s.lines.length >= 6;
+  const denseGrid = !s.isBookReading && s.lines.length >= 10;
+  const bodyHtml = s.serenityHero
+    ? `<blockquote style="background:rgba(229,196,115,0.14);border:1.5px solid rgba(229,196,115,0.45);border-radius:20px;padding:clamp(18px,3vh,32px);margin:8px 0 18px;text-align:center;font-size:clamp(22px,3.6vh,40px);font-weight:800;line-height:1.55;color:#fff;">
+         ״אלי תן בי את השלווה<br/>
+         לקבל את הדברים שאין ביכולתי לשנותם,<br/>
+         האומץ לשנות את אשר ביכולתי,<br/>
+         והתבונה להבחין בין השניים.״
+       </blockquote>
+       <div style="text-align:center;font-size:clamp(16px,2.2vh,22px);color:rgba(247,243,235,0.92);line-height:1.7;">
+         תודה לכל נותני השירות הערב — המקריאים, מודדי הזמנים, אחראי/ת המוגנות והמנחה.<br/>
+         <strong style="color:#e5c473;font-size:clamp(20px,2.8vh,28px);">המשיכו לבוא. זה עובד! 💛</strong>
+       </div>`
+    : `<div id="presLines" class="${useGrid ? (denseGrid ? 'pres-grid-2 dense' : 'pres-grid-2') : ''}">${s.lines.map((l, i) => {
+        const done = s.popcorn && STATE.promisesRead.includes(i);
+        return `<div class="pres-line ${i===0?'active':''} ${done?'checked':''}" onclick="hitPresLine(${i})">${done?'✓ ':''}${l}</div>`;
+      }).join('')}</div>`;
+  applySpeedToAllAudio();
+
+  document.getElementById('presSlideCard').innerHTML = `
+    <div class="pres-kicker">${s.kicker || ''}</div>
+    <h2 class="pres-title">${s.title}</h2>
+    <div class="pres-body-wrap" id="presBodyWrap">${bodyHtml}${qrHtml}${bookToolsHtml}</div>`;
+  requestAnimationFrame(() => {
+    const card = document.getElementById('presSlideCard');
+    const wrap = document.getElementById('presBodyWrap');
+    if (card && wrap && card.scrollHeight > card.clientHeight + 6) {
+      const ratio = Math.max(0.84, (card.clientHeight - 16) / card.scrollHeight);
+      wrap.style.zoom = String(ratio);
+    }
+  });
+}
+
+function hitPresLine(i) {
+  const s = getActiveDeck().slides[presIdx];
+  if (s.popcorn) {
+    if (STATE.promisesRead.includes(i)) STATE.promisesRead = STATE.promisesRead.filter(x => x !== i);
+    else STATE.promisesRead.push(i);
+    saveState(); renderPresentationSlide(); return;
+  }
+  presLineIdx = i;
+  document.querySelectorAll('#presLines .pres-line').forEach((el, k) => {
+    el.classList.toggle('active', k === i);
+    el.classList.toggle('read-past', k < i);
+  });
+}
+function stepPres(delta) {
+  const deck = getActiveDeck();
+  const n = presIdx + delta;
+  if (n >= 0 && n < deck.slides.length) { presIdx = n; renderPresentationSlide(); }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('presOverlay').classList.contains('open')) return;
+  if (e.key === 'Escape') closePresentation();
+  else if (e.key === 'f' || e.key === 'F') togglePresFullscreen();
+  else if (e.key === 'ArrowLeft') stepPres(1);
+  else if (e.key === 'ArrowRight') stepPres(-1);
+  else if (e.code === 'Space') {
+    e.preventDefault();
+    const lines = getActiveDeck().slides[presIdx]?.lines || [];
+    if (lines.length) hitPresLine((presLineIdx + 1) % lines.length);
+  }
+});
+
+/* ======================== STANDARD MEETING CHAIR TAB ======================== */
+const STAGES = [
+  { id: 'opening', label: '1. פתיחה ותפילת השלווה' },
+  { id: 'welcome', label: '2. מוגנות ומהות ACA' },
+  { id: 'traditions', label: '3. 12 המסורות' },
+  { id: 'alternate', label: '4. טוני A / הבעיה' },
+  { id: 'reading', label: '5. קריאה בספר (3×5)' },
+  { id: 'sharing', label: '6. שיתופים (3 דק׳)' },
+  { id: 'tradition7', label: '7. מסורת 7 והודעות' },
+  { id: 'promises', label: '8. הבטחות וסיום' }
+];
+let timerInterval = null, timerRemaining = 0;
+function stopTimer() { clearInterval(timerInterval); timerInterval = null; }
+function startTimer(seconds, boxId, digitId, statusId, doneMsg) {
+  stopTimer(); timerRemaining = seconds;
+  const renderT = () => {
+    const dEl = document.getElementById(digitId); if (!dEl) return stopTimer();
+    dEl.textContent = `${String(Math.floor(timerRemaining/60)).padStart(2,'0')}:${String(timerRemaining%60).padStart(2,'0')}`;
+    const bEl = document.getElementById(boxId), stEl = document.getElementById(statusId);
+    bEl.classList.remove('warn', 'done');
+    if (timerRemaining <= 0) { bEl.classList.add('done'); if (stEl) stEl.textContent = doneMsg; stopTimer(); gentleChime(); }
+    else if (timerRemaining <= 30) { bEl.classList.add('warn'); if (stEl) stEl.textContent = 'נותרו פחות מ־30 שניות — סיום עדין ✨'; }
+    else if (stEl) stEl.textContent = 'הזמן רץ בנחת…';
+  };
+  renderT(); timerInterval = setInterval(() => { timerRemaining--; renderT(); }, 1000);
+}
+function gentleChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(432, ctx.currentTime);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 1.5);
+  } catch {}
+}
+
+function renderMeeting() {
+  stopTimer();
+  document.getElementById('meetingStepper').innerHTML = STAGES.map((st, idx) =>
+    `<button class="step-chip ${idx === STATE.stageIdx ? 'active' : idx < STATE.stageIdx ? 'done' : ''}" onclick="STATE.stageIdx=${idx};saveState();renderMeeting()">${st.label}</button>`
+  ).join('');
+  document.getElementById('prevStageBtn').disabled = STATE.stageIdx === 0;
+  document.getElementById('nextStageBtn').textContent = STATE.stageIdx === STAGES.length - 1 ? '✓ סיום פגישה ושמירת סימנייה' : 'תחנה הבאה ←';
+  const box = document.getElementById('meetingStage');
+  const id = STAGES[STATE.stageIdx].id;
+  if (id === 'opening') {
+    box.innerHTML = `<span class="pill">תחנה 1 · פתיחה</span><h2 style="margin:8px 0;">פורמט פגישת ACA – מדריך להורה האוהב · חמישי 19:00</h2>
+      <div class="audio-bar"><strong>🔊 הקראה קולית:</strong><audio controls src="audio/01-serenity-prayer.mp3"></audio><button class="speed-cycle-btn" onclick="cycleAudioSpeed()">1×</button></div>
+      <div class="timer-box" id="silenceBox"><div><strong>רגע של שקט (30 שנ׳)</strong><div id="silenceStatus" style="font-size:13px;color:var(--muted);"></div></div><div class="timer-digits" id="silenceDigits">00:30</div><button class="btn primary" onclick="startTimer(30,'silenceBox','silenceDigits','silenceStatus','אפשר לומר יחד את תפילת השלווה 🙏')">▶ התחל שקט</button></div>
+      <div class="reading-line active">״אלי תן בי את השלווה לקבל את הדברים שאין ביכולתי לשנותם,</div>
+      <div class="reading-line">האומץ לשנות את אשר ביכולתי,</div>
+      <div class="reading-line">והתבונה להבחין בין השניים.״</div>`;
+  } else if (id === 'welcome') {
+    box.innerHTML = `<span class="pill">תחנה 2 · מוגנות ומהות</span><h2 style="margin:8px 0;">פתיחת מצלמה ומהות ACA</h2>
+      <div class="reading-line active">תוך שמירה על המוגנות, אם תוכלו לפתוח מצלמה אפילו לזמן קצר כדי להכיר ולברך אתכם.</div>
+      <div class="reading-line">נבקשכם לכבות מיקרופון כשאינכם משתפים או מקריאים.</div>
+      <div class="reading-line">ב־ACA אנו נפגשים לשתף בחוויות שהיו לנו כילדים שגדלו בבתים לא מתפקדים, וכיצד החוויות הללו משפיעות עלינו כיום.</div>`;
+  } else if (id === 'traditions') {
+    box.innerHTML = `<span class="pill">תחנה 3 · 12 המסורות</span><h2 style="margin:8px 0;">מי מוכן לתת שירות ולקרוא את 12 המסורות?</h2>` + TRADITIONS_12.map((t,i)=>`<div class="reading-line ${i===0?'active':''}">${t}</div>`).join('');
+  } else if (id === 'alternate') {
+    const isTony = STATE.alternateMode === 'tonyA';
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><span class="pill">תחנה 4 · לסירוגין</span><h2 style="margin:6px 0;">${isTony ? '12 הצעדים של טוני A' : 'רשימת המאפיינים – הבעיה'}</h2></div><button class="btn sm warm" onclick="STATE.alternateMode=STATE.alternateMode==='tonyA'?'problem':'tonyA';saveState();renderMeeting()">⇄ החלף שבוע</button></div>` + (isTony?TONY_A_STEPS:LAUNDRY_LIST).map((t,i)=>`<div class="reading-line ${i===0?'active':''}">${t}</div>`).join('');
+  } else if (id === 'reading') {
+    const hasPdf = Boolean(LIVE_BOOK_PDF);
+    const hasSlides = LIVE_BOOK_SLIDES.length > 0;
+    const fromP = LIVE_BOOK_LAST_RANGE.from || guessBookmarkPageNum();
+    const toP = LIVE_BOOK_LAST_RANGE.to || (fromP + 4);
+    box.innerHTML = `<span class="pill">תחנה 5 · קריאה בספר (15 דק׳ · 3×5) · ₪0 בדפדפן</span><h2 style="margin:8px 0;">«המדריך להורה האוהב» — הפיכה למצגת עם מעקב חי אחרי הדובר</h2>
+      <div class="timer-box" id="readBox"><div><strong>מקריא/ה <span id="readerNum">${STATE.activeReader}</span> מתוך 3 (5 דקות)</strong><div id="readStatus" style="font-size:13px;color:var(--muted);"></div></div><div class="timer-digits" id="readDigits">05:00</div><div style="display:flex;gap:6px;"><button class="btn primary" onclick="startTimer(300,'readBox','readDigits','readStatus','תמו 5 הדקות — עוברים למקריא הבא 💛')">▶ 5 דק׳</button><button class="btn" onclick="STATE.activeReader=STATE.activeReader>=3?1:STATE.activeReader+1;saveState();renderMeeting()">מקריא הבא ←</button></div></div>
+
+      <div class="notice" style="background:var(--accent-soft);color:var(--ink);margin-bottom:12px;">
+        <strong>✨ איך הופכים את הספר למצגת שעוקבת אחרי כל מקריא (ללא שום עלות — ₪0):</strong><br/>
+        1. בחרי את קובץ הספר מהמחשב (<strong>PDF / Word .docx / TXT</strong>) או פתחי קישור מ־<strong>Google Drive / Docs</strong>.<br/>
+        2. בחרי טווח עמודים (או הדביקי פרק) ולחצי <strong>«הפוך למצגת עם מעקב דובר»</strong> — הספר מתפצל לשקופיות 16:9 גדולות וברורות בתוך המצגת.<br/>
+        3. בשיתוף מסך בזום לחצי <strong>«🎙️ מעקב»</strong> — המערכת מאזינה למקריא בדפדפן (בחינם), מאירה שורה־שורה ומעבירה שקופיות אוטומטית.
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <label class="fld">🔖 סימנייה שבועית (נשמרת אוטומטית מהמצגת):
+          <input type="text" value="${STATE.bookBookmark.replace(/"/g,'&quot;')}" oninput="STATE.bookBookmark=this.value;saveState();"/>
+        </label>
+        <div style="display:flex;align-items:flex-end;gap:8px;padding-bottom:10px;flex-wrap:wrap;">
+          <label class="btn primary" style="cursor:pointer;">
+            📂 העלה ספר (PDF / Word / TXT)
+            <input type="file" accept=".pdf,.docx,.txt,.md,.html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" onchange="handleMeetingBookFile(event)"/>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <input type="url" id="meetingDriveBookInp" value="${(STATE.driveFolderUrl || '').replace(/"/g,'&quot;')}" placeholder="☁️ או הדביקי קישור מ־Google Drive / Google Docs לספר «המדריך להורה האוהב»..." dir="ltr" style="flex:1;min-width:240px;" />
+        <button class="btn primary" onclick="openMeetingDriveBookLink()">☁️ טען מדרייב / דוקס</button>
+      </div>
+
+      ${hasPdf ? `
+      <div class="card" style="background:var(--soft);padding:14px 16px;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong>📄 נטען מקומית: ${LIVE_BOOK_NAME}</strong>
+            <span class="pill" style="margin-right:6px;">${LIVE_BOOK_TOTAL_PAGES} עמודים</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label style="font-size:13px;font-weight:700;">מעמוד <input id="bookPageFrom" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${fromP}" style="width:72px;padding:6px 8px;display:inline-block;"/></label>
+            <label style="font-size:13px;font-weight:700;">עד עמוד <input id="bookPageTo" type="number" min="1" max="${LIVE_BOOK_TOTAL_PAGES}" value="${toP}" style="width:72px;padding:6px 8px;display:inline-block;"/></label>
+            <button class="btn primary" onclick="convertLoadedPdfPagesToSlides(true)">🎬 הפוך עמודים אלה למצגת + מעקב דובר</button>
+          </div>
+        </div>
+      </div>` : ''}
+
+      ${hasSlides ? `
+      <div class="card" style="background:#eef7f3;border-color:rgba(44,94,80,0.3);padding:14px 16px;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <strong style="color:var(--accent);">✅ ${LIVE_BOOK_SLIDES.length} שקופיות קריאה משולבות במצגת הזום!</strong>
+            <div style="font-size:12.5px;color:var(--muted);">תצוגה מקדימה של שורה ראשונה: «${(LIVE_BOOK_SLIDES[0]?.lines?.[0] || '').slice(0,90)}…»</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn primary sm" onclick="openPresentation(7)">🎬 פתח במצגת (עם 🎙️ מעקב)</button>
+            <button class="btn sm" onclick="flipHebrewBookOrder()" title="אם אותיות העברית ב-PDF יצאו הפוכות">⇄ הפוך סדר אותיות</button>
+            <button class="btn sm" onclick="clearLiveBookSlides()">🗑️ נקה</button>
+          </div>
+        </div>
+      </div>` : ''}
+
+      <details style="margin-bottom:12px;border:1px solid var(--border);border-radius:14px;padding:10px 14px;background:#fff;">
+        <summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent);">📋 או הדביקי פרק ישירות מגוגל דוקס / וורד / קובץ והפכי לשקופיות קריאה</summary>
+        <textarea id="meetingBookPasteBox" rows="5" placeholder="הדביקי כאן את עמודי הקריאה של היום (למשל מתוך Google Docs או Word)..." style="margin-top:8px;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn primary sm" onclick="convertPastedBookTextToSlides(true)">🎬 הפוך טקסט זה לשקופיות ופתח מצגת</button>
+        </div>
+      </details>
+
+      <iframe id="meetingPdfFrame" class="pdf-frame" style="display:${hasPdf || STATE.driveFolderUrl ? 'block' : 'none'};"></iframe>`;
+  } else if (id === 'sharing') {
+    box.innerHTML = `<span class="pill warm">תחנה 6 · שיתופים</span><h2 style="margin:8px 0;">גבולות מוגנות + שומר/ת זמן רוחני/ת</h2>
+      <div class="audio-bar"><strong>🔊 הקראת גבולות המוגנות:</strong><audio controls src="audio/02-safety-boundaries.mp3"></audio><button class="speed-cycle-btn" onclick="cycleAudioSpeed()">1×</button></div>
+      <div class="timer-box" id="shareBox"><div><strong>⏱️ טיימר שיתוף רוחני (3 דק׳)</strong><div id="shareStatus" style="font-size:13px;color:var(--muted);">בסיום: «אני מסיימ/ת» / «תודה על ההקשבה»</div></div><div class="timer-digits" id="shareDigits">03:00</div><div style="display:flex;gap:6px;"><button class="btn primary" onclick="startTimer(180,'shareBox','shareDigits','shareStatus','תם זמן השיתוף — תודה על השיתוף 💛')">▶ 3 דק׳</button><button class="btn sm" onclick="stopTimer()">■</button></div></div>
+      <div class="reading-line active">ציינו שסיימתם באמירה «תודה על ההקשבה» או «אני מסיימ/ת».</div>
+      <div class="reading-line">שפת «אני, אותי, לי» · מיקרופון כבוי בזמן שיתוף של אחרים.</div>
+      <div class="reading-line">אפס דיבור צולב (כולל כפתורי תגובה בזום) · בלי ביקורת ובלי עצות.</div>
+      <div class="reading-line">כל מה שנשמע בפגישה — נשאר בפגישה.</div>`;
+  } else if (id === 'tradition7') {
+    const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(STATE.payboxUrl);
+    box.innerHTML = `<span class="pill">תחנה 7 · מסורת 7 והודעות</span><h2 style="margin:8px 0;">מסורת 7, הפרת מסורות והודעות ACA</h2>
+      <div class="audio-bar"><strong>🔊 הקראת מסורת 7:</strong><audio controls src="audio/04-tradition-7.mp3"></audio><button class="speed-cycle-btn" onclick="cycleAudioSpeed()">1×</button></div>
+      <div class="grid-2" style="align-items:center;"><div><div class="reading-line active">״כל קבוצת ACA חייבת לתמוך בעצמה לחלוטין ולסרב לתרומות מבחוץ.״ (5 ₪ מומלץ, חדשים פטורים)</div><button class="btn sm primary" style="margin:8px 0;" onclick="navigator.clipboard.writeText(STATE.payboxUrl);toast('קישור Paybox הועתק לצ׳אט הזום')">📋 העתק Paybox לצ׳אט</button><div class="reading-line">האם הייתה הפרה של המסורות?</div><div class="reading-line">האם יש הודעות ACA?</div></div><div style="text-align:center;"><img src="${qrSrc}" width="150" height="150" style="border-radius:10px;"/></div></div>`;
+  } else {
+    box.innerHTML = `<span class="pill">תחנה 8 · פופקורן וסיום</span><h2 style="margin:8px 0;">הבטחות ACA בשיטת הפופקורן</h2>` +
+      PROMISES_12.map((p,i)=>{const d=STATE.promisesRead.includes(i);return `<div class="reading-line ${d?'checked':''}" data-promise="${i}" onclick="togglePromise(${i})">${d?'✓ ':''}${p}</div>`;}).join('') +
+      `<div style="margin-top:18px;background:var(--accent-soft);border:2px solid rgba(44,94,80,0.28);padding:22px 24px;border-radius:18px;text-align:center;">
+         <div style="font-weight:800;font-size:16px;color:var(--accent);margin-bottom:8px;">נסיים בתפילת השלווה · מוזמנים לפתוח מיקרופונים ולהקריא יחד</div>
+         <div class="audio-bar" style="justify-content:center;background:#fff;margin-bottom:14px;"><strong>🔊 הקראה:</strong><audio controls src="audio/01-serenity-prayer.mp3"></audio><button class="speed-cycle-btn" onclick="cycleAudioSpeed()">1×</button></div>
+         <blockquote style="margin:0 auto 14px;max-width:560px;background:#fff;border-right:4px solid var(--accent);padding:16px 20px;border-radius:14px;font-size:21px;font-weight:800;line-height:1.65;color:var(--ink);">
+           ״אלי תן בי את השלווה<br/>
+           לקבל את הדברים שאין ביכולתי לשנותם,<br/>
+           האומץ לשנות את אשר ביכולתי,<br/>
+           והתבונה להבחין בין השניים.״
+         </blockquote>
+         <div style="font-size:15px;color:var(--muted);">תודה לכל נותני השירות הערב — המקריאים, מודדי הזמנים, אחראי/ת המוגנות והמנחה.</div>
+         <div style="font-weight:800;font-size:20px;color:var(--accent);margin-top:6px;">המשיכו לבוא. זה עובד! 💛</div>
+       </div>`;
+  }
+  applySpeedToAllAudio();
+}
+function moveStage(d) {
+  const n = STATE.stageIdx + d;
+  if (n >= STAGES.length) { STATE.alternateMode = STATE.alternateMode === 'tonyA' ? 'problem' : 'tonyA'; STATE.promisesRead = []; STATE.stageIdx = 0; saveState(); toast('הפגישה נסגרה ונשמרה לשבוע הבא 💛'); renderMeeting(); return; }
+  if (n >= 0) { STATE.stageIdx = n; saveState(); renderMeeting(); }
+}
+function resetMeeting() { STATE.stageIdx = 0; STATE.promisesRead = []; STATE.activeReader = 1; saveState(); renderMeeting(); }
+function togglePromise(i) { STATE.promisesRead = STATE.promisesRead.includes(i) ? STATE.promisesRead.filter(x=>x!==i) : [...STATE.promisesRead, i]; saveState(); renderMeeting(); }
+function loadLocalPdf(ev, frameId) { const f = ev.target.files?.[0]; if (!f) return; document.getElementById(frameId).src = URL.createObjectURL(f); toast('נטען מקומית: ' + f.name); }
+function openDriveBookLink() {
+  const url = document.getElementById('driveBookLinkInp').value.trim();
+  if (!url) return;
+  const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) { document.getElementById('stepsPdfFrame').src = `https://drive.google.com/file/d/${m[1]}/preview`; toast('נפתח בתצוגת Google Drive!'); }
+  else { window.open(url, '_blank'); }
+}
+
+/* ======================== DAILY CHECK-IN, FAMILY, STEPS, WHATSAPP ======================== */
+const EMOTIONS_UNMET = ['עצוב/ה','בודד/ה','מוצף/ת','מבולבל/ת','פוחד/ת','מבוהל/ת','חרד/ה','עייף/ה','מותש/ת','כועס/ת','מתוסכל/ת','אשם/ה','פגוע/ה','חסר/ת שקט'];
+const EMOTIONS_MET = ['שלו/וה','רגוע/ה','אוהב/ת','חומל/ת','בטוח/ה','מלא/ת הודיה','שמח/ה','בהירות','הקלה','סקרנ/ית','חיוני/ת'];
+let pickedEmotions = new Set();
+function renderEmotions() {
+  document.getElementById('emotionsUnmet').innerHTML = EMOTIONS_UNMET.map(e => `<button type="button" class="emotion-chip unmet ${pickedEmotions.has(e)?'on':''}" onclick="toggleEmotion('${e}')">${e}</button>`).join('');
+  document.getElementById('emotionsMet').innerHTML = EMOTIONS_MET.map(e => `<button type="button" class="emotion-chip ${pickedEmotions.has(e)?'on':''}" onclick="toggleEmotion('${e}')">${e}</button>`).join('');
+}
+function toggleEmotion(e) { pickedEmotions.has(e) ? pickedEmotions.delete(e) : pickedEmotions.add(e); renderEmotions(); }
+function playClip(src) { const b=document.getElementById('dailyAudioBar'), a=document.getElementById('dailyAudioEl'); b.style.display='flex'; a.src=src; a.play().catch(()=>{}); }
+function saveCheckin() {
+  STATE.checkins.unshift({
+    date: new Date().toLocaleString('he-IL'), breath: document.getElementById('ciBreath').value.trim(), body: document.getElementById('ciBody').value.trim(),
+    who: [document.getElementById('ciChild').checked&&'הילד/ה', document.getElementById('ciTeen').checked&&'הנער/ה', document.getElementById('ciUnsure').checked&&'לא יודע/ת'].filter(Boolean),
+    emotions: [...pickedEmotions], care: document.getElementById('ciCare').value.trim()
+  });
+  saveState(); ['ciBreath','ciBody','ciTriggerDesc','ciCare'].forEach(i=>document.getElementById(i).value=''); pickedEmotions.clear(); renderEmotions(); renderCheckinHistory(); toast('הבירור העצמי נשמר מקומית 💛');
+}
+function renderCheckinHistory() {
+  document.getElementById('checkinHistory').innerHTML = STATE.checkins.slice(0,5).map(c=>`<div class="notice" style="margin-bottom:6px;"><strong>${c.date}</strong> · ${c.who.join(', ')} · ${c.emotions.join(', ')}<br/>💛 ${c.care}</div>`).join('');
+}
+const FAMILY_ROOMS = {
+  child: { label: '🧸 הילד/ה הפנימי/ת', prompt: 'מה את/ה מרגיש/ה עכשיו? מה יעזור לך להרגיש מוגן/ת ושלא עוזבים אותך?' },
+  teen: { label: '🎧 הנער/ה הפנימי/ת', prompt: 'על מה את/ה מגוננ/ת עכשיו? איפה הרגשת שלא רואים אותך?' },
+  critical: { label: '🛡️ ההורה הביקורתי', prompt: 'איזה משפט ביקורתי עולה עכשיו? של מי הקול הזה במקור? איך ההורה האוהב מציב גבול עדין?' },
+  loving: { label: '💛 ההורה האוהב', prompt: 'ממושב הנהג: איזו תגובה חומלת, יציבה ובוגרת ההורה האוהב נותן עכשיו?' }
+};
+let activeFamily = 'child';
+function renderFamily() {
+  document.getElementById('familyTabs').innerHTML = Object.entries(FAMILY_ROOMS).map(([k,v])=>`<button class="btn sm ${k===activeFamily?'primary':''}" onclick="activeFamily='${k}';renderFamily()">${v.label}</button>`).join('');
+  document.getElementById('familyPrompt').textContent = FAMILY_ROOMS[activeFamily].prompt;
+  document.getElementById('familyHistory').innerHTML = (STATE.familyNotes[activeFamily]||[]).slice(0,3).map(n=>`<div class="notice" style="margin-top:6px;"><strong>${n.date}</strong><br/>${n.text.replace(/\n/g,'<br/>')}</div>`).join('');
+}
+function saveFamilyNote() { const t=document.getElementById('familyText').value.trim(); if(!t)return; (STATE.familyNotes[activeFamily] ||= []).unshift({date:new Date().toLocaleString('he-IL'), text:t}); document.getElementById('familyText').value=''; saveState(); renderFamily(); toast('נשמר מקומית 💛'); }
+const JUDGMENTS = ['לא מובן/ת','נטוש/ה','מותקף/ת','דחוי/ה','בלתי נראה/ית','מוקטן/ת','מנוצל/ת','לא רצוי/ה','כישלון'];
+function initTranslator() { document.getElementById('trJudgment').innerHTML = JUDGMENTS.map(j=>`<option>${j}</option>`).join(''); updateTranslation(); }
+function updateTranslation() { document.getElementById('trResult').textContent = `״כשאני חושבת שאני ${document.getElementById('trJudgment').value}, האם אני בעצם מרגישה ${document.getElementById('trFeeling').value} כי אני צריכה ${document.getElementById('trNeed').value}?״`; }
+
+const STEP_GUIDES = [
+  { n: 1, title: 'צעד 1 · הודאה בחוסר אונים ובחוסר ניהול', q: ['באילו רגעים בחיי אני מרגיש/ה שחיי הפכו בלתי ניתנים לניהול?', 'איפה ניסיתי לשלוט בדברים שאין לי עליהם שליטה?'] },
+  { n: 2, title: 'צעד 2 · תקווה ואמונה בכוח גדול מאיתנו', q: ['מהי בהירות או שפיות עבורי היום?', 'אילו סימנים של תקווה ראיתי בחברותא?'] },
+  { n: 3, title: 'צעד 3 · החלטה לשחרר ולבטוח', q: ['מה מפחיד אותי בלהרפות משליטת יתר?', 'איך נראית היום בחירה קטנה אחת של אהבה עצמית?'] },
+  { n: 4, title: 'צעד 4 · רשימת ממצאים מעמיקה ללא אשמה', q: ['אילו דפוסים, פחדים או כאבים מהעבר חוזרים בחיי?', 'מהן נקודות החוזק והאומץ שבי?'] },
+  { n: 5, title: 'צעד 5 · שיתוף אמיתי עם אדם נוסף', q: ['מה שמרתי בסוד מתוך בושה?'] },
+  { n: 6, title: 'צעד 6 · נכונות לשחרר דפוסי הישרדות', q: ['איזה דפוס הישרדות שירת אותי בעבר וכבר לא משרת אותי?'] },
+  { n: 7, title: 'צעד 7 · ענווה ובקשת עזרה בריפוי', q: ['איך מרגישה בקשת עזרה בענווה בלי השפלה?'] },
+  { n: 8, title: 'צעד 8 · רשימת כפרות (כולל עצמי)', q: ['למי נדרשת כפרה — ואיפה גם מול עצמי?'] },
+  { n: 9, title: 'צעד 9 · כפרות ישירות ואחראיות', q: ['אילו כפרות ישירות אפשריות בבטחה?'] },
+  { n: 10, title: 'צעד 10 · חשבון נפש יומי ללא שיפוט', q: ['איפה היום הייתי נוכח/ת ואוהב/ת? איפה טעיתי ואפשר להודות מהר?'] },
+  { n: 11, title: 'צעד 11 · תפילה, מדיטציה והקשבה מודעת', q: ['איזה רגע שקט עוזר לי לשמוע בהירות היום?'] },
+  { n: 12, title: 'צעד 12 · נשיאת המסר ויישום ביומיום', q: ['איך אני חי/ה את העקרונות האלה ביום-יום ובשירות?'] }
+];
+let activeStepNum = 1;
+function renderStepsWorkbench() {
+  const fel = document.getElementById('fellowshipSelect').value;
+  document.getElementById('stepNumberPicker').innerHTML = STEP_GUIDES.map(s => `<button class="step-chip ${s.n===activeStepNum?'active':(STATE.stepAnswers[`${fel}-${s.n}`]||'').trim()?'done':''}" onclick="activeStepNum=${s.n};renderStepsWorkbench()">צעד ${s.n}</button>`).join('');
+  const cur = STEP_GUIDES[activeStepNum - 1];
+  document.getElementById('stepHeader').innerHTML = `<span class="pill">${fel} · צעד ${cur.n}</span><h3 style="margin:8px 0;">${cur.title}</h3>`;
+  document.getElementById('stepPrompts').innerHTML = `<ul style="margin:0;padding-right:20px;font-size:14px;color:var(--muted);">${cur.q.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  document.getElementById('stepAnswerBox').value = STATE.stepAnswers[`${fel}-${cur.n}`] || '';
+}
+function saveStepAnswer() { const fel=document.getElementById('fellowshipSelect').value; STATE.stepAnswers[`${fel}-${activeStepNum}`]=document.getElementById('stepAnswerBox').value; saveState(); renderStepsWorkbench(); toast('התשובות נשמרו מקומית!'); }
+function copyStepForSponsor() { navigator.clipboard.writeText(`עבודת ${document.getElementById('fellowshipSelect').value} — צעד ${activeStepNum}\n\n`+document.getElementById('stepAnswerBox').value); toast('הועתק לשיתוף עם ספונסר!'); }
+
+let activeWaId = null;
+let currentWaImageDataUrl = '';
+
+function renderWaBank() {
+  if (!Array.isArray(STATE.waTemplates) || !STATE.waTemplates.length) {
+    STATE.waTemplates = structuredClone(DEFAULT_STATE.waTemplates);
+  }
+  const bar = document.getElementById('waTemplatesBar');
+  if (!bar) return;
+  bar.innerHTML = STATE.waTemplates.map(t => `
+    <span style="display:inline-flex;align-items:center;gap:2px;">
+      <button class="btn sm ${activeWaId === t.id ? 'primary' : ''}" onclick="selectWaTemplate('${t.id}')">${t.imageDataUrl ? '🖼️ ' : ''}${t.title}</button>
+      <button class="btn sm" style="padding:5px 7px;" title="מחק תבנית" onclick="deleteWaTemplate('${t.id}')">✕</button>
+    </span>`).join('');
+}
+function selectWaTemplate(id) {
+  const t = (STATE.waTemplates || []).find(x => x.id === id);
+  if (!t) return;
+  activeWaId = t.id;
+  document.getElementById('waTitleInp').value = t.title;
+  document.getElementById('waScheduleInp').value = t.schedule || '';
+  document.getElementById('waDraft').value = t.text;
+  currentWaImageDataUrl = t.imageDataUrl || '';
+  updateWaImagePreview();
+  renderWaBank();
+}
+function newWaTemplate() {
+  activeWaId = null;
+  document.getElementById('waTitleInp').value = '';
+  document.getElementById('waScheduleInp').value = '';
+  document.getElementById('waDraft').value = '';
+  currentWaImageDataUrl = '';
+  updateWaImagePreview();
+  renderWaBank();
+  document.getElementById('waTitleInp').focus();
+}
+function saveCurrentWaTemplate() {
+  const title = document.getElementById('waTitleInp').value.trim() || 'הודעה ללא שם';
+  const schedule = document.getElementById('waScheduleInp').value.trim();
+  const text = document.getElementById('waDraft').value;
+  if (!text.trim() && !currentWaImageDataUrl) { toast('הוסיפי טקסט או תמונה לפני שמירה'); return; }
+  if (activeWaId) {
+    const idx = STATE.waTemplates.findIndex(x => x.id === activeWaId);
+    if (idx >= 0) STATE.waTemplates[idx] = { id: activeWaId, title, schedule, text, imageDataUrl: currentWaImageDataUrl };
+  } else {
+    const id = 'wa-' + Date.now();
+    STATE.waTemplates.push({ id, title, schedule, text, imageDataUrl: currentWaImageDataUrl });
+    activeWaId = id;
+  }
+  saveState();
+  renderWaBank();
+  toast('💾 ההודעה נשמרה בבנק ההודעות שלך (ללא הגבלה)!');
+}
+function deleteWaTemplate(id) {
+  STATE.waTemplates = STATE.waTemplates.filter(x => x.id !== id);
+  if (activeWaId === id) activeWaId = null;
+  saveState();
+  renderWaBank();
+}
+function attachWaImage(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentWaImageDataUrl = String(reader.result || '');
+    updateWaImagePreview();
+    toast('🖼️ התמונה צורפה להודעה!');
+  };
+  reader.readAsDataURL(file);
+}
+function clearWaImage() { currentWaImageDataUrl = ''; updateWaImagePreview(); }
+function updateWaImagePreview() {
+  const wrap = document.getElementById('waImgPreviewWrap');
+  const img = document.getElementById('waImgPreview');
+  const clearBtn = document.getElementById('waClearImgBtn');
+  const dlBtn = document.getElementById('waDownloadImgBtn');
+  if (currentWaImageDataUrl) {
+    img.src = currentWaImageDataUrl;
+    wrap.style.display = 'block'; clearBtn.style.display = 'inline-flex'; dlBtn.style.display = 'inline-flex';
+  } else {
+    img.src = ''; wrap.style.display = 'none'; clearBtn.style.display = 'none'; dlBtn.style.display = 'none';
+  }
+}
+function downloadWaImage() {
+  if (!currentWaImageDataUrl) return;
+  const a = document.createElement('a'); a.href = currentWaImageDataUrl; a.download = 'whatsapp-group-image.png'; a.click();
+}
+function copyWaDraft() { navigator.clipboard.writeText(document.getElementById('waDraft').value); toast('הטקסט הועתק ללוח!'); }
+async function shareWaNativeOrWeb() {
+  const text = document.getElementById('waDraft').value;
+  if (currentWaImageDataUrl && navigator.share && navigator.canShare) {
+    try {
+      const res = await fetch(currentWaImageDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], 'group-post.png', { type: blob.type || 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ text, files: [file] });
+        return;
+      }
+    } catch {}
+  }
+  navigator.clipboard?.writeText(text).catch(()=>{});
+  if (currentWaImageDataUrl) toast('הטקסט הועתק ונפתח ב־WhatsApp (צרפי את התמונה בלחיצה)');
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+function loadWaTemplate() {
+  renderWaBank();
+  if (STATE.waTemplates?.length) selectWaTemplate(STATE.waTemplates[0].id);
+}
+function enableDailyNotifications() {
+  STATE.waReminderTime = document.getElementById('waReminderTime').value; saveState();
+  if ('Notification' in window) Notification.requestPermission().then(p => document.getElementById('notifStatus').textContent = p === 'granted' ? `✓ תזכורת ב־${STATE.waReminderTime}` : 'יש לאשר התראות');
+}
+function renderGroupsAndAnchors() {
+  document.getElementById('groupsList').innerHTML = STATE.groups.map((g,i)=>`<div class="notice" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong>${g.name}</strong><span>${g.zoom?`<a class="btn sm primary" href="${g.zoom}" target="_blank">זום</a> `:''}<button class="btn sm" onclick="STATE.groups.splice(${i},1);saveState();renderGroupsAndAnchors()">✕</button></span></div>`).join('');
+  document.getElementById('anchorsList').innerHTML = STATE.anchors.map((a,i)=>`<div class="notice" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span>⚓ ${a}</span><button class="btn sm" onclick="STATE.anchors.splice(${i},1);saveState();renderGroupsAndAnchors()">✕</button></div>`).join('');
+}
+function addGroup() { const n=document.getElementById('newGroupName').value.trim(); if(!n)return; STATE.groups.push({name:n, zoom:document.getElementById('newGroupZoom').value.trim()}); saveState(); document.getElementById('newGroupName').value=''; document.getElementById('newGroupZoom').value=''; renderGroupsAndAnchors(); }
+function addAnchor() { const a=document.getElementById('newAnchor').value.trim(); if(!a)return; STATE.anchors.push(a); saveState(); document.getElementById('newAnchor').value=''; renderGroupsAndAnchors(); }
+function exportBackupJson() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(STATE,null,2)],{type:'application/json'})); a.download='loving-parent-backup.json'; a.click(); }
+function importBackupJson(ev) { const f=ev.target.files?.[0]; if(!f)return; f.text().then(t=>{STATE={...structuredClone(DEFAULT_STATE),...JSON.parse(t)};saveState();bootAll();toast('שוחזר!');}); }
+function exportAllNotesMd() { let md='# יומן החלמה אישי\n'; STATE.checkins.forEach(c=>md+=`\n## ${c.date}\n${c.care}\n`); Object.entries(STATE.stepAnswers).forEach(([k,v])=>{if(v.trim())md+=`\n## ${k}\n${v}\n`;}); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'})); a.download='recovery-journal.md'; a.click(); }
+
+/* ======================== DROPDOWNS, UNIVERSAL LINE CLICK, SPEED CYCLE & VOICE FOLLOW ======================== */
+function toggleDropdown(id) {
+  const target = document.getElementById(id);
+  const wasOpen = target.classList.contains('open');
+  closeDropdowns();
+  if (!wasOpen) target.classList.add('open');
+}
+function closeDropdowns() {
+  document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.dropdown-wrap')) closeDropdowns();
+  // Delegated click for EVERY reading-line on EVERY page (except popcorn checkboxes which toggle done!)
+  const rl = e.target.closest('#meetingStage .reading-line');
+  if (rl && !rl.hasAttribute('data-promise')) {
+    document.querySelectorAll('#meetingStage .reading-line').forEach(x => x.classList.remove('active'));
+    rl.classList.add('active');
+  }
+});
+
+const SPEED_STEPS = [1, 1.15, 1.25, 0.85];
+function applySpeedToAllAudio() {
+  const rate = Number(STATE.audioSpeed || 1);
+  document.querySelectorAll('audio').forEach(a => { a.playbackRate = rate; });
+  document.querySelectorAll('.speed-cycle-btn').forEach(b => { b.textContent = rate + '×'; });
+}
+function cycleAudioSpeed() {
+  const cur = Number(STATE.audioSpeed || 1);
+  const next = SPEED_STEPS[(SPEED_STEPS.indexOf(cur) + 1) % SPEED_STEPS.length];
+  STATE.audioSpeed = next;
+  saveState();
+  applySpeedToAllAudio();
+  toast(`🔊 מהירות הקראה: ${next}×`);
+}
+document.addEventListener('play', (e) => { if (e.target?.tagName === 'AUDIO') e.target.playbackRate = Number(STATE.audioSpeed || 1); }, true);
+
+/* Live Hebrew Reader Follower + Auto Slide Advance (visible in Zoom screen-share; auto-stops on Sharing slide) */
+let VOICE_FOLLOW_ON = false, VOICE_SR = null, AUTO_ADV_LOCK = false;
+let DEMO_PACE_INT = null;
+
+function updateZoomLiveBadge(text) {
+  const badge = document.getElementById('zoomLiveBadge');
+  if (!badge) return;
+  if (text) { badge.textContent = text; badge.classList.add('on'); }
+  else badge.classList.remove('on');
+}
+
+function triggerAutoAdvanceSlide(reason) {
+  if (AUTO_ADV_LOCK) return;
+  const deck = getActiveDeck();
+  if (presIdx >= deck.slides.length - 1) return;
+  AUTO_ADV_LOCK = true;
+  const card = document.getElementById('presSlideCard');
+  if (card) card.classList.add('auto-advancing');
+  updateZoomLiveBadge('⏩ ' + (reason || 'סיימנו שקופית — עובר אוטומטית לשקופית הבאה…'));
+  setTimeout(() => {
+    if (card) card.classList.remove('auto-advancing');
+    stepPres(1);
+    AUTO_ADV_LOCK = false;
+    if (VOICE_FOLLOW_ON) updateZoomLiveBadge('● מעקב חי פעיל — השקפים מתקדמים אוטומטית לפי קצב המקריא');
+  }, 1150);
+}
+
+function stopVoiceFollow() {
+  VOICE_FOLLOW_ON = false;
+  if (VOICE_SR) { try { VOICE_SR.stop(); } catch {} VOICE_SR = null; }
+  const btn = document.getElementById('presVoiceFollowBtn');
+  if (btn) { btn.classList.remove('listening'); btn.textContent = '🎙️ מעקב'; }
+  if (!DEMO_PACE_INT) updateZoomLiveBadge('');
+}
+
+function toggleVoiceFollow() {
+  if (VOICE_FOLLOW_ON) { stopVoiceFollow(); toast('מעקב אוטומטי כובה'); return; }
+  stopDemoAutoPace();
+  const s = getActiveDeck().slides[presIdx];
+  if (s?.isSharing) { toast('🔒 בשיתופים האישיים אין האזנה (שמירה על אנונימיות)'); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('זיהוי קול חי זמין ב־Chrome / Edge / Safari (אפשר לנסות «הדגמת הרצה אוטומטית» ב־⋮ עוד)'); return; }
+
+  const heStemWords = (txt) => (txt || '')
+    .replace(/[\u0591-\u05C7]/g, '') // strip nikud if present
+    .replace(/[^\u0590-\u05FF\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 3)
+    .map(w => (w.length >= 4 && /^[והבלכמש]/.test(w)) ? w.slice(1) : w);
+
+  let recentSpoken = [];
+  VOICE_SR = new SR();
+  VOICE_SR.lang = 'he-IL';
+  VOICE_SR.continuous = true;
+  VOICE_SR.interimResults = true;
+  VOICE_SR.onresult = (ev) => {
+    if (AUTO_ADV_LOCK) return;
+    const chunk = ev.results[ev.results.length - 1][0].transcript;
+    const spokenStems = heStemWords(chunk);
+    if (!spokenStems.length) return;
+    recentSpoken = [...recentSpoken.slice(-6), ...spokenStems].slice(-14);
+    if (recentSpoken.length < 2) return;
+
+    const deck = getActiveDeck();
+    const slide = deck.slides[presIdx];
+    if (!slide || slide.isSharing || !slide.lines?.length) return;
+
+    const tailSpoken = recentSpoken.slice(-10);
+    // 1. Check current + next lines on THIS slide using Hebrew stems
+    let bestIdx = presLineIdx, bestScore = 0;
+    const end = Math.min(slide.lines.length - 1, presLineIdx + 3);
+    for (let i = presLineIdx; i <= end; i++) {
+      const lineSet = new Set(heStemWords(slide.lines[i]));
+      let hits = 0;
+      for (const w of tailSpoken) if (lineSet.has(w)) hits++;
+      if (hits >= 2 && hits > bestScore) { bestScore = hits; bestIdx = i; }
+    }
+    if (bestIdx > presLineIdx) {
+      hitPresLine(bestIdx);
+    }
+
+    // 2. Auto-advance to NEXT slide when finishing last line OR when speaker starts reading next slide!
+    const onLastLine = presLineIdx >= slide.lines.length - 1;
+    if (onLastLine && presIdx < deck.slides.length - 1) {
+      const lastWords = heStemWords(slide.lines[slide.lines.length - 1]);
+      const endHalf = new Set(lastWords.slice(Math.floor(lastWords.length * 0.55)));
+      let endHits = 0;
+      for (const w of tailSpoken.slice(-6)) if (endHalf.has(w)) endHits++;
+      if (endHits >= 2) {
+        recentSpoken = [];
+        triggerAutoAdvanceSlide('סיום שקופית — מעבר אוטומטי לשקופית הבאה');
+        return;
+      }
+      const nextSlide = deck.slides[presIdx + 1];
+      if (nextSlide && !nextSlide.isSharing && nextSlide.lines?.[0]) {
+        const nextSet = new Set(heStemWords(nextSlide.lines[0]));
+        let nextHits = 0;
+        for (const w of tailSpoken.slice(-8)) if (nextSet.has(w)) nextHits++;
+        if (nextHits >= 2) {
+          recentSpoken = [];
+          triggerAutoAdvanceSlide('זוהה מעבר לשקופית הבאה');
+        }
+      }
+    }
+  };
+  VOICE_SR.onend = () => { if (VOICE_FOLLOW_ON && VOICE_SR) { try { VOICE_SR.start(); } catch {} } };
+  try {
+    VOICE_SR.start();
+    VOICE_FOLLOW_ON = true;
+    const btn = document.getElementById('presVoiceFollowBtn');
+    if (btn) { btn.classList.add('listening'); btn.textContent = '🔴 פעיל'; }
+    updateZoomLiveBadge('● מעקב חי פעיל — השקפים מתקדמים אוטומטית לפי קצב המקריא');
+    toast('🎙️ מעקב אוטומטי פעיל! הקריאי בקול — הסמן והשקפים ירוצו אוטומטית מול כולם בזום.');
+  } catch {
+    toast('נא לאשר גישה למיקרופון בדפדפן כדי להפעיל מעקב אוטומטי');
+  }
+}
+
+/* Built-in Audio Sync: when playing recorded slide audio, highlight follows & auto-advances when finished */
+document.addEventListener('timeupdate', (e) => {
+  if (e.target?.id !== 'presAudio') return;
+  const au = e.target;
+  if (!au.duration || !isFinite(au.duration)) return;
+  const s = getActiveDeck().slides[presIdx];
+  if (!s || s.popcorn || s.serenityHero || !s.lines?.length) return;
+  const idx = Math.min(s.lines.length - 1, Math.floor((au.currentTime / au.duration) * s.lines.length));
+  if (idx !== presLineIdx) hitPresLine(idx);
+}, true);
+document.addEventListener('ended', (e) => {
+  if (e.target?.id !== 'presAudio') return;
+  const s = getActiveDeck().slides[presIdx];
+  if (s && !s.isSharing && presIdx < getActiveDeck().slides.length - 1) {
+    triggerAutoAdvanceSlide('ההקראה הסתיימה — עובר לשקופית הבאה');
+  }
+}, true);
+
+/* Demo Auto-Pace Simulation so host/coordinator can preview automatic zoom spotlight & slide advancing */
+function stopDemoAutoPace() {
+  clearInterval(DEMO_PACE_INT); DEMO_PACE_INT = null;
+  const b = document.getElementById('presSimBtn');
+  if (b) b.textContent = '▶ הדגמת הרצה אוטומטית (דמו)';
+  if (!VOICE_FOLLOW_ON) updateZoomLiveBadge('');
+}
+function toggleDemoAutoPace() {
+  if (DEMO_PACE_INT) { stopDemoAutoPace(); toast('הדגמת ההרצה האוטומטית נעצרה'); return; }
+  stopVoiceFollow();
+  const b = document.getElementById('presSimBtn');
+  if (b) b.textContent = '■ עצור הדגמה אוטומטית';
+  updateZoomLiveBadge('▶ מצב הדגמה · הסמן והשקפים מתקדמים אוטומטית בקצב הקראה');
+  DEMO_PACE_INT = setInterval(() => {
+    const deck = getActiveDeck();
+    const s = deck.slides[presIdx];
+    if (!s || s.isSharing) { stopDemoAutoPace(); toast('הגענו לחלק השיתופים — ההרצה האוטומטית נעצרה אוטומטית 💛'); return; }
+    if (s.lines && !s.popcorn && presLineIdx < s.lines.length - 1) {
+      hitPresLine(presLineIdx + 1);
+    } else if (presIdx < deck.slides.length - 1) {
+      stepPres(1);
+    } else {
+      stopDemoAutoPace();
+    }
+  }, 2400);
+}
+
+function hydrateAiUi() {
+  STATE.ai = { mode: 'off', endpoint: 'http://localhost:11434', model: 'llama3.2', apiKey: '', ...(STATE.ai || {}) };
+  document.getElementById('aiMode').value = STATE.ai.mode;
+  document.getElementById('aiEndpoint').value = STATE.ai.endpoint;
+  document.getElementById('aiModel').value = STATE.ai.model;
+  document.getElementById('aiApiKey').value = STATE.ai.apiKey;
+  const st = document.getElementById('aiTestResult');
+  st.textContent = STATE.ai.mode === 'off'
+    ? 'סטטוס: כבוי (כתיבה אישית בלבד)'
+    : `סטטוס פעיל: ${STATE.ai.mode.toUpperCase()} · מודל: ${STATE.ai.model || 'ברירת מחדל'}`;
+}
+function saveAiConfig() {
+  STATE.ai = {
+    mode: document.getElementById('aiMode').value,
+    endpoint: document.getElementById('aiEndpoint').value.trim() || 'http://localhost:11434',
+    model: document.getElementById('aiModel').value.trim() || 'llama3.2',
+    apiKey: document.getElementById('aiApiKey').value.trim()
+  };
+  saveState();
+  hydrateAiUi();
+}
+async function testLocalSlm() {
+  const ep = (document.getElementById('aiEndpoint').value.trim() || 'http://localhost:11434').replace(/\/$/, '');
+  const box = document.getElementById('aiTestResult');
+  box.textContent = 'בודק חיבור מקומי…';
+  try {
+    const res = await fetch(ep + '/api/tags');
+    if (res.ok) {
+      const data = await res.json();
+      const names = (data.models || []).map(m => m.name);
+      if (names.length) { document.getElementById('aiModel').value = names[0]; saveAiConfig(); }
+      box.textContent = names.length ? `✓ מחובר ל־Ollama אופליין! מודלים זמינים: ${names.slice(0,5).join(', ')}` : '✓ Ollama מחובר (אין עדיין מודל — הריצי: ollama pull llama3.2)';
+      return;
+    }
+  } catch {}
+  try {
+    const res2 = await fetch('http://localhost:1234/v1/models');
+    if (res2.ok) {
+      const d2 = await res2.json();
+      const ids = (d2.data || []).map(m => m.id);
+      if (ids.length) { document.getElementById('aiMode').value = 'lmstudio'; document.getElementById('aiEndpoint').value = 'http://localhost:1234'; document.getElementById('aiModel').value = ids[0]; saveAiConfig(); }
+      box.textContent = `✓ מחובר ל־LM Studio אופליין! (${ids.slice(0,3).join(', ')})`;
+      return;
+    }
+  } catch {}
+  box.textContent = 'לא זוהה Ollama/LM Studio פעיל כרגע. אפשר להפעיל Ollama מקומית או לבחור BYOK עם מפתח אישי.';
+}
+
+async function askAiReflection(kind) {
+  const cfg = STATE.ai || { mode: 'off' };
+  const replyEl = document.getElementById(kind === 'family' ? 'familyAiReply' : 'stepAiReply');
+  if (!cfg.mode || cfg.mode === 'off') {
+    replyEl.style.display = 'block';
+    replyEl.innerHTML = 'מלווה ה־AI כבוי כברירת מחדל לשמירה על פרטיות מלאה. אם תרצי להפעיל <strong>Local SLM (Ollama אופליין)</strong> או <strong>BYOK</strong>, עברי לטאב <strong>🧠 AI (SLM/BYOK) ופרטיות</strong>.';
+    return;
+  }
+  const userText = kind === 'family'
+    ? document.getElementById('familyText').value.trim()
+    : document.getElementById('stepAnswerBox').value.trim();
+  if (!userText) { toast('כתבי קודם כמה שורות כדי לקבל שיקוף עדין'); return; }
+
+  const sysPrompt = kind === 'family'
+    ? 'אתה מלווה עדין ברוח «הורה אוהב» (ACA). השב בעברית חמה, קצרה, ללא שיפוט, ללא עצות רפואיות או אבחונים, וללא דיבור צולב. תן שיקוף רגשי רך של 2-3 משפטים ושאלה עדינה אחת ממושב ההורה האוהב.'
+    : 'אתה מלווה לימוד צעדים (12 הצעדים). השב בעברית עדינה, ללא שיפוט וללא הטפה. הצע 2 שאלות התבוננות רכות שמעמיקות את עבודת הצעד.';
+
+  replyEl.style.display = 'block';
+  replyEl.textContent = `⏳ מתחבר ל־${cfg.mode.toUpperCase()} (${cfg.model})…`;
+  try {
+    let answer = '';
+    if (cfg.mode === 'ollama') {
+      const r = await fetch(cfg.endpoint.replace(/\/$/, '') + '/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: cfg.model || 'llama3.2', stream: false, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userText }] })
+      });
+      const j = await r.json();
+      answer = j.message?.content || '';
+    } else if (cfg.mode === 'lmstudio' || cfg.mode === 'openai') {
+      const url = cfg.mode === 'openai' ? 'https://api.openai.com/v1/chat/completions' : cfg.endpoint.replace(/\/$/, '') + '/v1/chat/completions';
+      const headers = { 'Content-Type': 'application/json' };
+      if (cfg.mode === 'openai') headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+      const r = await fetch(url, {
+        method: 'POST', headers,
+        body: JSON.stringify({ model: cfg.model || 'gpt-4o-mini', messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userText }] })
+      });
+      const j = await r.json();
+      answer = j.choices?.[0]?.message?.content || j.error?.message || '';
+    } else if (cfg.mode === 'gemini') {
+      const model = cfg.model || 'gemini-2.5-flash';
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: sysPrompt + '\n\n' + userText }] }] })
+      });
+      const j = await r.json();
+      answer = j.candidates?.[0]?.content?.parts?.[0]?.text || j.error?.message || '';
+    } else if (cfg.mode === 'claude') {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: cfg.model || 'claude-3-5-haiku-latest', max_tokens: 400, system: sysPrompt, messages: [{ role: 'user', content: userText }] })
+      });
+      const j = await r.json();
+      answer = j.content?.[0]?.text || j.error?.message || '';
+    }
+    replyEl.innerHTML = '<strong>✨ שיקוף עדין:</strong><br/>' + (answer || 'לא התקבלה תשובה מהמודל').replace(/\n/g, '<br/>');
+  } catch (err) {
+    replyEl.textContent = 'שגיאת חיבור למודל המקומי/BYOK: ' + (err?.message || err);
+  }
+}
+
+/* ======================== DATE HEADER & PRINTABLE A4 PDF WORKBOOK SHEETS ======================== */
+function formatHebrewToday() {
+  try {
+    return new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+  } catch {
+    return new Date().toLocaleDateString('he-IL');
+  }
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>');
+}
+function printWorkbookPdf(mode) {
+  const today = formatHebrewToday();
+  let docTitle = 'חוברת תשובות אישית · 12 הצעדים והורה אוהב';
+  let sectionsHtml = '';
+
+  if (mode === 'checkin') {
+    docTitle = 'גיליון בירור עצמי להורות מחדש (נספח ג׳)';
+    const breath = document.getElementById('ciBreath')?.value.trim();
+    const body = document.getElementById('ciBody')?.value.trim();
+    const care = document.getElementById('ciCare')?.value.trim();
+    const trigger = document.getElementById('ciTriggerDesc')?.value.trim();
+    const hasDraft = breath || body || care || trigger || pickedEmotions.size;
+    const entries = hasDraft
+      ? [{ date: today, breath, body, who: [document.getElementById('ciChild').checked&&'הילד/ה הפנימי/ת', document.getElementById('ciTeen').checked&&'הנער/ה הפנימי/ת', document.getElementById('ciUnsure').checked&&'לא יודע/ת'].filter(Boolean), emotions: [...pickedEmotions], trigger, care }, ...STATE.checkins.slice(0, 4)]
+      : (STATE.checkins.length ? STATE.checkins.slice(0, 6) : [{ date: today, breath: '', body: '', who: [], emotions: [], trigger: '', care: '' }]);
+    sectionsHtml = entries.map(c => `
+      <div class="sheet-card">
+        <div class="sheet-meta">📅 ${escapeHtml(c.date)}</div>
+        <div class="q-row"><strong>1. התקרקעות · נשימה ותחושות בגוף:</strong><div class="ans">${escapeHtml(c.breath || '')} ${c.body ? ' · ' + escapeHtml(c.body) : ''}</div></div>
+        <div class="q-row"><strong>רגשות שעלו (נספח ד׳):</strong><div class="ans">${escapeHtml((c.emotions||[]).join(' · '))}</div></div>
+        <div class="q-row"><strong>2. מי במשפחה הפנימית זקוק/ה לתשומת לב:</strong><div class="ans">${escapeHtml((c.who||[]).join(' · '))}</div></div>
+        <div class="q-row"><strong>3. מה הפעיל חלק זה:</strong><div class="ans">${escapeHtml(c.trigger || '')}</div></div>
+        <div class="q-row"><strong>4. טיפול של ההורה האוהב (אמפתיה, הרגעה וגבול עדין):</strong><div class="ans tall">${escapeHtml(c.care || '')}</div></div>
+      </div>`).join('');
+  } else if (mode === 'family') {
+    const room = FAMILY_ROOMS[activeFamily];
+    docTitle = `דף שיחה פנימית · ${room.label}`;
+    const draft = document.getElementById('familyText')?.value.trim();
+    const list = [...(draft ? [{ date: today, text: draft }] : []), ...(STATE.familyNotes[activeFamily] || [])];
+    sectionsHtml = `<div class="prompt-box">${escapeHtml(room.prompt)}</div>` +
+      (list.length ? list : [{ date: today, text: '' }]).map(n => `
+        <div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans tall">${escapeHtml(n.text)}</div></div>`).join('');
+  } else if (mode === 'step') {
+    const fel = document.getElementById('fellowshipSelect').value;
+    const cur = STEP_GUIDES[activeStepNum - 1];
+    const ans = document.getElementById('stepAnswerBox')?.value || '';
+    docTitle = `${fel} · ${cur.title}`;
+    sectionsHtml = `
+      <div class="prompt-box"><strong>שאלות התבוננות:</strong><ul>${cur.q.map(q=>`<li>${escapeHtml(q)}</li>`).join('')}</ul></div>
+      <div class="sheet-card"><div class="sheet-meta">📅 ${today} · ${fel} · צעד ${cur.n}</div><div class="ans xtall">${escapeHtml(ans)}</div></div>`;
+  } else {
+    docTitle = 'קלסר החלמה אישי · חוברת תשובות מלאה';
+    sectionsHtml += '<h2>💛 בירורים עצמיים (Check-in)</h2>' + (STATE.checkins.length
+      ? STATE.checkins.map(c => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(c.date)}</div><div><strong>רגשות:</strong> ${escapeHtml((c.emotions||[]).join(', '))}</div><div class="ans">${escapeHtml(c.care)}</div></div>`).join('')
+      : '<p class="muted">טרם נשמרו בירורים עצמיים.</p>');
+    sectionsHtml += '<h2>🧸 שיחות המשפחה הפנימית</h2>';
+    for (const [k, room] of Object.entries(FAMILY_ROOMS)) {
+      const notes = STATE.familyNotes[k] || [];
+      if (notes.length) {
+        sectionsHtml += `<h3>${room.label}</h3>` + notes.map(n => `<div class="sheet-card"><div class="sheet-meta">📅 ${escapeHtml(n.date)}</div><div class="ans">${escapeHtml(n.text)}</div></div>`).join('');
+      }
+    }
+    sectionsHtml += '<h2>📚 עבודת 12 הצעדים</h2>';
+    const stepEntries = Object.entries(STATE.stepAnswers).filter(([,v]) => (v||'').trim());
+    sectionsHtml += stepEntries.length
+      ? stepEntries.map(([k, v]) => `<div class="sheet-card"><div class="sheet-meta">${escapeHtml(k)}</div><div class="ans tall">${escapeHtml(v)}</div></div>`).join('')
+      : '<p class="muted">טרם נשמרו תשובות ב־12 הצעדים.</p>';
+  }
+
+  const win = window.open('', '_blank');
+  if (!win) { toast('נא לאפשר חלונות קופצים בדפדפן להפקת PDF'); return; }
+  win.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"/><title>${docTitle}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Heebo', system-ui, sans-serif; color: #1e2d29; background: #fff; margin: 0; padding: 18px; line-height: 1.65; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2c5e50; padding-bottom: 10px; margin-bottom: 18px; }
+    .top-bar h1 { margin: 0; font-size: 20px; color: #2c5e50; }
+    .top-bar .date { font-size: 13px; font-weight: 700; color: #566862; }
+    .print-actions { margin-bottom: 14px; display: flex; gap: 8px; }
+    @media print { .print-actions { display: none; } body { padding: 0; } }
+    .prompt-box { background: #f5f2eb; border-right: 4px solid #2c5e50; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13.5px; }
+    .sheet-card { border: 1px solid #d7d0c3; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; page-break-inside: avoid; }
+    .sheet-meta { font-size: 12px; font-weight: 800; color: #9a5b4e; margin-bottom: 8px; }
+    .q-row { margin-bottom: 10px; font-size: 13.5px; }
+    .ans { margin-top: 4px; min-height: 28px; padding: 8px 10px; border-radius: 8px; border: 1px dashed #c8c0b2; background: #fcfbf8; font-size: 14px; }
+    .ans.tall { min-height: 84px; }
+    .ans.xtall { min-height: 220px; }
+    h2 { font-size: 17px; color: #2c5e50; border-bottom: 1px solid #e4ddd0; padding-bottom: 4px; margin-top: 20px; }
+    h3 { font-size: 14.5px; color: #9a5b4e; margin: 12px 0 6px; }
+    .muted { color: #6c7a75; font-size: 13px; }
+    footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid #e4ddd0; font-size: 11px; color: #6c7a75; text-align: center; }
+    button { background: #2c5e50; color: #fff; border: 0; padding: 9px 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+  </style></head><body>
+  <div class="print-actions">
+    <button onclick="window.print()">🖨️ שמור כ־PDF / הדפס לדף קלסר (A4)</button>
+    <button onclick="window.close()" style="background:#566862;">✕ סגור</button>
+  </div>
+  <div class="top-bar"><div><h1>${docTitle}</h1><div style="font-size:12px;color:#566862;">חוברת עבודה אישית ופרטית · 12 הצעדים והורה אוהב</div></div><div class="date">📅 ${today}</div></div>
+  ${sectionsHtml}
+  <footer>🔒 מסמך אישי ופרטי — הופק מקומית במחשב שלך בלבד · ${today}</footer>
+  <script>setTimeout(() => window.print(), 450);<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+function bootAll() {
+  const todayStr = formatHebrewToday();
+  const topDate = document.getElementById('topDateLabel');
+  if (topDate) topDate.textContent = '📅 ' + todayStr;
+  const presDate = document.getElementById('presDateLabel');
+  if (presDate) presDate.textContent = '📅 ' + todayStr;
+  // Check if opened from a shared presentation link (#deck=...)
+  if (window.location.hash.startsWith('#deck=')) {
+    try {
+      const shared = decodeDeckFromHash(window.location.hash.slice(6));
+      if (shared && Array.isArray(shared.slides) && shared.slides.length) {
+        STATE.customDeck = shared;
+        toast('🔗 מצגת ששותפה בלינק נטענה בהצלחה!');
+      }
+    } catch {}
+  }
+  renderMeeting(); renderEmotions(); renderCheckinHistory(); renderFamily(); initTranslator();
+  renderStepsWorkbench(); loadWaTemplate('daily-promise'); renderGroupsAndAnchors(); hydrateAiUi(); applySpeedToAllAudio();
+  const d = getActiveDeck();
+  document.getElementById('convTitle').value = d.title;
+  document.getElementById('convDriveUrl').value = STATE.driveFolderUrl || '';
+  document.getElementById('convSource').value = d.slides.map(s => s.title + '\n' + s.lines.join('\n')).join('\n\n---\n\n');
+  renderConverterStatus(); updateShareLinkPreview();
+
+  if (window.location.search.includes('present=1') || window.location.hash.startsWith('#deck=')) {
+    openPresentation(0);
+  }
+}
+bootAll();
+</script>
+</body>
+</html>
